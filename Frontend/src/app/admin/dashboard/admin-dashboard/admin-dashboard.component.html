@@ -1,58 +1,99 @@
-<div class="admin-page">
-  <div class="page-header">
-    <h1>Dashboard</h1>
-  </div>
-
-  <div class="stats-row">
-    <div class="stat-card">
-      <span class="stat-icon"><i class="fas fa-shopping-cart"></i></span>
-      <div class="stat-value">{{ stats.orders }}</div>
-      <div class="stat-label">Tổng đơn hàng</div>
+<div class="dashboard">
+  <div class="dashboard-inner">
+    <header class="dashboard-header">
+      <div>
+        <div class="eyebrow"><span> </span> GAINOVA / TỔNG QUAN</div>
+        <h1>Dashboard<span class="title-dot">.</span></h1>
+        <p>Tổng quan hoạt động cửa hàng</p>
+      </div>
+      <div class="greeting">
+        <span
+          >{{ greeting }}, <strong>{{ name }}</strong> </span
+        ><time>{{ today }}</time>
+      </div>
+    </header>
+    <div class="section-heading">
+      <div>
+        <span class="section-marker"></span>
+        <h2>Hiệu suất cửa hàng</h2>
+        <span class="period">Toàn thời gian</span>
+      </div>
+      <button
+        class="refresh"
+        (click)="load()"
+        [disabled]="busy"
+        aria-label="Làm mới số liệu dashboard"
+      >
+        <i class="fas fa-rotate-right" aria-hidden="true"></i>
+        <span>Làm mới</span>
+      </button>
     </div>
-    <div class="stat-card">
-      <span class="stat-icon"><i class="fas fa-box-open"></i></span>
-      <div class="stat-value">{{ stats.products }}</div>
-      <div class="stat-label">Sản phẩm</div>
-    </div>
-    <div class="stat-card">
-      <span class="stat-icon"><i class="fas fa-warehouse"></i></span>
-      <div class="stat-value">{{ stats.inventory }}</div>
-      <div class="stat-label">Mặt hàng tồn kho</div>
-    </div>
-  </div>
-
-  <div class="table-card">
-    <div class="table-toolbar">
-      <span class="toolbar-title">Đơn hàng gần đây</span>
-      <a routerLink="/orders" class="btn btn-sm btn-outline">Xem tất cả</a>
-    </div>
-    @if (loading) {
-      <div class="loading-state">Đang tải...</div>
-    } @else {
-      <div class="table-scroll">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>Mã đơn</th>
-              <th>Ngày đặt</th>
-              <th class="td-price">Tổng tiền</th>
-              <th class="td-center">Trạng thái</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (o of recentOrders; track o.id) {
-              <tr>
-                <td class="td-primary">{{ o.orderNumber }}</td>
-                <td>{{ formatDate(o.createdAt) }}</td>
-                <td class="td-price">{{ formatPrice(o.totalAmount) }}</td>
-                <td class="td-center">
-                  <span [class]="statusClass(o.status)">{{ o.status }}</span>
-                </td>
-              </tr>
-            }
-          </tbody>
-        </table>
+    @if (hasErrors) {
+      <div class="error-notice" role="status">
+        <i class="fas fa-circle-exclamation" aria-hidden="true"></i>Một số dữ liệu chưa tải được.
+        Bạn có thể thử lại bằng nút Làm mới.
       </div>
     }
+    <section class="kpi-grid" aria-label="Các chỉ số tổng quan">
+      <app-stat-card
+        label="Tổng đơn hàng"
+        icon="fas fa-bag-shopping"
+        [value]="stats.orders"
+        description="Đơn hàng trên toàn hệ thống"
+        [loading]="loading.orders"
+        [error]="errors.orders"
+      />
+      <app-stat-card
+        label="Sản phẩm"
+        icon="fas fa-cube"
+        [value]="stats.products"
+        description="Sản phẩm trong danh mục"
+        [loading]="loading.products"
+        [error]="errors.products"
+      />
+      <app-stat-card
+        label="Mặt hàng tồn kho"
+        icon="fas fa-layer-group"
+        [value]="stats.inventory"
+        description="Mặt hàng được quản lý trong kho"
+        [loading]="loading.inventory"
+        [error]="errors.inventory"
+      />
+      <app-stat-card
+        label="Doanh thu"
+        icon="fas fa-wallet"
+        [value]="stats.revenue"
+        [currency]="true"
+        description="Tổng giá trị đơn đã hoàn tất"
+        [trend]="metrics.trend"
+        [loading]="loading.orders"
+        [error]="errors.orders"
+      />
+    </section>
+    <app-dashboard-charts
+      [days]="metrics.days"
+      [slices]="metrics.statuses"
+      [total]="metrics.weekRevenue"
+      [count]="stats.orders"
+      [loading]="loading.orders"
+      [error]="errors.orders"
+    />
+    <app-recent-orders-table
+      [orders]="recentOrders"
+      [loading]="loading.orders"
+      [error]="errors.orders"
+    />
+    <footer class="dashboard-footer">
+      <span
+        ><i class="fas fa-circle" aria-hidden="true"></i
+        >{{
+          busy
+            ? 'Đang tải dữ liệu cửa hàng'
+            : hasErrors
+              ? 'Dữ liệu chưa đầy đủ'
+              : 'Dữ liệu từ hệ thống GAINOVA'
+        }}</span
+      ><span>Cập nhật lúc {{ lastUpdated }}</span>
+    </footer>
   </div>
 </div>

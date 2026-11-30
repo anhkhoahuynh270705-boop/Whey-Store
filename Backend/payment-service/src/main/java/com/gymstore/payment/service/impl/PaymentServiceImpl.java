@@ -1,75 +1,72 @@
 package com.gymstore.payment.service.impl;
 
-import com.gymstore.common.exception.ResourceNotFoundException;
-import com.gymstore.common.dto.payment.response.PaymentResult;
 import com.gymstore.common.dto.payment.request.ProcessPaymentRequest;
+import com.gymstore.common.dto.payment.response.PaymentResult;
+import com.gymstore.common.exception.ConflictException;
+import com.gymstore.common.exception.ResourceNotFoundException;
+import com.gymstore.common.idempotency.IdempotencyExecutor;
 import com.gymstore.payment.entity.Payment;
 import com.gymstore.payment.enums.PaymentStatus;
 import com.gymstore.payment.mapper.PaymentMapper;
 import com.gymstore.payment.repository.PaymentRepository;
 import com.gymstore.payment.service.IPaymentService;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
+import lombok.experimental.FieldDefaults;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import java.time.LocalDateTime;
+import java.util.Set;
 
-import java.util.UUID;
-
-/**
- * Implementation of payment service. Mock payment gateway: - COD: always
- * succeeds immediately. - BANK_TRANSFER: 85% success rate, 15% failure (random
- * for testing). - MOCK_GATEWAY: 90% success rate. - forceFailure=true: always
- * fails (for testing Boundary Timer).
- */
 @Service
 @Transactional
+@RequiredArgsConstructor
+@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class PaymentServiceImpl implements IPaymentService {
 
-    private static final Logger log = LoggerFactory.getLogger(PaymentServiceImpl.class);
-
-    private final PaymentRepository paymentRepository;
-    private final PaymentMapper paymentMapper;
-
-    public PaymentServiceImpl(PaymentRepository paymentRepository, PaymentMapper paymentMapper) {
-        this.paymentRepository = paymentRepository;
-        this.paymentMapper = paymentMapper;
-    }
+    PaymentRepository paymentRepository;
+    PaymentMapper paymentMapper;
+    IdempotencyExecutor idempotency;
 
     @Override
     public PaymentResult process(ProcessPaymentRequest req) {
-        // Idempotent: if already processed, return existing result
-        return paymentRepository.findByOrderId(req.orderId())
-                .map(paymentMapper::toPaymentResult)
-                .orElseGet(() -> doProcess(req));
-    }
-
-    private PaymentResult doProcess(ProcessPaymentRequest req) {
-        boolean success = determineSuccess(req);
-        String txnId = success ? "TXN-" + UUID.randomUUID().toString().substring(0, 12).toUpperCase() : null;
-        String response = success ? "OK" : "INSUFFICIENT_FUNDS";
-        Payment payment = paymentRepository.save(paymentMapper.toEntity(req, success, txnId, response));
-        log.info("Payment for order {} - {}: {}", req.orderId(), req.paymentMethod(), payment.getStatus());
+        if (!Set.of("COD", "VNPAY", "BANK_TRANSFER").contains(req.paymentMethod())) {
+            throw new ConflictException("Phương thức thanh toán không được hỗ trợ");
+        }
+        idempotency.execute("payment", req.orderId(), req, PaymentResult.class, () -> {
+            Payment payment = paymentRepository.findByOrderId(req.orderId()).orElseGet(() -> {
+                Payment created = paymentMapper.toEntity(req);
+                created.setStatus(PaymentStatus.PENDING);
+                created.setProviderResponse("PENDING");
+                return paymentRepository.saveAndFlush(created);
+            });
+            if (payment.getAmount().compareTo(req.amount()) != 0
+                    || !payment.getPaymentMethod().equals(req.paymentMethod())) {
+                throw new ConflictException("Nội dung thanh toán không khớp lần trước");
+            }
+            return paymentMapper.toPaymentResult(payment);
+        });
+        Payment payment = paymentRepository.findLockedByOrderId(req.orderId()).orElseThrow();
+        // Accepted for delivery, but not marked paid in the ledger.
+        if ("COD".equals(payment.getPaymentMethod())) {
+            return new PaymentResult(String.valueOf(payment.getId()), payment.getOrderId(), true,
+                    null, "COD_AWAITING_COLLECTION", payment.getAmount());
+        }
+        // Missing VNPAY IPN requires reconciliation, never a guessed failure.
+        if ("BANK_TRANSFER".equals(payment.getPaymentMethod()) && payment.getStatus() == PaymentStatus.PENDING
+                && payment.getCreatedAt().plusHours(24).isBefore(LocalDateTime.now())) {
+            payment.setStatus(PaymentStatus.FAILED);
+            payment.setProviderResponse("EXPIRED");
+        }
         return paymentMapper.toPaymentResult(payment);
     }
 
-    private boolean determineSuccess(ProcessPaymentRequest req) {
-        if (req.forceFailure()) {
-            return false;
-        }
-        return switch (req.paymentMethod().toUpperCase()) {
-            case "COD" ->
-                true;
-            case "BANK_TRANSFER" ->
-                Math.random() < 0.85;
-            default ->
-                Math.random() < 0.90;
-        };
-    }
-
     @Override
+    @Transactional(readOnly = true)
     public PaymentResult getByOrderId(String orderId) {
-        return paymentRepository.findByOrderId(orderId)
-                .map(paymentMapper::toPaymentResult)
+        return paymentRepository.findByOrderId(orderId).map(paymentMapper::toPaymentResult)
                 .orElseThrow(() -> new ResourceNotFoundException("Payment for order", orderId));
     }
 }

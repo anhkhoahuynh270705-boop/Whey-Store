@@ -5,25 +5,29 @@ import com.gymstore.gateway.dto.request.AdminCreateUserRequest;
 import com.gymstore.gateway.enums.UserRole;
 import com.gymstore.gateway.service.KeycloakUserService;
 import com.gymstore.gateway.service.UserService;
+
 import lombok.RequiredArgsConstructor;
+import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
+
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
 
+import com.gymstore.gateway.dto.response.SampleAccount;
+
+import lombok.AccessLevel;
+
 @Slf4j
 @Component
 @RequiredArgsConstructor
+@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class SampleAccountDbInitializer implements ApplicationRunner {
 
-    private final UserService userService;
-    private final KeycloakUserService keycloakService;
-
-    record SampleAccount(String username, String email,
-            String fullName, String password, UserRole role) {
-    }
+    UserService userService;
+    KeycloakUserService keycloakService;
 
     private static final List<SampleAccount> SAMPLES = List.of(
             new SampleAccount("admin", "admin@gymstore.vn", "Admin GymStore", "admin", UserRole.ADMIN),
@@ -42,8 +46,9 @@ public class SampleAccountDbInitializer implements ApplicationRunner {
         for (int attempt = 1; attempt <= maxRetries; attempt++) {
             try {
                 // Kiểm tra Keycloak đã sẵn sàng chưa
-                if (!keycloakService.isAvailable())
+                if (!keycloakService.isAvailable()) {
                     throw new RuntimeException("Keycloak chưa sẵn sàng");
+                }
 
                 for (SampleAccount acc : SAMPLES) {
                     seedOne(acc);
@@ -62,19 +67,20 @@ public class SampleAccountDbInitializer implements ApplicationRunner {
     private void seedOne(SampleAccount acc) {
         try {
             if (acc.role() == UserRole.CUSTOMER) {
-                RegisterRequest req = new RegisterRequest();
-                req.setUsername(acc.username());
-                req.setEmail(acc.email());
-                req.setFullName(acc.fullName());
-                req.setPassword(acc.password());
+                RegisterRequest req = new RegisterRequest(
+                        acc.username(),
+                        acc.email(),
+                        acc.password(),
+                        acc.fullName(),
+                        null);
                 userService.register(req);
             } else {
-                AdminCreateUserRequest req = new AdminCreateUserRequest();
-                req.setUsername(acc.username());
-                req.setEmail(acc.email());
-                req.setFullName(acc.fullName());
-                req.setPassword(acc.password());
-                req.setRole(acc.role());
+                AdminCreateUserRequest req = new AdminCreateUserRequest(
+                        acc.username(),
+                        acc.email(),
+                        acc.password(),
+                        acc.fullName(),
+                        acc.role());
                 userService.adminCreate(req);
             }
             log.info("[Seeder] Tạo tài khoản '{}' ({})", acc.username(), acc.role());

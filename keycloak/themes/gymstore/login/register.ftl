@@ -4,7 +4,7 @@
     section>
 
   <#if section = "header">
-    Tạo tài khoản GymStore
+    Tạo tài khoản GAINOVA
   <#elseif section = "form">
     <form id="kc-register-form" action="${url.registrationAction}" method="post">
       <div class="gs-fields">

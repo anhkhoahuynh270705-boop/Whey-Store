@@ -4,6 +4,7 @@ com\gymstore\product\service\impl\BrandServiceImpl.class
 com\gymstore\product\dto\request\ProductFilter.class
 com\gymstore\product\controller\ProductController.class
 com\gymstore\product\dto\response\ProductDto.class
+com\gymstore\product\service\impl\CloudinaryService$CloudinaryUploadResult.class
 com\gymstore\product\mapper\CategoryMapperImpl.class
 com\gymstore\product\exception\BusinessException.class
 com\gymstore\product\mapper\CategoryMapper.class
@@ -22,13 +23,17 @@ com\gymstore\product\dto\request\BrandRequest.class
 com\gymstore\product\controller\BrandController.class
 com\gymstore\product\config\RedisConfig$1.class
 com\gymstore\product\entity\Category.class
+com\gymstore\product\service\impl\CloudinaryService$1.class
 com\gymstore\product\mapper\BrandMapper.class
 com\gymstore\product\exception\code\ProductErrorCode.class
 com\gymstore\product\repository\ProductSpecifications.class
+com\gymstore\product\service\impl\CloudinaryService.class
 com\gymstore\product\repository\CategoryRepository.class
 com\gymstore\product\repository\ProductImageRepository.class
+com\gymstore\product\config\CloudinaryProperties.class
 com\gymstore\product\mapper\BrandMapperImpl.class
 com\gymstore\product\dto\response\BrandDto.class
+com\gymstore\product\dto\response\ImageUploadResponse.class
 com\gymstore\product\mapper\ProductMapper.class
 com\gymstore\product\dto\response\ProductListItemDto.class
 com\gymstore\product\service\impl\ProductServiceImpl.class

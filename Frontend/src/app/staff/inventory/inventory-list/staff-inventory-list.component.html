@@ -12,7 +12,12 @@
     <div class="table-toolbar">
       <span class="toolbar-title">Danh sách tồn kho</span>
       <div class="toolbar-filter">
-        <input type="text" placeholder="Tìm SKU..." [(ngModel)]="search" style="max-width: 200px" />
+        <input
+          type="text"
+          placeholder="Tìm SKU..."
+          [formControl]="searchControl"
+          style="max-width: 200px"
+        />
       </div>
     </div>
     @if (loading) {
@@ -22,7 +27,7 @@
         <table class="data-table">
           <thead>
             <tr>
-              <th>Product ID</th>
+              <th appTechnicalId>Product ID</th>
               <th>SKU</th>
               <th class="td-center">Có thể bán</th>
               <th class="td-center">Đang giữ</th>
@@ -32,7 +37,7 @@
           <tbody>
             @for (item of filtered; track item.productId) {
               <tr>
-                <td class="td-mono">{{ item.productId }}</td>
+                <td appTechnicalId class="td-mono">{{ item.productId }}</td>
                 <td class="td-primary">{{ item.sku }}</td>
                 <td
                   class="td-center"

@@ -8,11 +8,15 @@
     }
   </div>
 
-  <!-- FILTERS -->
   <div class="filter-bar card" [formGroup]="filterForm">
     <div class="filter-search">
       <i class="fas fa-search search-icon"></i>
-      <input type="text" placeholder="Tìm kiếm sản phẩm..." formControlName="search" class="search-input" />
+      <input
+        type="text"
+        placeholder="Tìm kiếm sản phẩm..."
+        formControlName="search"
+        class="search-input"
+      />
     </div>
 
     <div class="filter-controls">
@@ -54,21 +58,20 @@
     </div>
   </div>
 
-  <!-- LOADING -->
   @if (loading) {
-    <div class="loading-row">
-      <i class="fas fa-spinner fa-spin"></i> Đang tải sản phẩm...
-    </div>
+    <div class="loading-row"><i class="fas fa-spinner fa-spin"></i> Đang tải sản phẩm...</div>
   }
 
-  <!-- PRODUCTS GRID -->
   @if (products) {
     <div class="grid-products">
       @for (p of products.content; track p.id) {
         <div class="card product-card">
           <a [routerLink]="['/products', p.slug]" class="img-wrap">
-            <img [src]="p.primaryImage || 'https://placehold.co/300x300/111820/ff6b1a?text=GymStore'"
-                 [alt]="p.name" loading="lazy" />
+            <img
+              [src]="p.primaryImage || 'https://placehold.co/300x300/111820/ff6b1a?text=GAINOVA'"
+              [alt]="p.name"
+              loading="lazy"
+            />
             @if (p.salePrice) {
               <div class="product-badges">
                 <span class="badge badge-primary"><i class="fas fa-tag"></i> Sale</span>
@@ -76,9 +79,7 @@
             }
           </a>
           <div class="product-info">
-            <div class="product-brand">
-              <i class="fas fa-shield-alt"></i> {{ p.brandName }}
-            </div>
+            <div class="product-brand"><i class="fas fa-shield-alt"></i> {{ p.brandName }}</div>
             <a class="product-name" [routerLink]="['/products', p.slug]">{{ p.name }}</a>
             <div class="product-price">
               @if (p.salePrice) {
@@ -96,7 +97,6 @@
       }
     </div>
 
-    <!-- EMPTY STATE -->
     @if (products.content.length === 0 && !loading) {
       <div class="empty-state card">
         <i class="fas fa-search empty-icon"></i>
@@ -105,7 +105,6 @@
       </div>
     }
 
-    <!-- PAGINATION -->
     @if (products.totalPages > 1) {
       <div class="pagination">
         <button (click)="goToPage(currentPage - 1)" [disabled]="currentPage === 0">

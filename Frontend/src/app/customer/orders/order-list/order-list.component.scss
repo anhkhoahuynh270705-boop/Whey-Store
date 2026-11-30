@@ -1,4 +1,4 @@
-// ── Component-specific ────────────────────────────────
+// - Component-specific ----------------
 .order-list-page {
   padding: var(--sp-xl) 0 var(--sp-2xl);
 }
@@ -9,18 +9,21 @@
   gap: 10px;
 }
 
-// ── Page header ───────────────────────────────────────
+// - Page header --
 .page-header {
   margin-bottom: var(--sp-xl);
   h1 {
     display: flex;
     align-items: center;
     gap: 12px;
-    i { color: var(--clr-primary); font-size: .85em; }
+    i {
+      color: var(--clr-primary);
+      font-size: 0.85em;
+    }
   }
 }
 
-// ── Empty state ───────────────────────────────────────
+// - Empty state --
 .empty-orders {
   text-align: center;
   padding: var(--sp-2xl);
@@ -29,8 +32,13 @@
   align-items: center;
   gap: var(--sp-md);
   animation: scaleIn 350ms var(--t-bounce) both;
-  h3 { color: var(--clr-text-soft); }
-  p  { color: var(--clr-text-muted); font-size: 14px; }
+  h3 {
+    color: var(--clr-text-soft);
+  }
+  p {
+    color: var(--clr-text-muted);
+    font-size: 14px;
+  }
 }
 
 .empty-icon-wrap {
@@ -47,17 +55,18 @@
   animation: float 3s ease-in-out infinite;
 }
 
-// ── Order row ─────────────────────────────────────────
+// - Order row
 .order-row {
   display: flex;
   align-items: center;
   gap: var(--sp-md);
   padding: var(--sp-md) var(--sp-lg);
   flex-wrap: wrap;
-  transition: border-color var(--t-fast), box-shadow var(--t-fast), transform var(--t-fast);
+  transition:
+    border-color var(--t-fast),
+    transform var(--t-fast);
   &:hover {
-    border-color: rgba(255, 107, 26, .2);
-    box-shadow: var(--shadow-md);
+    border-color: rgba(255, 107, 26, 0.2);
     transform: translateX(4px);
   }
 }
@@ -83,7 +92,11 @@
     font-size: 15px;
     color: var(--clr-text);
     margin-bottom: 5px;
-    i { color: var(--clr-primary); margin-right: 4px; font-size: 12px; }
+    i {
+      color: var(--clr-primary);
+      margin-right: 4px;
+      font-size: 12px;
+    }
   }
   .order-sub {
     font-size: 12.5px;
@@ -92,7 +105,9 @@
     align-items: center;
     gap: 4px;
     flex-wrap: wrap;
-    i { font-size: 11px; }
+    i {
+      font-size: 11px;
+    }
   }
 }
 
@@ -104,6 +119,10 @@
 }
 
 @media (max-width: 600px) {
-  .order-row    { gap: var(--sp-sm); }
-  .order-amount { text-align: left; }
+  .order-row {
+    gap: var(--sp-sm);
+  }
+  .order-amount {
+    text-align: left;
+  }
 }

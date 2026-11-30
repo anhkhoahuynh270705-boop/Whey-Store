@@ -1,5 +1,4 @@
 <div class="admin-page">
-  <!-- Header -->
   <div class="page-header">
     <div class="header-left">
       <button class="back-btn" (click)="goList()">
@@ -27,7 +26,6 @@
     <div class="page-loading"><i class="fas fa-spinner fa-spin"></i> Đang tải sản phẩm...</div>
   } @else if (product) {
     <div class="detail-layout">
-      <!-- Left: Images -->
       <div class="detail-col img-col">
         <div class="form-card">
           <div class="main-image">
@@ -53,9 +51,7 @@
         </div>
       </div>
 
-      <!-- Right: Info -->
       <div class="detail-col info-col">
-        <!-- Status + badge -->
         <div class="form-card name-card">
           <div class="product-status">
             <span
@@ -65,7 +61,7 @@
             >
               {{ product.status === 'ACTIVE' ? 'Hoạt động' : 'Ẩn' }}
             </span>
-            <span class="product-id">ID: #{{ product.id }}</span>
+            <span appTechnicalId class="product-id">ID: #{{ product.id }}</span>
           </div>
           <h2 class="product-name">{{ product.name }}</h2>
           <div class="meta-row">
@@ -78,7 +74,6 @@
           </div>
         </div>
 
-        <!-- Pricing -->
         <div class="form-card">
           <div class="card-title"><i class="fas fa-tag"></i> Giá bán</div>
           <div class="price-row">
@@ -101,14 +96,13 @@
           </div>
         </div>
 
-        <!-- Specs -->
         <div class="form-card">
           <div class="card-title"><i class="fas fa-flask"></i> Thông số</div>
           <div class="spec-grid">
-            @if (product.weightGrams) {
+            @if (product.weights || product.weightGrams) {
               <div class="spec-item">
                 <span class="spec-label"><i class="fas fa-weight"></i> Khối lượng</span>
-                <span class="spec-value">{{ product.weightGrams }}g</span>
+                <span class="spec-value">{{ product.weights ? product.weights + ' (g)' : product.weightGrams + 'g' }}</span>
               </div>
             }
             @if (product.flavor) {
@@ -134,7 +128,6 @@
           </div>
         </div>
 
-        <!-- Description -->
         @if (product.description) {
           <div class="form-card">
             <div class="card-title"><i class="fas fa-align-left"></i> Mô tả sản phẩm</div>

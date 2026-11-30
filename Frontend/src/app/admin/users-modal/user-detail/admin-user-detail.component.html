@@ -1,0 +1,135 @@
+<div class="admin-page">
+  <div class="page-header">
+    <div class="header-left">
+      <button class="back-btn" (click)="goBack()" title="Quay lại danh sách">
+        <i class="fas fa-arrow-left"></i>
+      </button>
+      <div>
+        <h1><i class="fas fa-id-card"></i> Chi tiết tài khoản</h1>
+        @if (user) {
+          <div class="breadcrumb">Người dùng / {{ user.username }}</div>
+        }
+      </div>
+    </div>
+    @if (user) {
+      <div class="header-actions">
+        <button class="btn btn-secondary" (click)="toggleStatus()" [disabled]="processing">
+          <i
+            class="fas"
+            [class.fa-lock]="user.status === 'ACTIVE'"
+            [class.fa-unlock]="user.status === 'DISABLED'"
+          ></i>
+          {{ user.status === 'ACTIVE' ? 'Khóa tài khoản' : 'Kích hoạt lại' }}
+        </button>
+        <button class="btn btn-primary" (click)="goEdit()">
+          <i class="fas fa-edit"></i> Chỉnh sửa
+        </button>
+        <button class="btn btn-danger" (click)="deleteUser()" [disabled]="processing">
+          <i class="fas fa-trash-alt"></i> Xóa
+        </button>
+      </div>
+    }
+  </div>
+
+  @if (loading) {
+    <div class="loading-state">
+      <i class="fas fa-spinner fa-spin"></i> Đang tải thông tin người dùng...
+    </div>
+  }
+
+  @if (!loading && user) {
+    <div class="detail-grid">
+      <div class="profile-card">
+        <div class="avatar-large">
+          @if (user.avatarUrl) {
+            <img [src]="user.avatarUrl" [alt]="user.fullName || user.username" />
+          } @else {
+            <i class="fas fa-user"></i>
+          }
+        </div>
+        <div class="profile-name">{{ user.fullName }}</div>
+        <div class="profile-username">@{{ user.username }}</div>
+        <span [class]="getRoleBadgeClass(user.role)">
+          <i [class]="getRoleIcon(user.role)"></i>
+          {{ getRoleLabel(user.role) }}
+        </span>
+        <div
+          class="profile-status"
+          [class.active]="user.status === 'ACTIVE'"
+          [class.disabled]="user.status === 'DISABLED'"
+        >
+          <i
+            class="fas"
+            [class.fa-check-circle]="user.status === 'ACTIVE'"
+            [class.fa-ban]="user.status === 'DISABLED'"
+          ></i>
+          {{ user.status === 'ACTIVE' ? 'Đang hoạt động' : 'Đã bị khóa' }}
+        </div>
+      </div>
+
+      <div class="info-card">
+        <div class="card-title"><i class="fas fa-info-circle"></i> Thông tin tài khoản</div>
+        <div class="info-grid">
+          <div appTechnicalId class="info-row">
+            <span class="info-label"><i class="fas fa-fingerprint"></i> User ID</span>
+            <span class="info-value mono">{{ user.userId || user.id }}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label"><i class="fas fa-at"></i> Username</span>
+            <span class="info-value mono">{{ user.username }}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label"><i class="fas fa-user"></i> Họ và tên</span>
+            <span class="info-value">{{ user.fullName }}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label"><i class="fas fa-envelope"></i> Email</span>
+            <span class="info-value">{{ user.email }}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label"><i class="fas fa-phone-alt"></i> Số điện thoại</span>
+            <span class="info-value">{{
+              user.phoneNumber?.trim() || user.phone?.trim() || 'Chưa cập nhật'
+            }}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label"><i class="fas fa-map-marker-alt"></i> Địa chỉ</span>
+            <span class="info-value">{{ user.address?.trim() || 'Chưa cập nhật' }}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label"><i class="fas fa-shield-alt"></i> Vai trò</span>
+            <span class="info-value">{{ getRoleLabel(user.role) }}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label"><i class="fas fa-toggle-on"></i> Trạng thái</span>
+            <span
+              class="info-value"
+              [class.text-success]="user.status === 'ACTIVE'"
+              [class.text-danger]="user.status === 'DISABLED'"
+            >
+              {{ user.status === 'ACTIVE' ? 'Đang hoạt động' : 'Đã bị khóa' }}
+            </span>
+          </div>
+          <div class="info-row">
+            <span class="info-label"><i class="fas fa-calendar-plus"></i> Ngày tạo</span>
+            <span class="info-value">{{ formatDate(user.createdAt) }}</span>
+          </div>
+          @if (user.updatedAt) {
+            <div class="info-row">
+              <span class="info-label"><i class="fas fa-clock"></i> Cập nhật lần cuối</span>
+              <span class="info-value">{{ formatDate(user.updatedAt) }}</span>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  }
+
+  @if (!loading && !user) {
+    <div class="empty-state">
+      <i class="fas fa-user-slash"></i>
+      <p>Không tìm thấy tài khoản người dùng này.</p>
+      <button class="btn btn-primary" (click)="goBack()">Quay lại danh sách</button>
+    </div>
+  }
+</div>

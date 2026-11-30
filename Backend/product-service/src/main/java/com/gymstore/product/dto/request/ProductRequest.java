@@ -21,6 +21,7 @@ public record ProductRequest(
         @NotNull @DecimalMin("0") BigDecimal price,
         @PositiveOrZero BigDecimal salePrice,
         @Min(0) Integer weightGrams,
+        @Size(max = 500) String weights,
         String flavor,
         @Min(0) Integer servingSize,
         @NotBlank String status,

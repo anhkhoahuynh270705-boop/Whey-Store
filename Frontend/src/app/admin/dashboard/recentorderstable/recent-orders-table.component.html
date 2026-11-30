@@ -1,0 +1,83 @@
+<section [attr.aria-busy]="loading()">
+  <header>
+    <div>
+      <h2>
+        {{ title() }} <span class="count">{{ loading() ? '…' : orders().length }}</span>
+      </h2>
+      <p>{{ description() }}</p>
+    </div>
+    <a class="all" routerLink="/orders"
+      >Xem tất cả <i class="fas fa-arrow-right" aria-hidden="true"></i
+    ></a>
+  </header>
+  @if (loading()) {
+    <div class="loading" role="status" aria-label="Đang tải đơn hàng">
+      @for (row of [1, 2, 3, 4, 5]; track row) {
+        <div class="skeleton"></div>
+      }
+    </div>
+  } @else if (error()) {
+    <div class="empty" role="status">
+      <i class="fas fa-cloud-arrow-down" aria-hidden="true"></i
+      ><strong>Chưa tải được đơn hàng</strong>
+      <p>Vui lòng thử lại bằng nút Làm mới ở đầu trang.</p>
+    </div>
+  } @else if (!orders().length) {
+    <div class="empty">
+      <i class="fas fa-inbox" aria-hidden="true"></i><strong>Chưa có đơn hàng nào</strong>
+      <p>{{ emptyMessage() }}</p>
+    </div>
+  } @else {
+    <div
+      class="scroll"
+      tabindex="0"
+      role="region"
+      aria-label="Danh sách đơn hàng gần đây, có thể cuộn ngang"
+    >
+      <table>
+        <caption class="sr-only">
+          {{ title() }}
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Mã đơn</th>
+            <th scope="col">Ngày đặt</th>
+            <th scope="col" class="amount">Tổng tiền</th>
+            <th scope="col">Trạng thái</th>
+            <th scope="col"><span class="sr-only">Chi tiết</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (order of orders(); track order.id) {
+            <tr>
+              <td>
+                <a
+                  class="order-link"
+                  [routerLink]="['/orders', order.id]"
+                  [attr.aria-label]="'Xem đơn ' + order.orderNumber"
+                  >#{{ order.orderNumber }}</a
+                >
+              </td>
+              <td>
+                <time [attr.datetime]="order.createdAt"
+                  >{{ date(order.createdAt) }}<small>{{ time(order.createdAt) }}</small></time
+                >
+              </td>
+              <td class="amount">{{ money(order.totalAmount) }}</td>
+              <td><app-status-badge [status]="order.status" /></td>
+              <td>
+                <a
+                  class="detail"
+                  [routerLink]="['/orders', order.id]"
+                  [attr.aria-label]="'Chi tiết đơn ' + order.orderNumber"
+                  ><i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i
+                ></a>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <footer>Hiển thị {{ orders().length }} đơn hàng <span>Đơn vị tiền tệ: VND</span></footer>
+  }
+</section>

@@ -2,7 +2,7 @@
   <div class="nav-container">
     <a class="nav-logo" routerLink="/home">
       <span class="logo-icon"><i class="fas fa-dumbbell"></i></span>
-      <span class="logo-text">GYM<span class="logo-accent">STORE</span></span>
+      <span class="logo-text">GAI<span class="logo-accent">NOVA</span></span>
     </a>
 
     <ul class="nav-links" [class.open]="mobileOpen">
@@ -28,19 +28,88 @@
             <span>Đơn hàng</span>
           </a>
         </li>
-        @if (auth.hasRole('ADMIN') || auth.hasRole('STAFF')) {
-          <li>
-            <a routerLink="/admin" routerLinkActive="active" (click)="mobileOpen = false">
-              <i class="fas fa-cog"></i>
-              <span>Quản trị</span>
-            </a>
-          </li>
-        }
+        <!-- Notification Bell -->
+        <li class="nav-notification">
+          <button
+            class="notification-btn"
+            (click)="toggleNotifications($event)"
+            [class.active]="notificationService.isOpen()"
+            title="Thông báo"
+            type="button"
+          >
+            <i class="fas fa-bell"></i>
+            @if (notificationService.unreadCount() > 0) {
+              <span class="notification-badge">{{ notificationService.unreadCount() }}</span>
+            }
+          </button>
+
+          @if (notificationService.isOpen()) {
+            <div class="notification-dropdown">
+              <div class="notification-header">
+                <span class="header-title">Thông báo</span>
+                @if (notificationService.unreadCount() > 0) {
+                  <button class="mark-all-btn" (click)="markAllNotificationsRead($event)">
+                    Đánh dấu đã đọc
+                  </button>
+                }
+              </div>
+
+              <div class="notification-body">
+                @if (notificationService.notifications().length === 0) {
+                  <div class="empty-notifications">
+                    <i class="fas fa-bell-slash"></i>
+                    <span>Chưa có thông báo nào</span>
+                  </div>
+                } @else {
+                  <ul class="notification-list">
+                    @for (item of notificationService.notifications(); track item.id) {
+                      <li
+                        class="notification-item"
+                        [class.unread]="!item.read"
+                        (click)="onNotificationClick(item)"
+                      >
+                        <div class="item-icon" [ngClass]="item.type">
+                          @if (item.type === 'PAYMENT_SUCCESS') {
+                            <i class="fas fa-check-circle"></i>
+                          } @else if (item.type === 'ORDER_CANCELLED') {
+                            <i class="fas fa-times-circle"></i>
+                          } @else {
+                            <i class="fas fa-info-circle"></i>
+                          }
+                        </div>
+                        <div class="item-content">
+                          <div class="item-title">{{ item.title }}</div>
+                          <div class="item-desc">{{ item.content }}</div>
+                          <div class="item-time">
+                            {{ item.createdAt | date: 'HH:mm dd/MM/yyyy' }}
+                          </div>
+                        </div>
+                      </li>
+                    }
+                  </ul>
+                }
+              </div>
+            </div>
+          }
+        </li>
         <li class="nav-user">
-          <div class="user-avatar">
-            <i class="fas fa-user-circle"></i>
-          </div>
-          <span class="username">{{ auth.fullName ?? auth.username }}</span>
+          <button
+            type="button"
+            class="user-profile-trigger"
+            [class.active]="profileOpen"
+            (click)="toggleProfileDrawer($event)"
+            title="Xem thông tin tài khoản"
+          >
+            <div class="user-avatar">
+              @if (auth.avatarUrl) {
+                <img [src]="auth.avatarUrl" [alt]="displayName" />
+              } @else {
+                <span class="avatar-initials">{{ avatarInitial }}</span>
+              }
+            </div>
+            <span class="username">Hi, {{ displayName }}</span>
+            <i class="fas fa-chevron-down chevron-icon"></i>
+          </button>
           <button class="btn btn-sm btn-outline" (click)="auth.logout()">
             <i class="fas fa-sign-out-alt"></i>
             <span>Đăng xuất</span>
@@ -75,3 +144,253 @@
     </button>
   </div>
 </nav>
+
+@if (auth.isLoggedIn && profileOpen) {
+  <div class="profile-drawer-backdrop" (click)="closeProfileDrawer()">
+    <aside
+      class="profile-drawer"
+      (click)="$event.stopPropagation()"
+      aria-label="Thông tin khách hàng"
+    >
+      <div class="drawer-header">
+        <h3><i class="fas fa-id-card"></i> Thông tin khách hàng</h3>
+        <button
+          type="button"
+          class="drawer-close-btn"
+          (click)="closeProfileDrawer()"
+          aria-label="Đóng"
+        >
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+
+      <div class="drawer-hero">
+        <label
+          class="drawer-avatar drawer-avatar-editable"
+          [class.is-uploading]="savingAvatar"
+          title="Bấm để chọn ảnh đại diện"
+        >
+          @if (auth.avatarUrl) {
+            <img [src]="auth.avatarUrl" [alt]="displayName" />
+          } @else {
+            <span>{{ avatarInitial }}</span>
+          }
+          <span class="avatar-camera-overlay">
+            @if (savingAvatar) {
+              <i class="fas fa-spinner fa-spin"></i>
+            } @else {
+              <i class="fas fa-camera"></i>
+            }
+          </span>
+          <input
+            type="file"
+            accept="image/*"
+            hidden
+            [disabled]="savingAvatar"
+            (change)="onAvatarFileSelected($event)"
+          />
+        </label>
+        <div class="drawer-identity">
+          <div class="drawer-greeting">Hi, {{ displayName }}</div>
+          <div class="drawer-username">&#64;{{ auth.username ?? 'customer' }}</div>
+          <div class="drawer-badges">
+            @for (role of roleLabels; track role) {
+              <span class="role-pill">{{ role }}</span>
+            }
+            @if (auth.emailVerified) {
+              <span class="verified-pill"><i class="fas fa-check-circle"></i> Đã xác thực</span>
+            }
+          </div>
+        </div>
+      </div>
+
+      @if (auth.membership(); as mem) {
+        <div class="membership-card" [attr.data-tier]="mem.tier">
+          <div class="membership-top">
+            <span class="membership-tier"><i class="fas fa-crown"></i> {{ mem.tierLabel }}</span>
+            <span class="membership-points">{{ mem.points | number }} điểm</span>
+          </div>
+          <div class="membership-benefit">
+            @if (mem.discountPercent > 0) {
+              <span
+                >Ưu đãi hiện tại: <strong>Giảm {{ mem.discountPercent }}%</strong> mọi đơn
+                hàng</span
+              >
+            } @else {
+              <span>Tích 1 điểm cho mỗi 10.000đ mua sắm</span>
+            }
+          </div>
+          @if (
+            mem.nextTierLabel && mem.pointsToNextTier !== null && mem.pointsToNextTier !== undefined
+          ) {
+            <div class="membership-next">
+              Còn <strong>{{ mem.pointsToNextTier | number }} điểm</strong> để lên
+              {{ mem.nextTierLabel }}
+            </div>
+          }
+        </div>
+      }
+
+      <div class="drawer-section">
+        <div class="section-header-row">
+          <div class="section-title">Chi tiết tài khoản</div>
+          @if (!editingProfile) {
+            <button type="button" class="drawer-edit-btn" (click)="startEditProfile()">
+              <i class="fas fa-pen"></i> Chỉnh sửa
+            </button>
+          }
+        </div>
+
+        @if (editingProfile) {
+          <form
+            [formGroup]="profileForm"
+            (ngSubmit)="saveProfile()"
+            class="profile-edit-form"
+            novalidate
+          >
+            <div class="edit-field">
+              <label>Họ và tên <span class="req">*</span></label>
+              <input type="text" formControlName="fullName" placeholder="Nhập họ và tên" />
+              @if (profileForm.get('fullName')?.invalid && profileForm.get('fullName')?.touched) {
+                <span class="edit-error">Họ tên tối thiểu 2 ký tự</span>
+              }
+            </div>
+            <div class="edit-field">
+              <label>Email <span class="req">*</span></label>
+              <input type="email" formControlName="email" placeholder="Nhập email" />
+              @if (profileForm.get('email')?.invalid && profileForm.get('email')?.touched) {
+                <span class="edit-error">Email không hợp lệ</span>
+              }
+            </div>
+            <div class="edit-field">
+              <label>Số điện thoại</label>
+              <input type="text" formControlName="phone" placeholder="Nhập số điện thoại" />
+            </div>
+            <div class="edit-field">
+              <label>Địa chỉ</label>
+              <textarea
+                rows="2"
+                formControlName="address"
+                placeholder="Nhập địa chỉ giao hàng mặc định"
+              ></textarea>
+            </div>
+            <div class="edit-actions">
+              <button
+                type="button"
+                class="btn btn-sm btn-outline"
+                (click)="cancelEditProfile()"
+                [disabled]="savingProfile"
+              >
+                Hủy
+              </button>
+              <button type="submit" class="btn btn-sm" [disabled]="savingProfile">
+                @if (savingProfile) {
+                  <i class="fas fa-spinner fa-spin"></i> Đang lưu...
+                } @else {
+                  <i class="fas fa-save"></i> Lưu thay đổi
+                }
+              </button>
+            </div>
+          </form>
+        } @else {
+          <div class="info-list">
+            <div class="info-item">
+              <span class="info-label"><i class="fas fa-user"></i> Họ và tên</span>
+              <span class="info-value">{{ auth.fullName || 'Chưa cập nhật' }}</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label"><i class="fas fa-at"></i> Tên đăng nhập</span>
+              <span class="info-value">{{ auth.username || '—' }}</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label"><i class="fas fa-envelope"></i> Email</span>
+              <span class="info-value info-value-email">
+                <span>{{ auth.email || 'Chưa cập nhật' }}</span>
+                @if (auth.emailVerified) {
+                  <span class="email-status-badge verified"
+                    ><i class="fas fa-check-circle"></i> Đã xác thực</span
+                  >
+                } @else {
+                  <button
+                    type="button"
+                    class="email-verify-button"
+                    (click)="sendEmailVerificationCode()"
+                    [disabled]="sendingEmailCode || !auth.email"
+                  >
+                    <i
+                      class="fas"
+                      [class.fa-spinner]="sendingEmailCode"
+                      [class.fa-check-circle]="!sendingEmailCode"
+                      [class.fa-spin]="sendingEmailCode"
+                    ></i>
+                    {{ sendingEmailCode ? 'Đang gửi mã…' : 'Xác thực email' }}
+                  </button>
+                }
+              </span>
+            </div>
+            @if (showEmailCodeForm && !auth.emailVerified) {
+              <div class="email-code-form">
+                <label for="emailVerificationCode">Nhập mã 6 chữ số đã gửi đến email của bạn</label>
+                <div class="email-code-controls">
+                  <input
+                    id="emailVerificationCode"
+                    type="text"
+                    inputmode="numeric"
+                    autocomplete="one-time-code"
+                    maxlength="6"
+                    placeholder="000000"
+                    [value]="emailVerificationCode"
+                    (input)="onVerificationCodeInput($event)"
+                  />
+                  <button type="button" (click)="verifyEmailCode()" [disabled]="verifyingEmailCode">
+                    {{ verifyingEmailCode ? 'Đang xác thực…' : 'Xác nhận' }}
+                  </button>
+                </div>
+                <button
+                  type="button"
+                  class="email-resend-button"
+                  (click)="sendEmailVerificationCode()"
+                  [disabled]="sendingEmailCode"
+                >
+                  Gửi lại mã
+                </button>
+              </div>
+            }
+            <div class="info-item">
+              <span class="info-label"><i class="fas fa-phone"></i> Số điện thoại</span>
+              <span class="info-value">{{ auth.phone || 'Chưa cập nhật' }}</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label"><i class="fas fa-map-marker-alt"></i> Địa chỉ</span>
+              <span class="info-value">{{ auth.address || 'Chưa cập nhật' }}</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label"><i class="fas fa-user-tag"></i> Vai trò</span>
+              <span class="info-value">{{ roleLabels.join(', ') }}</span>
+            </div>
+          </div>
+        }
+      </div>
+
+      <div class="drawer-actions">
+        <button type="button" class="drawer-nav-btn" (click)="navigateFromProfile('/orders')">
+          <i class="fas fa-receipt"></i>
+          <span>Đơn hàng của tôi</span>
+          <i class="fas fa-chevron-right"></i>
+        </button>
+        <button type="button" class="drawer-nav-btn" (click)="navigateFromProfile('/cart')">
+          <i class="fas fa-shopping-cart"></i>
+          <span>Giỏ hàng ({{ cartCount }})</span>
+          <i class="fas fa-chevron-right"></i>
+        </button>
+      </div>
+
+      <div class="drawer-footer">
+        <button type="button" class="btn btn-outline drawer-logout-btn" (click)="auth.logout()">
+          <i class="fas fa-sign-out-alt"></i>
+          <span>Đăng xuất</span>
+        </button>
+      </div>
+    </aside>
+  </div>
+}

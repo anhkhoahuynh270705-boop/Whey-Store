@@ -186,13 +186,37 @@
               >
                 <i class="fas fa-minus"></i>
               </button>
-              <input type="number" formControlName="quantity" min="1" max="99" class="qty-input" />
-              <button class="qty-btn" type="button" (click)="incQty()">
+              <input
+                type="number"
+                formControlName="quantity"
+                min="1"
+                [max]="availableQty ?? 0"
+                step="1"
+                class="qty-input"
+              />
+              <button
+                class="qty-btn"
+                type="button"
+                (click)="incQty()"
+                [disabled]="
+                  availableQty == null || addToCartForm.get('quantity')!.value >= availableQty
+                "
+              >
                 <i class="fas fa-plus"></i>
               </button>
             </div>
-            <span class="stock-status">
-              <i class="fas fa-check-circle text-success"></i> Còn hàng sẵn tại kho
+            <span
+              class="stock-status"
+              [class.text-danger]="outOfStock"
+              [class.text-warning]="!outOfStock && availableQty != null && availableQty <= 10"
+            >
+              @if (outOfStock) {
+                <i class="fas fa-times-circle"></i> Hết hàng
+              } @else if (stockLabel) {
+                <i class="fas fa-box-open text-warning"></i> {{ stockLabel }}
+              } @else {
+                <i class="fas fa-clock"></i> Đang kiểm tra tồn kho
+              }
             </span>
           </div>
         </div>
@@ -204,7 +228,7 @@
               class="btn btn-cart"
               type="button"
               (click)="addToCart()"
-              [disabled]="addToCartForm.invalid"
+              [disabled]="availableQty == null || addToCartForm.invalid || outOfStock"
             >
               <i class="fas fa-cart-plus"></i> Thêm vào giỏ hàng
             </button>
@@ -212,7 +236,7 @@
               class="btn btn-buy"
               type="button"
               (click)="buyNow()"
-              [disabled]="addToCartForm.invalid"
+              [disabled]="availableQty == null || addToCartForm.invalid || outOfStock"
             >
               <i class="fas fa-bolt"></i> Mua ngay với giá ưu đãi
             </button>
@@ -314,12 +338,15 @@
           <div class="spec-row">
             <span class="spec-key"><i class="fas fa-warehouse"></i> Tình trạng kho hàng</span>
             <span class="spec-val">
-              @if (product.status === 'ACTIVE') {
+              @if (product.status === 'ACTIVE' && availableQty != null && availableQty > 0) {
                 <span class="status-badge in-stock"
-                  ><i class="fas fa-check-circle"></i> Sẵn sàng giao ngay</span
+                  ><i class="fas fa-check-circle"></i> {{ stockLabel }}</span
                 >
               } @else {
-                <span class="status-badge out"><i class="fas fa-times-circle"></i> Hết hàng</span>
+                <span class="status-badge out"
+                  ><i class="fas fa-info-circle"></i>
+                  {{ product.status === 'ACTIVE' ? stockLabel : 'Ngừng bán' }}</span
+                >
               }
             </span>
           </div>

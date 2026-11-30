@@ -37,13 +37,22 @@ public interface OrderMapper {
     @Mapping(target = "status", expression = "java(com.gymstore.order.enums.OrderStatus.PENDING)")
     @Mapping(target = "items", ignore = true)
     @Mapping(target = "statusHistory", ignore = true)
-    @Mapping(target = "processInstanceId", ignore = true)
+    @Mapping(target = "processInstanceId", source = "req.processInstanceId")
+    @Mapping(target = "shippingDetails", expression = "java(shippingJson(req.shippingAddressDetail()))")
     @Mapping(target = "completedAt", ignore = true)
     @Mapping(target = "cancelledAt", ignore = true)
     @Mapping(target = "cancelReason", ignore = true)
+    @Mapping(target = "discountAmount", ignore = true)
+    @Mapping(target = "pointsEarned", ignore = true)
     @Mapping(target = "createdAt", ignore = true)
     @Mapping(target = "updatedAt", ignore = true)
     Order toEntity(CreateOrderRequest req, String orderNumber);
+
+    default String shippingJson(com.gymstore.common.dto.order.request.ShippingAddressRequest address) {
+        if (address == null) return null;
+        try { return new com.fasterxml.jackson.databind.ObjectMapper().writeValueAsString(address); }
+        catch (com.fasterxml.jackson.core.JsonProcessingException e) { throw new IllegalArgumentException("Invalid shipping address", e); }
+    }
 
     /**
      * CheckoutItem → OrderItem entity (tính subtotal tự động).

@@ -1,4 +1,4 @@
-﻿import { Injectable, inject } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
@@ -40,11 +40,11 @@ export class AdminProductsService {
   }
 
   updateProduct(id: number, body: Partial<Product>): Observable<Product> {
-    return this.http.put<Product>(`${this.api}/products/${id}`, body);
+    return this.http.post<Product>(`${this.api}/products/${id}`, body);
   }
 
   deleteProduct(id: number): Observable<void> {
-    return this.http.delete<void>(`${this.api}/products/${id}`);
+    return this.http.post<void>(`${this.api}/products/${id}/delete`, {});
   }
 
   getCategories(): Observable<Category[]> {
@@ -56,11 +56,11 @@ export class AdminProductsService {
   }
 
   updateCategory(id: number, body: Partial<Category>): Observable<Category> {
-    return this.http.put<Category>(`${this.api}/categories/${id}`, body);
+    return this.http.post<Category>(`${this.api}/categories/${id}`, body);
   }
 
   deleteCategory(id: number): Observable<void> {
-    return this.http.delete<void>(`${this.api}/categories/${id}`);
+    return this.http.post<void>(`${this.api}/categories/${id}/delete`, {});
   }
 
   getBrands(): Observable<Brand[]> {
@@ -72,10 +72,19 @@ export class AdminProductsService {
   }
 
   updateBrand(id: number, body: Partial<Brand>): Observable<Brand> {
-    return this.http.put<Brand>(`${this.api}/brands/${id}`, body);
+    return this.http.post<Brand>(`${this.api}/brands/${id}`, body);
   }
 
   deleteBrand(id: number): Observable<void> {
-    return this.http.delete<void>(`${this.api}/brands/${id}`);
+    return this.http.post<void>(`${this.api}/brands/${id}/delete`, {});
+  }
+
+  uploadImage(file: File): Observable<{ id: string; url: string; filename: string }> {
+    const formData = new FormData();
+    formData.append('file', file);
+    return this.http.post<{ id: string; url: string; filename: string }>(
+      `${this.api}/products/images/upload`,
+      formData,
+    );
   }
 }

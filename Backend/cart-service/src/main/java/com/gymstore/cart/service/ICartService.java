@@ -6,10 +6,6 @@ import com.gymstore.cart.dto.request.CartItemRequest;
 
 public interface ICartService {
 
-    /**
-     * Resolve cart identity based on JWT user or guest ID.
-     * Priority: authenticated user > guest ID > generate new guest ID.
-     */
     CartIdentity resolveIdentity(String guestIdHeader);
 
     CartDto getCart(String cartKey);

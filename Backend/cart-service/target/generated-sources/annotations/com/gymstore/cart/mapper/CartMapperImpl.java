@@ -11,15 +11,15 @@ import org.springframework.stereotype.Component;
 
 @Generated(
     value = "org.mapstruct.ap.MappingProcessor",
-    date = "2026-11-20T11:30:27+0700",
+    date = "2026-11-28T20:55:58+0700",
     comments = "version: 1.5.5.Final, compiler: Eclipse JDT (IDE) 3.46.200.v20261008-1115, environment: Java 25.0.4.1 (Eclipse Adoptium)"
 )
 @Component
 public class CartMapperImpl implements CartMapper {
 
     @Override
-    public CartItem toCartItem(ProductSummary product, int quantity) {
-        if ( product == null ) {
+    public CartItem toCartItem(ProductSummary product, int quantity, Integer availableQty) {
+        if ( product == null && availableQty == null ) {
             return null;
         }
 
@@ -35,17 +35,19 @@ public class CartMapperImpl implements CartMapper {
         }
         int quantity1 = 0;
         quantity1 = quantity;
+        Integer availableQty1 = null;
+        availableQty1 = availableQty;
 
         String imageUrl = product.primaryImage();
 
-        CartItem cartItem = new CartItem( productId, name, price, salePrice, quantity1, imageUrl );
+        CartItem cartItem = new CartItem( productId, name, price, salePrice, quantity1, imageUrl, availableQty1 );
 
         return cartItem;
     }
 
     @Override
-    public CartItem withQuantity(CartItem item, int quantity) {
-        if ( item == null ) {
+    public CartItem withQuantity(CartItem item, int quantity, Integer availableQty) {
+        if ( item == null && availableQty == null ) {
             return null;
         }
 
@@ -63,8 +65,10 @@ public class CartMapperImpl implements CartMapper {
         }
         int quantity1 = 0;
         quantity1 = quantity;
+        Integer availableQty1 = null;
+        availableQty1 = availableQty;
 
-        CartItem cartItem = new CartItem( productId, name, price, salePrice, quantity1, imageUrl );
+        CartItem cartItem = new CartItem( productId, name, price, salePrice, quantity1, imageUrl, availableQty1 );
 
         return cartItem;
     }
@@ -80,17 +84,19 @@ public class CartMapperImpl implements CartMapper {
         BigDecimal price = null;
         BigDecimal salePrice = null;
         String imageUrl = null;
+        Integer availableQty = null;
         if ( incoming != null ) {
             productId = incoming.productId();
             name = incoming.name();
             price = incoming.price();
             salePrice = incoming.salePrice();
             imageUrl = incoming.imageUrl();
+            availableQty = incoming.availableQty();
         }
 
         int quantity = (existing != null ? existing.quantity() : 0) + incoming.quantity();
 
-        CartItem cartItem = new CartItem( productId, name, price, salePrice, quantity, imageUrl );
+        CartItem cartItem = new CartItem( productId, name, price, salePrice, quantity, imageUrl, availableQty );
 
         return cartItem;
     }

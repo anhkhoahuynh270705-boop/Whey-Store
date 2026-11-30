@@ -1,4 +1,5 @@
 com\gymstore\common\exception\IErrorCode.class
+com\gymstore\common\kafka\CommonKafkaProducerConfig.class
 com\gymstore\common\contract\ReserveResult.class
 com\gymstore\common\event\ShippingAddressEvent.class
 com\gymstore\common\dto\response\ErrorResponse$FieldViolation.class
@@ -17,15 +18,17 @@ com\gymstore\common\dto\order\response\OrderStatusHistoryDto.class
 com\gymstore\common\dto\order\response\CheckoutResponse.class
 com\gymstore\common\contract\StockActionRequest.class
 com\gymstore\common\dto\response\ErrorResponse.class
-com\gymstore\common\exception\code\CommonErrorCode.class
 com\gymstore\common\exception\ResourceNotFoundException.class
+com\gymstore\common\idempotency\IdempotencyExecutor.class
 com\gymstore\common\security\JwtUser.class
 com\gymstore\common\security\KeycloakRealmRolesConverter.class
+com\gymstore\common\dto\payment\response\BankInfoResponse.class
 com\gymstore\common\exception\BusinessException.class
 com\gymstore\common\exception\ForbiddenException.class
 com\gymstore\common\exception\ConflictException.class
 com\gymstore\common\dto\order\request\ShippingAddressRequest.class
 com\gymstore\common\exception\ServiceUnavailableException.class
 com\gymstore\common\dto\payment\response\PaymentResult.class
+com\gymstore\common\http\InternalRestClient.class
 com\gymstore\common\dto\order\request\CreateOrderRequest.class
 com\gymstore\common\event\OrderCompletedEvent.class

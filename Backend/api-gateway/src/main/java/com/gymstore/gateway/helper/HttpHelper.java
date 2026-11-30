@@ -47,6 +47,16 @@ public class HttpHelper {
                 HttpResponse.BodyHandlers.ofString());
     }
 
+    public HttpResponse<String> delete(String url, String bearerToken) throws Exception {
+        return client.send(
+                HttpRequest.newBuilder()
+                        .uri(URI.create(url))
+                        .header("Authorization", "Bearer " + bearerToken)
+                        .DELETE()
+                        .build(),
+                HttpResponse.BodyHandlers.ofString());
+    }
+
     public HttpResponse<String> postForm(String url, String formBody) throws Exception {
         return client.send(
                 HttpRequest.newBuilder()

@@ -81,12 +81,10 @@ textarea {
   outline: none;
   transition:
     border-color var(--t-fast),
-    box-shadow var(--t-fast),
     background var(--t-fast);
 
   &:focus {
     border-color: var(--clr-primary);
-    box-shadow: 0 0 0 4px rgba(255, 107, 26, 0.12);
     background: var(--clr-surface-3);
   }
   &::placeholder {

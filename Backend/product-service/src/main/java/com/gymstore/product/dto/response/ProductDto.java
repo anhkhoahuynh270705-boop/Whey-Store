@@ -17,6 +17,7 @@ public record ProductDto(
         BigDecimal price,
         BigDecimal salePrice,
         Integer weightGrams,
+        String weights,
         String flavor,
         Integer servingSize,
         String status,

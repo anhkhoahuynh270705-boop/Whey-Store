@@ -1,12 +1,20 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- BÁO CÁO DOANH THU theo khoảng ngày – Group by date -->
+<!-- BÁO CÁO DOANH THU theo khoảng ngày – GymStore -->
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports"
               xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
               xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports
                 http://jasperreports.sourceforge.net/xsd/jasperreport.xsd"
               name="revenue" pageWidth="842" pageHeight="595" orientation="Landscape"
               columnWidth="782" leftMargin="30" rightMargin="30"
-              topMargin="20" bottomMargin="20">
+              topMargin="24" bottomMargin="24">
+
+  <style name="Base" isDefault="true" fontName="DejaVu Sans" fontSize="10" pdfEncoding="Identity-H" isPdfEmbedded="true"/>
+  <style name="ZebraRow" mode="Opaque" backcolor="#FFFFFF">
+    <conditionalStyle>
+      <conditionExpression><![CDATA[$V{REPORT_COUNT} % 2 == 0]]></conditionExpression>
+      <style backcolor="#F8FAFC"/>
+    </conditionalStyle>
+  </style>
 
   <parameter name="DATE_FROM" class="java.sql.Date"/>
   <parameter name="DATE_TO" class="java.sql.Date"/>
@@ -33,56 +41,131 @@
   <variable name="TOTAL_REVENUE" class="java.math.BigDecimal" calculation="Sum">
     <variableExpression><![CDATA[$F{doanh_thu}]]></variableExpression>
   </variable>
+  <variable name="TOTAL_ORDERS" class="java.lang.Long" calculation="Sum">
+    <variableExpression><![CDATA[$F{so_don}]]></variableExpression>
+  </variable>
 
   <title>
-    <band height="60">
-      <textField><reportElement x="0" y="0" width="782" height="40"/>
-        <textElement textAlignment="Center" verticalAlignment="Middle"><font fontName="DejaVu Sans" size="18" isBold="true"/></textElement>
-        <textFieldExpression><![CDATA[$P{REPORT_TITLE}]]></textFieldExpression></textField>
-      <textField pattern="dd/MM/yyyy">
-        <reportElement x="600" y="42" width="182" height="18"/>
-        <textElement textAlignment="Right"><font fontName="DejaVu Sans" size="10" isItalic="true"/></textElement>
-        <textFieldExpression><![CDATA["Xuất ngày " + new java.util.Date()]]></textFieldExpression>
+    <band height="96">
+      <rectangle>
+        <reportElement x="0" y="0" width="782" height="72" backcolor="#111827" mode="Opaque"/>
+        <graphicElement><pen lineWidth="0"/></graphicElement>
+      </rectangle>
+      <rectangle>
+        <reportElement x="0" y="72" width="782" height="4" backcolor="#FF5500" mode="Opaque"/>
+        <graphicElement><pen lineWidth="0"/></graphicElement>
+      </rectangle>
+      <staticText>
+        <reportElement x="18" y="12" width="260" height="28" forecolor="#FF5500"/>
+        <textElement verticalAlignment="Middle"><font fontName="DejaVu Sans" size="20" isBold="true"/></textElement>
+        <text><![CDATA[GYMSTORE]]></text>
+      </staticText>
+      <staticText>
+        <reportElement x="18" y="42" width="320" height="18" forecolor="#9CA3AF"/>
+        <textElement verticalAlignment="Middle"><font fontName="DejaVu Sans" size="9"/></textElement>
+        <text><![CDATA[Hệ thống phân phối thực phẩm bổ sung chính hãng]]></text>
+      </staticText>
+      <textField>
+        <reportElement x="350" y="12" width="414" height="26" forecolor="#FFFFFF"/>
+        <textElement textAlignment="Right" verticalAlignment="Middle"><font fontName="DejaVu Sans" size="15" isBold="true"/></textElement>
+        <textFieldExpression><![CDATA[$P{REPORT_TITLE}]]></textFieldExpression>
+      </textField>
+      <textField>
+        <reportElement x="350" y="42" width="414" height="18" forecolor="#D1D5DB"/>
+        <textElement textAlignment="Right" verticalAlignment="Middle"><font fontName="DejaVu Sans" size="9" isItalic="true"/></textElement>
+        <textFieldExpression><![CDATA["Ngày xuất: " + new java.text.SimpleDateFormat("dd/MM/yyyy HH:mm").format(new java.util.Date())]]></textFieldExpression>
       </textField>
     </band>
   </title>
 
   <columnHeader>
-    <band height="28">
-      <staticText><reportElement x="0" y="0" width="300" height="28" backcolor="#333333" mode="Opaque"/>
-        <textElement textAlignment="Center" verticalAlignment="Middle"><font fontName="DejaVu Sans" size="11" isBold="true" forecolor="#FF5500"/></textElement>
-        <text><![CDATA[Ngày]]></text></staticText>
-      <staticText><reportElement x="300" y="0" width="241" height="28" backcolor="#333333" mode="Opaque"/>
-        <textElement textAlignment="Center" verticalAlignment="Middle"><font fontName="DejaVu Sans" size="11" isBold="true" forecolor="#FF5500"/></textElement>
-        <text><![CDATA[Số đơn hoàn tất]]></text></staticText>
-      <staticText><reportElement x="541" y="0" width="241" height="28" backcolor="#333333" mode="Opaque"/>
-        <textElement textAlignment="Center" verticalAlignment="Middle"><font fontName="DejaVu Sans" size="11" isBold="true" forecolor="#FF5500"/></textElement>
-        <text><![CDATA[Doanh thu (₫)]]></text></staticText>
+    <band height="32">
+      <staticText>
+        <reportElement x="0" y="0" width="260" height="32" backcolor="#1E293B" forecolor="#FFFFFF" mode="Opaque"/>
+        <box leftPadding="10" rightPadding="10"><bottomPen lineWidth="2" lineColor="#FF5500"/></box>
+        <textElement textAlignment="Center" verticalAlignment="Middle"><font fontName="DejaVu Sans" size="10" isBold="true"/></textElement>
+        <text><![CDATA[NGÀY GIAO DỊCH]]></text>
+      </staticText>
+      <staticText>
+        <reportElement x="260" y="0" width="240" height="32" backcolor="#1E293B" forecolor="#FFFFFF" mode="Opaque"/>
+        <box leftPadding="10" rightPadding="10"><bottomPen lineWidth="2" lineColor="#FF5500"/></box>
+        <textElement textAlignment="Center" verticalAlignment="Middle"><font fontName="DejaVu Sans" size="10" isBold="true"/></textElement>
+        <text><![CDATA[SỐ ĐƠN HOÀN TẤT]]></text>
+      </staticText>
+      <staticText>
+        <reportElement x="500" y="0" width="282" height="32" backcolor="#1E293B" forecolor="#FFFFFF" mode="Opaque"/>
+        <box leftPadding="10" rightPadding="14"><bottomPen lineWidth="2" lineColor="#FF5500"/></box>
+        <textElement textAlignment="Right" verticalAlignment="Middle"><font fontName="DejaVu Sans" size="10" isBold="true"/></textElement>
+        <text><![CDATA[DOANH THU (₫)]]></text>
+      </staticText>
     </band>
   </columnHeader>
 
   <detail>
-    <band height="22">
-      <textField pattern="dd/MM/yyyy"><reportElement x="0" y="0" width="300" height="22"/>
+    <band height="28">
+      <textField pattern="dd/MM/yyyy">
+        <reportElement style="ZebraRow" x="0" y="0" width="260" height="28" forecolor="#1E293B"/>
+        <box leftPadding="10" rightPadding="10"><bottomPen lineWidth="0.5" lineColor="#E2E8F0"/></box>
         <textElement textAlignment="Center" verticalAlignment="Middle"><font fontName="DejaVu Sans" size="10"/></textElement>
-        <textFieldExpression><![CDATA[$F{ngay}]]></textFieldExpression></textField>
-      <textField><reportElement x="300" y="0" width="241" height="22"/>
-        <textElement textAlignment="Center" verticalAlignment="Middle"><font fontName="DejaVu Sans" size="10"/></textElement>
-        <textFieldExpression><![CDATA[$F{so_don}]]></textFieldExpression></textField>
-      <textField pattern="#,##0"><reportElement x="541" y="0" width="241" height="22"/>
-        <textElement textAlignment="Right" verticalAlignment="Middle"><font fontName="DejaVu Sans" size="10"/></textElement>
-        <textFieldExpression><![CDATA[$F{doanh_thu}]]></textFieldExpression></textField>
+        <textFieldExpression><![CDATA[$F{ngay}]]></textFieldExpression>
+      </textField>
+      <textField>
+        <reportElement style="ZebraRow" x="260" y="0" width="240" height="28" forecolor="#1E293B"/>
+        <box leftPadding="10" rightPadding="10"><bottomPen lineWidth="0.5" lineColor="#E2E8F0"/></box>
+        <textElement textAlignment="Center" verticalAlignment="Middle"><font fontName="DejaVu Sans" size="10" isBold="true"/></textElement>
+        <textFieldExpression><![CDATA[$F{so_don}]]></textFieldExpression>
+      </textField>
+      <textField pattern="#,##0 ₫">
+        <reportElement style="ZebraRow" x="500" y="0" width="282" height="28" forecolor="#0F172A"/>
+        <box leftPadding="10" rightPadding="14"><bottomPen lineWidth="0.5" lineColor="#E2E8F0"/></box>
+        <textElement textAlignment="Right" verticalAlignment="Middle"><font fontName="DejaVu Sans" size="10" isBold="true"/></textElement>
+        <textFieldExpression><![CDATA[$F{doanh_thu}]]></textFieldExpression>
+      </textField>
     </band>
   </detail>
 
+  <pageFooter>
+    <band height="26">
+      <line><reportElement x="0" y="2" width="782" height="1" forecolor="#E2E8F0"/></line>
+      <staticText>
+        <reportElement x="0" y="6" width="400" height="18" forecolor="#64748B"/>
+        <textElement verticalAlignment="Middle"><font fontName="DejaVu Sans" size="8"/></textElement>
+        <text><![CDATA[GymStore • Báo cáo doanh thu hệ thống]]></text>
+      </staticText>
+      <textField>
+        <reportElement x="640" y="6" width="100" height="18" forecolor="#64748B"/>
+        <textElement textAlignment="Right" verticalAlignment="Middle"><font fontName="DejaVu Sans" size="8"/></textElement>
+        <textFieldExpression><![CDATA["Trang " + $V{PAGE_NUMBER} + " / "]]></textFieldExpression>
+      </textField>
+      <textField evaluationTime="Report">
+        <reportElement x="740" y="6" width="42" height="18" forecolor="#64748B"/>
+        <textElement textAlignment="Left" verticalAlignment="Middle"><font fontName="DejaVu Sans" size="8"/></textElement>
+        <textFieldExpression><![CDATA[$V{PAGE_NUMBER}]]></textFieldExpression>
+      </textField>
+    </band>
+  </pageFooter>
+
   <summary>
-    <band height="40">
-      <staticText><reportElement x="0" y="8" width="541" height="28"/>
-        <textElement textAlignment="Right" verticalAlignment="Middle"><font fontName="DejaVu Sans" size="13" isBold="true"/></textElement>
-        <text><![CDATA[TỔNG DOANH THU:  ]]></text></staticText>
-      <textField pattern="#,##0 ₫"><reportElement x="541" y="8" width="241" height="28"/>
-        <textElement textAlignment="Right" verticalAlignment="Middle"><font fontName="DejaVu Sans" size="14" isBold="true" forecolor="#FF5500"/></textElement>
-        <textFieldExpression><![CDATA[$V{TOTAL_REVENUE}]]></textFieldExpression></textField>
+    <band height="56">
+      <rectangle>
+        <reportElement x="0" y="12" width="782" height="38" backcolor="#FFF7ED" mode="Opaque"/>
+        <graphicElement><pen lineWidth="1" lineColor="#FDBA74"/></graphicElement>
+      </rectangle>
+      <staticText>
+        <reportElement x="14" y="12" width="246" height="38" forecolor="#334155"/>
+        <textElement verticalAlignment="Middle"><font fontName="DejaVu Sans" size="11" isBold="true"/></textElement>
+        <text><![CDATA[TỔNG CỘNG KỲ BÁO CÁO]]></text>
+      </staticText>
+      <textField>
+        <reportElement x="260" y="12" width="240" height="38" forecolor="#1E293B"/>
+        <textElement textAlignment="Center" verticalAlignment="Middle"><font fontName="DejaVu Sans" size="12" isBold="true"/></textElement>
+        <textFieldExpression><![CDATA[($V{TOTAL_ORDERS} != null ? $V{TOTAL_ORDERS} : 0L) + " đơn"]]></textFieldExpression>
+      </textField>
+      <textField pattern="#,##0 ₫">
+        <reportElement x="500" y="12" width="268" height="38" forecolor="#FF5500"/>
+        <textElement textAlignment="Right" verticalAlignment="Middle"><font fontName="DejaVu Sans" size="14" isBold="true"/></textElement>
+        <textFieldExpression><![CDATA[$V{TOTAL_REVENUE} != null ? $V{TOTAL_REVENUE} : java.math.BigDecimal.ZERO]]></textFieldExpression>
+      </textField>
     </band>
   </summary>
 </jasperReport>

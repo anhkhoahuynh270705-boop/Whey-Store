@@ -6,7 +6,7 @@
     <startEvent id="StartEvent_Order" name="Khach dat hang">
       <outgoing>Flow_to_Validate</outgoing>
     </startEvent>
-    <serviceTask id="Task_ValidateOrder" name="Validate don hang" camunda:delegateExpression="${validateOrderDelegate}">
+    <serviceTask id="Task_ValidateOrder" name="Validate don hang" camunda:asyncBefore="true" camunda:delegateExpression="${validateOrderDelegate}">
       <incoming>Flow_to_Validate</incoming>
       <outgoing>Flow_Validate_to_Reserve</outgoing>
     </serviceTask>
@@ -14,7 +14,7 @@
       <outgoing>Flow_Validate_Error</outgoing>
       <errorEventDefinition errorRef="Error_ValidationFailed" />
     </boundaryEvent>
-    <serviceTask id="Task_ReserveStock" name="Giu hang" camunda:delegateExpression="${reserveStockDelegate}">
+    <serviceTask id="Task_ReserveStock" name="Giu hang" camunda:asyncBefore="true" camunda:delegateExpression="${reserveStockDelegate}">
       <incoming>Flow_Validate_to_Reserve</incoming>
       <outgoing>Flow_Reserve_to_GW</outgoing>
     </serviceTask>
@@ -23,78 +23,85 @@
       <outgoing>Flow_StockOK</outgoing>
       <outgoing>Flow_StockKO</outgoing>
     </exclusiveGateway>
-    <serviceTask id="Task_CreateOrder" name="Tao don hang PENDING" camunda:delegateExpression="${createOrderDelegate}">
+    <serviceTask id="Task_CreateOrder" name="Tao don hang PENDING" camunda:asyncBefore="true" camunda:delegateExpression="${createOrderDelegate}">
       <incoming>Flow_StockOK</incoming>
       <outgoing>Flow_Create_to_Payment</outgoing>
     </serviceTask>
-    <serviceTask id="Task_ProcessPayment" name="Xu ly thanh toan" camunda:delegateExpression="${processPaymentDelegate}">
+    <serviceTask id="Task_ProcessPayment" name="Xu ly thanh toan" camunda:asyncBefore="true" camunda:delegateExpression="${processPaymentDelegate}">
       <incoming>Flow_Create_to_Payment</incoming>
+      <incoming>Flow_RetryPayment</incoming>
       <outgoing>Flow_Payment_to_GW</outgoing>
     </serviceTask>
     <boundaryEvent id="BoundaryTimer_Payment" attachedToRef="Task_ProcessPayment">
       <outgoing>Flow_Timer_to_Compensate</outgoing>
       <timerEventDefinition>
-        <timeDuration>PT15M</timeDuration>
+        <timeDuration>PT10M</timeDuration>
       </timerEventDefinition>
     </boundaryEvent>
     <exclusiveGateway id="GW_PaymentOK" name="Thanh toan thanh cong?">
       <incoming>Flow_Payment_to_GW</incoming>
       <outgoing>Flow_PayOK</outgoing>
       <outgoing>Flow_PayKO</outgoing>
+      <outgoing>Flow_PayPending</outgoing>
     </exclusiveGateway>
-    <serviceTask id="Task_CommitStock" name="Tru kho chinh thuc" camunda:delegateExpression="${commitStockDelegate}">
+    <intermediateCatchEvent id="Wait_Payment" name="Cho IPN thanh toan">
+      <incoming>Flow_PayPending</incoming>
+      <outgoing>Flow_RetryPayment</outgoing>
+      <timerEventDefinition><timeDuration>PT15S</timeDuration></timerEventDefinition>
+    </intermediateCatchEvent>
+    <serviceTask id="Task_CommitStock" name="Tru kho chinh thuc" camunda:asyncBefore="true" camunda:delegateExpression="${commitStockDelegate}">
       <incoming>Flow_PayOK</incoming>
       <outgoing>Flow_Commit_to_UpdateOrder</outgoing>
     </serviceTask>
-    <serviceTask id="Task_UpdateOrderCompleted" name="Cap nhat don COMPLETED" camunda:delegateExpression="${updateOrderCompletedDelegate}">
+    <serviceTask id="Task_UpdateOrderCompleted" name="Cap nhat don COMPLETED" camunda:asyncBefore="true" camunda:delegateExpression="${updateOrderCompletedDelegate}">
       <incoming>Flow_Commit_to_UpdateOrder</incoming>
       <outgoing>Flow_UpdateOrder_to_Kafka</outgoing>
     </serviceTask>
-    <serviceTask id="Task_PublishCompleted" name="Publish order.completed" camunda:delegateExpression="${publishOrderCompletedDelegate}">
+    <intermediateThrowEvent id="Task_PublishCompleted" name="Su kien da xep hang">
       <incoming>Flow_UpdateOrder_to_Kafka</incoming>
       <outgoing>Flow_to_EndSuccess</outgoing>
-    </serviceTask>
+    </intermediateThrowEvent>
     <endEvent id="EndEvent_Success" name="Mua hang thanh cong">
       <incoming>Flow_to_EndSuccess</incoming>
     </endEvent>
-    <serviceTask id="Task_ReleaseStock_PayFail" name="Hoan kho - thanh toan that bai" camunda:delegateExpression="${releaseStockDelegate}">
+    <serviceTask id="Task_ReleaseStock_PayFail" name="Hoan kho - thanh toan that bai" camunda:asyncBefore="true" camunda:delegateExpression="${releaseStockDelegate}">
       <incoming>Flow_PayKO</incoming>
       <outgoing>Flow_Release_to_CancelOrder_PayFail</outgoing>
     </serviceTask>
-    <serviceTask id="Task_CancelOrder_PayFail" name="Huy don - thanh toan that bai" camunda:delegateExpression="${cancelOrderDelegate}">
+    <serviceTask id="Task_CancelOrder_PayFail" name="Huy don - thanh toan that bai" camunda:asyncBefore="true" camunda:delegateExpression="${cancelOrderDelegate}">
       <incoming>Flow_Release_to_CancelOrder_PayFail</incoming>
       <outgoing>Flow_CancelPayFail_to_Kafka</outgoing>
     </serviceTask>
-    <serviceTask id="Task_PublishCancelled_PayFail" name="Publish order.cancelled - thanh toan loi" camunda:delegateExpression="${publishOrderCancelledDelegate}">
+    <intermediateThrowEvent id="Task_PublishCancelled_PayFail" name="Su kien da xep hang">
       <incoming>Flow_CancelPayFail_to_Kafka</incoming>
       <outgoing>Flow_Publish_Cancel_PayFail_to_End</outgoing>
-    </serviceTask>
+    </intermediateThrowEvent>
     <endEvent id="EndEvent_CancelPayFail" name="Huy - thanh toan that bai">
       <incoming>Flow_Publish_Cancel_PayFail_to_End</incoming>
     </endEvent>
-    <serviceTask id="Task_ReleaseStock_Timer" name="Hoan kho - timeout" camunda:delegateExpression="${releaseStockDelegate}">
+    <serviceTask id="Task_ReleaseStock_Timer" name="Hoan kho - timeout" camunda:asyncBefore="true" camunda:delegateExpression="${releaseStockDelegate}">
       <incoming>Flow_Timer_to_Compensate</incoming>
       <outgoing>Flow_Timer_Release_to_Cancel</outgoing>
     </serviceTask>
-    <serviceTask id="Task_CancelOrder_Timer" name="Huy don - timeout" camunda:delegateExpression="${cancelOrderDelegate}">
+    <serviceTask id="Task_CancelOrder_Timer" name="Huy don - timeout" camunda:asyncBefore="true" camunda:delegateExpression="${cancelOrderDelegate}">
       <incoming>Flow_Timer_Release_to_Cancel</incoming>
       <outgoing>Flow_Timer_Cancel_to_Kafka</outgoing>
     </serviceTask>
-    <serviceTask id="Task_PublishCancelled_Timer" name="Publish order.cancelled - timeout" camunda:delegateExpression="${publishOrderCancelledDelegate}">
+    <intermediateThrowEvent id="Task_PublishCancelled_Timer" name="Su kien da xep hang">
       <incoming>Flow_Timer_Cancel_to_Kafka</incoming>
       <outgoing>Flow_Publish_Cancel_Timer_to_End</outgoing>
-    </serviceTask>
+    </intermediateThrowEvent>
     <endEvent id="EndEvent_CancelTimer" name="Huy - qua thoi han">
       <incoming>Flow_Publish_Cancel_Timer_to_End</incoming>
     </endEvent>
-    <serviceTask id="Task_CancelOrder_NoStock" name="Huy don - het hang" camunda:delegateExpression="${cancelOrderNoStockDelegate}">
+    <serviceTask id="Task_CancelOrder_NoStock" name="Huy don - het hang" camunda:asyncBefore="true" camunda:delegateExpression="${cancelOrderNoStockDelegate}">
       <incoming>Flow_StockKO</incoming>
       <outgoing>Flow_NoStock_to_End</outgoing>
     </serviceTask>
     <endEvent id="EndEvent_CancelNoStock" name="Huy - het hang">
       <incoming>Flow_NoStock_to_End</incoming>
     </endEvent>
-    <serviceTask id="Task_CancelOrder_Validate" name="Huy don - validate loi" camunda:delegateExpression="${cancelOrderDelegate}">
+    <serviceTask id="Task_CancelOrder_Validate" name="Huy don - validate loi" camunda:asyncBefore="true" camunda:delegateExpression="${cancelOrderDelegate}">
       <incoming>Flow_Validate_Error</incoming>
       <outgoing>Flow_Validate_Cancel_to_End</outgoing>
     </serviceTask>
@@ -119,8 +126,12 @@
       <conditionExpression xsi:type="tFormalExpression">${paymentSuccess == true}</conditionExpression>
     </sequenceFlow>
     <sequenceFlow id="Flow_PayKO" name="That bai" sourceRef="GW_PaymentOK" targetRef="Task_ReleaseStock_PayFail">
-      <conditionExpression xsi:type="tFormalExpression">${paymentSuccess == false}</conditionExpression>
+      <conditionExpression xsi:type="tFormalExpression">${paymentSuccess == false &amp;&amp; paymentPending == false}</conditionExpression>
     </sequenceFlow>
+    <sequenceFlow id="Flow_PayPending" sourceRef="GW_PaymentOK" targetRef="Wait_Payment">
+      <conditionExpression xsi:type="tFormalExpression">${paymentPending == true}</conditionExpression>
+    </sequenceFlow>
+    <sequenceFlow id="Flow_RetryPayment" sourceRef="Wait_Payment" targetRef="Task_ProcessPayment" />
     <sequenceFlow id="Flow_Timer_to_Compensate" sourceRef="BoundaryTimer_Payment" targetRef="Task_ReleaseStock_Timer" />
     <sequenceFlow id="Flow_Timer_Release_to_Cancel" sourceRef="Task_ReleaseStock_Timer" targetRef="Task_CancelOrder_Timer" />
     <sequenceFlow id="Flow_Timer_Cancel_to_Kafka" sourceRef="Task_CancelOrder_Timer" targetRef="Task_PublishCancelled_Timer" />
@@ -152,6 +163,9 @@
           <dc:Bounds x="540" y="145" width="50" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_CreateOrder_di" bpmnElement="Task_CreateOrder">
+        <dc:Bounds x="660" y="160" width="100" height="80" />
+      </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Task_ProcessPayment_di" bpmnElement="Task_ProcessPayment">
         <dc:Bounds x="790" y="160" width="100" height="80" />
       </bpmndi:BPMNShape>
@@ -160,6 +174,9 @@
         <bpmndi:BPMNLabel>
           <dc:Bounds x="915" y="122" width="100" height="40" />
         </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_CommitStock_di" bpmnElement="Task_CommitStock">
+        <dc:Bounds x="1060" y="160" width="100" height="80" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Task_UpdateOrderCompleted_di" bpmnElement="Task_UpdateOrderCompleted">
         <dc:Bounds x="1190" y="160" width="100" height="80" />
@@ -196,6 +213,9 @@
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Task_PublishCancelled_Timer_di" bpmnElement="Task_PublishCancelled_Timer">
         <dc:Bounds x="1090" y="480" width="100" height="80" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1103" y="568" width="74" height="27" />
+        </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="EndEvent_CancelTimer_di" bpmnElement="EndEvent_CancelTimer">
         <dc:Bounds x="1240" y="502" width="36" height="36" />
@@ -220,12 +240,6 @@
         <bpmndi:BPMNLabel>
           <dc:Bounds x="376" y="365" width="68" height="27" />
         </bpmndi:BPMNLabel>
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Task_CommitStock_di" bpmnElement="Task_CommitStock">
-        <dc:Bounds x="1060" y="160" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Task_CreateOrder_di" bpmnElement="Task_CreateOrder">
-        <dc:Bounds x="660" y="160" width="100" height="80" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="BoundaryTimer_Payment_di" bpmnElement="BoundaryTimer_Payment">
         <dc:Bounds x="822" y="222" width="36" height="36" />

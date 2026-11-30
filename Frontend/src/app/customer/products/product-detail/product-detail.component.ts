@@ -1,13 +1,17 @@
-﻿import { Component, ChangeDetectorRef, inject, OnInit } from '@angular/core';
+import { Component, ChangeDetectorRef, DestroyRef, inject, OnInit } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { liveRefresh } from '../../../shared/helper/live-refresh';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { CommonModule, DecimalPipe } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { catchError, EMPTY, of, map, distinctUntilChanged, switchMap, exhaustMap, tap } from 'rxjs';
 
 import { Product } from '../model/product.model';
 import { GalleryItem, WeightOption } from '../model/product.model';
 import { ProductsService } from '../service/products.service';
 import { CartService } from '../../cart/service/cart.service';
 import { ToastService } from '../../../shared/toast/service/toast.service';
+import { formatPrice } from '../../../shared/helper/format.helper';
 
 @Component({
   selector: 'app-product-detail',
@@ -17,10 +21,15 @@ import { ToastService } from '../../../shared/toast/service/toast.service';
   styleUrl: './product-detail.component.scss',
 })
 export class ProductDetailComponent implements OnInit {
+  readonly formatPrice = formatPrice;
   product: Product | null = null;
   loading = true;
   selectedImage = '';
   zoomed = false;
+
+  /** Tồn kho thực tế từ inventory-service; null = chưa load hoặc không có record. */
+  availableQty: number | null = null;
+  stockLoading = true;
 
   // Gallery images
   galleryImages: GalleryItem[] = [];
@@ -40,26 +49,77 @@ export class ProductDetailComponent implements OnInit {
   private toast = inject(ToastService);
   private router = inject(Router);
   private fb = inject(FormBuilder);
+  private destroyRef = inject(DestroyRef);
   protected cdr = inject(ChangeDetectorRef);
 
   constructor() {
     this.addToCartForm = this.fb.group({
-      quantity: [1, [Validators.required, Validators.min(1)]],
+      quantity: [1, [Validators.required, Validators.min(1), Validators.pattern(/^[1-9]\d*$/)]],
     });
   }
 
   ngOnInit(): void {
-    const slug = this.route.snapshot.paramMap.get('slug')!;
-    this.productsService.getProductBySlug(slug).subscribe({
-      next: (p) => {
-        this.product = p;
-        this.setupGallery(p);
-        this.setupVariants(p);
-        this.loading = false;
+    this.route.paramMap
+      .pipe(
+        map((params) => params.get('slug')!),
+        distinctUntilChanged(),
+        switchMap((slug) => {
+          this.availableQty = null;
+          this.stockLoading = true;
+          this.loading = true;
+          return this.productsService.getProductBySlug(slug).pipe(
+            tap((p) => {
+              this.product = p;
+              this.setupGallery(p);
+              this.setupVariants(p);
+              this.loading = false;
+              this.cdr.markForCheck();
+            }),
+            switchMap((p) =>
+              liveRefresh().pipe(
+                exhaustMap(() =>
+                  this.productsService.getStock(p.id).pipe(catchError(() => of(null))),
+                ),
+              ),
+            ),
+            catchError(() => {
+              this.router.navigate(['/products']);
+              return EMPTY;
+            }),
+          );
+        }),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe((stock) => {
+        this.stockLoading = false;
+        this.availableQty = stock == null ? null : Math.max(0, stock.availableQty);
+        const quantity = this.addToCartForm.get('quantity')!;
+        quantity.setValidators([
+          Validators.required,
+          Validators.min(1),
+          Validators.pattern(/^[1-9]\d*$/),
+          Validators.max(this.availableQty ?? 0),
+        ]);
+        quantity.updateValueAndValidity();
+        // Clamp current quantity nếu vượt tồn kho
+        if (this.availableQty != null && this.availableQty > 0) {
+          const q = this.addToCartForm.get('quantity')!;
+          if (q.value > this.availableQty) q.setValue(this.availableQty);
+        }
         this.cdr.markForCheck();
-      },
-      error: () => this.router.navigate(['/products']),
-    });
+      });
+  }
+
+  get outOfStock(): boolean {
+    return this.availableQty != null && this.availableQty === 0;
+  }
+
+  get stockLabel(): string | null {
+    if (this.availableQty == null)
+      return this.stockLoading ? 'Đang kiểm tra tồn kho…' : 'Chưa xác nhận được tồn kho';
+    if (this.availableQty === 0) return 'Hết hàng';
+    if (this.availableQty <= 10) return `Chỉ còn ${this.availableQty} sản phẩm`;
+    return `Còn hàng (${this.availableQty})`;
   }
 
   private setupGallery(p: Product): void {
@@ -196,7 +256,8 @@ export class ProductDetailComponent implements OnInit {
   }
 
   addToCart(): void {
-    if (!this.product || this.addToCartForm.invalid) return;
+    if (!this.product || this.availableQty == null || this.addToCartForm.invalid || this.outOfStock)
+      return;
     const quantity = this.addToCartForm.value.quantity;
     this.cart.addItem(this.product.id, quantity);
     const weightLabel = this.selectedWeightOption ? `[${this.selectedWeightOption.label}]` : '';
@@ -207,23 +268,21 @@ export class ProductDetailComponent implements OnInit {
   }
 
   buyNow(): void {
-    if (!this.product || this.addToCartForm.invalid) return;
+    if (!this.product || this.availableQty == null || this.addToCartForm.invalid || this.outOfStock)
+      return;
     this.addToCart();
     this.router.navigate(['/cart']);
   }
 
   incQty(): void {
     const q = this.addToCartForm.get('quantity')!;
-    if (q.value < 99) q.setValue(q.value + 1);
+    const max = this.availableQty ?? 0;
+    if (q.value < max) q.setValue(q.value + 1);
   }
 
   decQty(): void {
     const q = this.addToCartForm.get('quantity')!;
     if (q.value > 1) q.setValue(q.value - 1);
-  }
-
-  formatPrice(price: number): string {
-    return new Intl.NumberFormat('vi-VN').format(Math.round(price)) + ' ₫';
   }
 
   get currentPrice(): number {

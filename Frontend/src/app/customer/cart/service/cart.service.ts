@@ -64,7 +64,7 @@ export class CartService {
   updateItem(productId: number, quantity: number): void {
     const params = new HttpParams().set('quantity', quantity);
     this.http
-      .put<CartDto>(`${this.api}/cart/items/${productId}`, null, {
+      .post<CartDto>(`${this.api}/cart/items/${productId}`, null, {
         headers: this.cartHeaders(this.guestId),
         params,
       })
@@ -75,9 +75,13 @@ export class CartService {
 
   removeItem(productId: number): void {
     this.http
-      .delete<CartDto>(`${this.api}/cart/items/${productId}`, {
-        headers: this.cartHeaders(this.guestId),
-      })
+      .post<CartDto>(
+        `${this.api}/cart/items/${productId}/remove`,
+        {},
+        {
+          headers: this.cartHeaders(this.guestId),
+        },
+      )
       .subscribe({
         next: (cart) => this.cartSubject.next(cart),
       });
@@ -85,9 +89,13 @@ export class CartService {
 
   clearCart(): void {
     this.http
-      .delete<CartDto>(`${this.api}/cart`, {
-        headers: this.cartHeaders(this.guestId),
-      })
+      .post<CartDto>(
+        `${this.api}/cart/clear`,
+        {},
+        {
+          headers: this.cartHeaders(this.guestId),
+        },
+      )
       .subscribe({
         next: () => {
           this.cartSubject.next(null);

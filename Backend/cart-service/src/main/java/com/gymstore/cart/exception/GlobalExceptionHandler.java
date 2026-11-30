@@ -32,12 +32,6 @@ public class GlobalExceptionHandler {
         return build(ex.getStatus(), errorName, ex.getMessage(), req);
     }
 
-    @ExceptionHandler(com.gymstore.common.exception.BusinessException.class)
-    public ResponseEntity<ErrorResponse> commonBusiness(com.gymstore.common.exception.BusinessException ex, HttpServletRequest req) {
-        String errorName = ex.getErrorCode() != null ? ex.getErrorCode().getCode() : "Business Error";
-        return build(ex.getStatus(), errorName, ex.getMessage(), req);
-    }
-
     @ExceptionHandler(HttpClientErrorException.class)
     public ResponseEntity<ErrorResponse> upstream(HttpClientErrorException ex, HttpServletRequest req) {
         log.warn("Lỗi từ service khác ({}): {}", req.getRequestURI(), ex.getStatusCode());

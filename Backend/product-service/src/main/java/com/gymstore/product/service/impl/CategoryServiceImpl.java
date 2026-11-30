@@ -10,8 +10,10 @@ import com.gymstore.product.mapper.CategoryMapper;
 import com.gymstore.product.repository.CategoryRepository;
 import com.gymstore.product.repository.ProductRepository;
 import com.gymstore.product.service.ICategoryService;
+import com.gymstore.product.search.ProductSearchIndexService;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
+import org.springframework.cache.annotation.Caching;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -24,13 +26,16 @@ public class CategoryServiceImpl implements ICategoryService {
     private final CategoryRepository categoryRepository;
     private final ProductRepository productRepository;
     private final CategoryMapper mapper;
+    private final ProductSearchIndexService searchIndexService;
 
     public CategoryServiceImpl(CategoryRepository categoryRepository,
                                ProductRepository productRepository,
-                               CategoryMapper mapper) {
+                               CategoryMapper mapper,
+                               ProductSearchIndexService searchIndexService) {
         this.categoryRepository = categoryRepository;
         this.productRepository = productRepository;
         this.mapper = mapper;
+        this.searchIndexService = searchIndexService;
     }
 
     @Override
@@ -47,7 +52,6 @@ public class CategoryServiceImpl implements ICategoryService {
 
     @Override
     @Transactional
-    @CacheEvict(cacheNames = RedisConfig.CACHE_CATEGORY_LIST, allEntries = true)
     public CategoryDto create(CategoryRequest request) {
         if (categoryRepository.existsBySlug(request.slug())) {
             throw new ConflictException("Slug danh mục đã tồn tại: " + request.slug());
@@ -58,7 +62,10 @@ public class CategoryServiceImpl implements ICategoryService {
 
     @Override
     @Transactional
-    @CacheEvict(cacheNames = RedisConfig.CACHE_CATEGORY_LIST, allEntries = true)
+    @Caching(evict = {
+        @CacheEvict(cacheNames = RedisConfig.CACHE_CATEGORY_LIST, allEntries = true),
+        @CacheEvict(cacheNames = RedisConfig.CACHE_PRODUCT_LIST, allEntries = true)
+    })
     public CategoryDto update(Long id, CategoryRequest request) {
         Category category = categoryRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Danh mục", id));
@@ -68,7 +75,9 @@ public class CategoryServiceImpl implements ICategoryService {
         category.setName(request.name());
         category.setSlug(request.slug());
         category.setDescription(request.description());
-        return mapper.toDto(categoryRepository.save(category));
+        Category saved = categoryRepository.save(category);
+        searchIndexService.rebuildAfterCommit();
+        return mapper.toDto(saved);
     }
 
     @Override

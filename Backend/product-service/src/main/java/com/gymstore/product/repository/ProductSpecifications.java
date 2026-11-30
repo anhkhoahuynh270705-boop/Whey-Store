@@ -23,10 +23,17 @@ public class ProductSpecifications {
                 predicates.add(cb.equal(root.get("status"), ProductStatus.ACTIVE));
             }
             if (filter.search() != null && !filter.search().isBlank()) {
-                predicates.add(cb.or(
-                        likeIgnoreCase(cb, root.<String>get("name"), filter.search()),
-                        likeIgnoreCase(cb, root.<String>get("description"), filter.search())
-                ));
+                var category = root.join("category", jakarta.persistence.criteria.JoinType.LEFT);
+                var brand = root.join("brand", jakarta.persistence.criteria.JoinType.LEFT);
+                for (String token : filter.search().trim().split("\\s+")) {
+                    predicates.add(cb.or(
+                            likeIgnoreCase(cb, root.<String>get("name"), token),
+                            likeIgnoreCase(cb, root.<String>get("description"), token),
+                            likeIgnoreCase(cb, root.<String>get("flavor"), token),
+                            likeIgnoreCase(cb, root.<String>get("weights"), token),
+                            likeIgnoreCase(cb, category.<String>get("name"), token),
+                            likeIgnoreCase(cb, brand.<String>get("name"), token)));
+                }
             }
             if (filter.categoryId() != null) {
                 predicates.add(cb.equal(root.get("category").get("id"), filter.categoryId()));
@@ -48,6 +55,8 @@ public class ProductSpecifications {
     }
 
     private static Predicate likeIgnoreCase(CriteriaBuilder cb, Path<String> path, String value) {
-        return cb.like(cb.lower(path), "%" + value.toLowerCase() + "%");
+        String escaped = value.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
+        return cb.like(cb.function("gymstore_search_normalize", String.class, path),
+                cb.function("gymstore_search_normalize", String.class, cb.literal("%" + escaped + "%")), '\\');
     }
 }

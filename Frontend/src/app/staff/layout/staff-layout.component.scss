@@ -1,17 +1,17 @@
 $sidebar-w: 220px;
 $sidebar-collapsed: 60px;
 $topbar-h: 54px;
-$sidebar-bg: #0e1a1a;
-$sidebar-border: #152424;
-$topbar-bg: #101e1e;
-$accent: #0d9488;
-$accent-dk: #0a7a6f;
-$accent-lt: #2dd4bf;
-$surface: #142222;
-$border: #1f3030;
-$text: #e0f0ee;
-$text-muted: #5f8a88;
-$text-soft: #9ec4c2;
+$sidebar-bg: #12151c;
+$sidebar-border: #252936;
+$topbar-bg: #12151c;
+$accent: #6366f1;
+$accent-dk: #4f46e5;
+$accent-lt: #b0b3ff;
+$surface: #191d27;
+$border: #252936;
+$text: #f3f4f8;
+$text-muted: #969eaf;
+$text-soft: #c0c5d2;
 $success: #22c55e;
 $warning: #f59e0b;
 $danger: #ef4444;
@@ -22,7 +22,7 @@ $transition: 200ms ease;
   display: grid;
   grid-template-columns: $sidebar-w 1fr;
   min-height: 100vh;
-  background: #090f0f;
+  background: #0b0d12;
   transition: grid-template-columns $transition;
 
   &.sidebar-collapsed {
@@ -114,17 +114,16 @@ $transition: 200ms ease;
   }
 
   &:hover {
-    background: rgba(13, 148, 136, 0.12);
+    background: rgba(99, 102, 241, 0.12);
     color: $text;
   }
   &.active {
-    background: rgba(13, 148, 136, 0.2);
+    background: rgba(99, 102, 241, 0.12);
     color: $accent-lt;
     font-weight: 600;
   }
 }
 
-/* ===== FOOTER ===== */
 .sidebar-footer {
   display: flex;
   align-items: center;
@@ -155,6 +154,13 @@ $transition: 200ms ease;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  overflow: hidden;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
 }
 
 .user-meta {

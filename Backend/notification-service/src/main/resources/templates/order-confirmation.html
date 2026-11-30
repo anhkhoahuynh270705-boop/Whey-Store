@@ -1,66 +1,85 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="vi">
 <head>
-<meta charset="UTF-8"/>
-<title>Xác nhận đơn hàng</title>
-<style>
-  body { font-family: 'Segoe UI', Arial, sans-serif; background:#111; color:#eee; margin:0; padding:0; }
-  .wrapper { max-width:620px; margin:30px auto; background:#1a1a1a; border-radius:12px; overflow:hidden; }
-  .header { background:#ff5500; padding:28px 32px; text-align:center; }
-  .header h1 { color:#fff; margin:0; font-size:22px; letter-spacing:2px; }
-  .body { padding:32px; }
-  h2 { color:#ff5500; margin-top:0; }
-  table { width:100%; border-collapse:collapse; margin:16px 0; }
-  th { background:#333; color:#ff5500; padding:10px 14px; text-align:left; }
-  td { padding:10px 14px; border-bottom:1px solid #333; color:#ddd; }
-  .total-row td { font-weight:bold; color:#ff5500; font-size:16px; }
-  .footer { background:#111; color:#666; text-align:center; padding:18px; font-size:12px; }
-  .btn { display:inline-block; background:#ff5500; color:#fff; padding:12px 28px;
-         border-radius:6px; text-decoration:none; font-weight:bold; margin-top:16px; }
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Xác nhận đơn hàng GAINOVA</title>
 </head>
-<body>
-<div class="wrapper">
-  <div class="header">
-    <h1>💪 GYMSTORE</h1>
-    <p style="color:#ffd;margin:4px 0 0;">Xác nhận đặt hàng thành công</p>
-  </div>
-  <div class="body">
-    <h2>Xin chào, <span th:text="${fullName}">Khách hàng</span>!</h2>
-    <p>Đơn hàng <strong th:text="'#' + ${orderNumber}">GS-XXXXX</strong> của bạn đã được xác nhận.
-       Chúng tôi đang xử lý và sẽ giao hàng sớm nhất có thể.</p>
-
-    <h3 style="color:#ff5500;">Chi tiết đơn hàng</h3>
-    <table>
-      <tr><th>Sản phẩm</th><th>SL</th><th>Đơn giá</th><th>Thành tiền</th></tr>
-      <tr th:each="item : ${items}">
-        <td th:text="${item.productName}">Whey Protein</td>
-        <td th:text="${item.quantity}">1</td>
-        <td th:text="${#numbers.formatDecimal(item.unitPrice,0,'COMMA',0,'POINT') + ' ₫'}">0</td>
-        <td th:text="${#numbers.formatDecimal(item.subtotal,0,'COMMA',0,'POINT') + ' ₫'}">0</td>
-      </tr>
-      <tr class="total-row">
-        <td colspan="3">Tổng cộng</td>
-        <td th:text="${#numbers.formatDecimal(totalAmount,0,'COMMA',0,'POINT') + ' ₫'}">0</td>
-      </tr>
-    </table>
-
-    <h3 style="color:#ff5500;">Địa chỉ giao hàng</h3>
-    <p th:if="${shippingAddress != null}">
-      <span th:text="${shippingAddress.fullName}"></span><br/>
-      <span th:text="${shippingAddress.phone}"></span><br/>
-      <span th:text="${shippingAddress.addressLine}"></span>,
-      <span th:text="${shippingAddress.ward}"></span>,
-      <span th:text="${shippingAddress.district}"></span>,
-      <span th:text="${shippingAddress.city}"></span>
-    </p>
-
-    <p><strong>Phương thức thanh toán:</strong> <span th:text="${paymentMethod}">COD</span></p>
-    <p><strong>Thời gian đặt:</strong> <span th:text="${#temporals.format(orderTime,'dd/MM/yyyy HH:mm')}"></span></p>
-
-    <a href="http://localhost:4200/orders" class="btn">Theo dõi đơn hàng</a>
-  </div>
-  <div class="footer">© 2026 GymStore – Website bán thực phẩm thể thao.</div>
-</div>
+<body style="margin:0;padding:0;background-color:#f3f5f8;font-family:Arial,Helvetica,sans-serif;color:#243047;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#f3f5f8;padding:28px 12px;">
+    <tr><td align="center">
+      <table role="presentation" width="640" cellspacing="0" cellpadding="0" border="0" style="width:100%;max-width:640px;background:#ffffff;border:1px solid #e5e9ef;border-radius:12px;overflow:hidden;">
+        <tr>
+          <td style="padding:28px 34px;background:#18273f;color:#ffffff;">
+            <div style="font-size:12px;font-weight:bold;letter-spacing:2px;color:#ff9a62;">GAINOVA · SPORTS NUTRITION</div>
+            <div style="font-size:24px;line-height:1.3;font-weight:bold;margin-top:10px;">Đặt hàng thành công</div>
+            <div style="font-size:14px;color:#d5dce7;margin-top:7px;">Cảm ơn bạn đã tin tưởng lựa chọn GAINOVA.</div>
+          </td>
+        </tr>
+        <tr><td style="padding:30px 34px 12px;">
+          <p style="margin:0 0 12px;font-size:16px;">Xin chào <strong th:text="${fullName}" style="color:#18273f;">Khách hàng</strong>,</p>
+          <p style="margin:0;color:#566176;font-size:14px;line-height:1.7;">Đơn hàng của bạn đã được ghi nhận. Thông tin sản phẩm, người nhận và tổng thanh toán được tổng hợp bên dưới. Hóa đơn PDF đã được đính kèm trong email này.</p>
+          <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin-top:22px;background:#f6f8fb;border-radius:8px;">
+            <tr>
+              <td style="padding:14px 16px;color:#718096;font-size:12px;">MÃ ĐƠN HÀNG</td>
+              <td align="right" style="padding:14px 16px;color:#18273f;font-size:14px;font-weight:bold;" th:text="${orderNumber}">GS-XXXXX</td>
+            </tr>
+            <tr><td colspan="2" style="padding:0 16px;"><div style="height:1px;background:#e5e9ef;"></div></td></tr>
+            <tr>
+              <td style="padding:14px 16px;color:#718096;font-size:12px;">THỜI GIAN ĐẶT</td>
+              <td align="right" style="padding:14px 16px;color:#18273f;font-size:14px;" th:text="${orderTimeText}">29/11/2026</td>
+            </tr>
+          </table>
+        </td></tr>
+        <tr><td style="padding:18px 34px 0;">
+          <h2 style="margin:0 0 12px;font-size:16px;color:#18273f;">Sản phẩm trong đơn</h2>
+          <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="border-collapse:collapse;font-size:13px;">
+            <thead>
+              <tr style="background:#18273f;color:#ffffff;">
+                <th align="left" style="padding:11px 10px;font-size:12px;">Sản phẩm</th>
+                <th align="center" style="padding:11px 6px;font-size:12px;">SL</th>
+                <th align="right" style="padding:11px 10px;font-size:12px;">Đơn giá</th>
+                <th align="right" style="padding:11px 10px;font-size:12px;">Thành tiền</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="item : ${items}" style="border-bottom:1px solid #e9edf2;">
+                <td style="padding:12px 10px;color:#243047;" th:text="${item.productName}">Whey Protein</td>
+                <td align="center" style="padding:12px 6px;color:#566176;" th:text="${item.quantity}">1</td>
+                <td align="right" style="padding:12px 10px;color:#566176;white-space:nowrap;" th:text="${#numbers.formatDecimal(item.unitPrice,0,'COMMA',0,'POINT') + ' ₫'}">0 ₫</td>
+                <td align="right" style="padding:12px 10px;color:#243047;font-weight:bold;white-space:nowrap;" th:text="${#numbers.formatDecimal(item.subtotal,0,'COMMA',0,'POINT') + ' ₫'}">0 ₫</td>
+              </tr>
+            </tbody>
+          </table>
+          <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin-top:10px;background:#fff7f2;border-radius:8px;">
+            <tr>
+              <td style="padding:15px 16px;color:#243047;font-size:14px;font-weight:bold;">Tổng thanh toán</td>
+              <td align="right" style="padding:15px 16px;color:#e86624;font-size:18px;font-weight:bold;white-space:nowrap;" th:text="${#numbers.formatDecimal(totalAmount,0,'COMMA',0,'POINT') + ' ₫'}">0 ₫</td>
+            </tr>
+          </table>
+        </td></tr>
+        <tr><td style="padding:26px 34px 0;">
+          <h2 style="margin:0 0 12px;font-size:16px;color:#18273f;">Thông tin người nhận</h2>
+          <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background:#f6f8fb;border-radius:8px;font-size:13px;">
+            <tr><td style="padding:12px 15px 4px;color:#718096;width:130px;">Người nhận</td><td style="padding:12px 15px 4px;color:#243047;font-weight:bold;" th:text="${shippingAddress != null and shippingAddress.fullName != null ? shippingAddress.fullName : receiverName}">Khách hàng</td></tr>
+            <tr><td style="padding:6px 15px;color:#718096;">Điện thoại</td><td style="padding:6px 15px;color:#243047;" th:text="${shippingAddress != null and shippingAddress.phone != null ? shippingAddress.phone : 'Chưa cung cấp'}">0900000000</td></tr>
+            <tr><td style="padding:6px 15px;color:#718096;vertical-align:top;">Địa chỉ giao</td><td style="padding:6px 15px;color:#243047;line-height:1.6;">
+              <span th:if="${shippingAddress != null}" th:text="${shippingAddress.addressLine}">Địa chỉ</span>
+              <span th:if="${shippingAddress != null and shippingAddress.ward != null}" th:text="${', ' + shippingAddress.ward}"></span>
+              <span th:if="${shippingAddress != null and shippingAddress.district != null}" th:text="${', ' + shippingAddress.district}"></span>
+              <span th:if="${shippingAddress != null and shippingAddress.city != null}" th:text="${', ' + shippingAddress.city}"></span>
+              <span th:if="${shippingAddress == null}" th:text="'Chưa cung cấp'"></span>
+            </td></tr>
+            <tr th:if="${shippingAddress != null and shippingAddress.note != null and !#strings.isEmpty(shippingAddress.note)}"><td style="padding:6px 15px 12px;color:#718096;vertical-align:top;">Ghi chú</td><td style="padding:6px 15px 12px;color:#243047;" th:text="${shippingAddress.note}">Ghi chú giao hàng</td></tr>
+          </table>
+          <p style="margin:16px 0 0;color:#566176;font-size:13px;">Phương thức thanh toán: <strong style="color:#243047;" th:text="${paymentMethod != null ? paymentMethod : 'Đang cập nhật'}">COD</strong></p>
+        </td></tr>
+        <tr><td style="padding:25px 34px 30px;">
+          <div style="padding:14px 16px;border-left:3px solid #e86624;background:#fff7f2;color:#7c4b32;font-size:12px;line-height:1.6;">Vui lòng giữ lại email và file PDF đính kèm để đối chiếu khi nhận hàng. Đây là hóa đơn xác nhận đơn hàng, không thay thế hóa đơn giá trị gia tăng.</div>
+        </td></tr>
+        <tr><td align="center" style="padding:18px 24px;background:#f6f8fb;border-top:1px solid #e5e9ef;color:#7b8494;font-size:11px;line-height:1.7;">GAINOVA · Dinh dưỡng thể thao<br/>Email này được gửi tự động, vui lòng không trả lời trực tiếp.</td></tr>
+      </table>
+    </td></tr>
+  </table>
 </body>
 </html>

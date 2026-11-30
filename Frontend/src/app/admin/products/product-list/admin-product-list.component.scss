@@ -1,4 +1,4 @@
-﻿// ── Page 
+﻿// - Page
 .admin-page {
   padding: 24px 28px;
 }
@@ -25,7 +25,7 @@
   }
 }
 
-// ── Buttons 
+// - Buttons
 .btn {
   display: inline-flex;
   align-items: center;
@@ -53,7 +53,7 @@
   }
 }
 
-// ── Table card ────────────────────────────────────────
+// - Table card --─
 .table-card {
   background: #13161d;
   border: 1px solid #22263a;
@@ -146,7 +146,7 @@
   }
 }
 
-// ── Cell helpers ──────────────────────────────────────
+// - Cell helpers -─
 .col-img {
   width: 60px;
   padding: 8px 12px !important;
@@ -181,7 +181,7 @@
   font-weight: 700;
 }
 
-// ── Product thumbnail ─────────────────────────────────
+// - Product thumbnail ----------------─
 .product-thumb {
   width: 44px;
   height: 44px;
@@ -203,7 +203,7 @@
   font-size: 16px;
 }
 
-// ── Status badge (button) ─────────────────────────────
+// - Status badge (button) --------------─
 .status-badge {
   display: inline-flex;
   align-items: center;
@@ -235,7 +235,7 @@
   }
 }
 
-// ── Action group
+// - Action group
 .action-group {
   display: flex;
   align-items: center;
@@ -263,8 +263,7 @@
 
   &.detail {
     color: #818cf8;
-        font-size: 20px;
-
+    font-size: 20px;
   }
   &.edit {
     color: #dab05d;
@@ -272,12 +271,11 @@
   }
   &.delete {
     color: #ef4444;
-        font-size: 20px;
-
+    font-size: 20px;
   }
 }
 
-// ── Empty state 
+// - Empty state
 .empty-state {
   padding: 48px 20px;
   text-align: center;

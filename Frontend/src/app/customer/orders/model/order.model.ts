@@ -61,6 +61,14 @@ export interface Order {
   cancelledAt: string | null;
 }
 
+export interface BankInfo {
+  bankName: string;
+  accountNumber: string;
+  accountHolder: string;
+  amount: number;
+  transferContent: string;
+}
+
 export interface PageResponse<T> {
   content: T[];
   page: number;

@@ -1,6 +1,3 @@
-# Base configuration - Minimal settings only
-# Profile-specific config (dev, docker, prod) in application-{profile}.yml
-
 spring:
   application:
     name: order-service
@@ -9,3 +6,6 @@ spring:
 
 server:
   port: 8084
+
+inventory-service:
+  url: ${INVENTORY_SERVICE_URL:http://localhost:8082}

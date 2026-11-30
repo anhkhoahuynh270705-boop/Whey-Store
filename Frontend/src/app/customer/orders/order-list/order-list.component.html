@@ -42,7 +42,7 @@
           <div class="price order-amount">{{ formatPrice(order.totalAmount) }}</div>
           <span [class]="statusBadge(order.status)">
             <i [class]="statusIcon(order.status)"></i>
-            {{ order.status }}
+            {{ statusLabel(order.status) }}
           </span>
           <a [routerLink]="['/orders', order.id]" class="btn btn-sm btn-outline">
             <i class="fas fa-eye"></i> Chi tiết

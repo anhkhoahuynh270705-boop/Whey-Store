@@ -42,10 +42,27 @@
                   <i class="fas fa-minus"></i>
                 </button>
                 <span class="qty-num">{{ item.quantity }}</span>
-                <button class="qty-btn" (click)="update(item.productId, item.quantity + 1)">
+                <button class="qty-btn"
+                  (click)="update(item.productId, item.quantity + 1)"
+                  [disabled]="item.availableQty == null || item.quantity >= item.availableQty"
+                >
                   <i class="fas fa-plus"></i>
                 </button>
               </div>
+              @if (item.availableQty == null || item.quantity > item.availableQty || item.availableQty <= 10) {
+                <div class="stock-warning">
+                  <i class="fas fa-exclamation-triangle"></i>
+                  @if (item.availableQty == null) {
+                    Chưa xác nhận tồn kho
+                  } @else if (item.availableQty === 0) {
+                    Hết hàng
+                  } @else if (item.quantity > item.availableQty) {
+                    Trong giỏ {{ item.quantity }}, hiện chỉ còn {{ item.availableQty }}
+                  } @else {
+                    Chỉ còn {{ item.availableQty }}
+                  }
+                </div>
+              }
               <div class="item-subtotal">
                 <span class="price">{{ formatPrice(effectivePrice(item) * item.quantity) }}</span>
               </div>
@@ -56,7 +73,6 @@
           }
         </div>
 
-        <!-- Cart Summary -->
         <div class="cart-summary card">
           <h3><i class="fas fa-receipt"></i> Tổng đơn hàng</h3>
 
@@ -73,9 +89,9 @@
             <span class="price grand-total">{{ formatPrice(cart.totalAmount) }}</span>
           </div>
 
-          <a routerLink="/checkout" class="btn btn-block">
+          <button type="button" class="btn btn-block" [disabled]="!canCheckout(cart)" (click)="goToCheckout(cart)">
             <i class="fas fa-lock"></i> Thanh toán ngay
-          </a>
+          </button>
           <a routerLink="/products" class="btn btn-block btn-ghost" style="margin-top: 10px">
             <i class="fas fa-arrow-left"></i> Tiếp tục mua sắm
           </a>

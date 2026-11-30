@@ -1,7 +1,7 @@
 <div class="staff-page">
   <div class="page-header">
     <div class="header-left">
-      <button class="back-btn" (click)="goBack()">
+      <button class="back-btn" aria-label="Trở về danh sách đơn" (click)="goBack()">
         <i class="fas fa-arrow-left"></i>
       </button>
       <div>
@@ -16,6 +16,33 @@
       <i class="fas fa-spinner fa-spin"></i> Đang tải thông tin đơn hàng...
     </div>
   } @else if (order) {
+    <div class="action-card">
+      <div class="card-title">
+        <i class="fas fa-tasks"></i> Thao tác xử lý đơn hàng
+      </div>
+
+      <div class="action-content">
+        @if (order.status === 'AWAITING_DELIVERY') {
+          <button class="btn btn-complete" [disabled]="processing"
+            (click)="updateStatus('COMPLETED', 'Giao hàng thành công')">Hoàn tất giao hàng</button>
+        } @else if (order.status === 'PAID' && order.paymentMethod !== 'VNPAY') {
+          <button class="btn btn-complete" [disabled]="processing" (click)="updateStatus('COMPLETED', 'Giao hàng thành công')">Hoàn tất giao hàng</button>
+        } @else if (order.status === 'PENDING' || order.status === 'RESERVED' || order.status === 'PAID') {
+          <p>Đơn đang chờ hệ thống xác nhận. Chỉ xử lý giao hàng sau khi thanh toán đã được ghi nhận (hoặc đơn COD đã sẵn sàng).</p>
+        } @else if (order.status === 'COMPLETED') {
+          <div class="status-banner success">
+            <i class="fas fa-check-double"></i>
+            <span>Đơn hàng đã hoàn tất thành công. Không cần xử lý thêm.</span>
+          </div>
+        } @else if (order.status === 'CANCELLED') {
+          <div class="status-banner danger">
+            <i class="fas fa-ban"></i>
+            <span>Đơn hàng đã bị hủy. {{ order.cancelReason ? 'Lý do: ' + order.cancelReason : '' }}</span>
+          </div>
+        }
+      </div>
+    </div>
+
     <div class="detail-grid">
       <!-- Info Card -->
       <div class="info-card">
@@ -26,7 +53,7 @@
         </div>
         <div class="info-row">
           <span class="label">Trạng thái:</span>
-          <span [class]="statusClass(order.status)">{{ order.status }}</span>
+          <span [class]="statusClass(order.status)">{{ statusLabel(order.status) }}</span>
         </div>
         <div class="info-row">
           <span class="label">Thanh toán:</span>
@@ -40,6 +67,18 @@
           <span class="label">Địa chỉ giao hàng:</span>
           <span class="value">{{ order.shippingAddress }}</span>
         </div>
+        @if (order.completedAt) {
+          <div class="info-row">
+            <span class="label">Hoàn thành lúc:</span>
+            <span class="value">{{ formatDate(order.completedAt) }}</span>
+          </div>
+        }
+        @if (order.cancelledAt) {
+          <div class="info-row">
+            <span class="label">Hủy lúc:</span>
+            <span class="value text-danger">{{ formatDate(order.cancelledAt) }}</span>
+          </div>
+        }
       </div>
 
       <!-- Items Card -->
@@ -75,5 +114,28 @@
         </table>
       </div>
     </div>
+
+    <!-- History Card -->
+    @if (order.statusHistory && order.statusHistory.length > 0) {
+      <div class="history-card">
+        <div class="card-title"><i class="fas fa-history"></i> Lịch sử xử lý đơn hàng</div>
+        <div class="timeline">
+          @for (h of order.statusHistory; track $index) {
+            <div class="timeline-item">
+              <div class="timeline-dot" [class]="statusClass(h.status)"></div>
+              <div class="timeline-content">
+                <div class="timeline-header">
+                  <span class="timeline-status" [class]="statusClass(h.status)">{{ statusLabel(h.status) }}</span>
+                  <span class="timeline-time">{{ formatDate(h.createdAt) }}</span>
+                </div>
+                @if (h.note) {
+                  <div class="timeline-note">{{ h.note }}</div>
+                }
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    }
   }
 </div>

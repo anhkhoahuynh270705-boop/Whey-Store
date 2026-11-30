@@ -1,15 +1,24 @@
-# Notification Service - Development Configuration (Kafka-based, no PostgreSQL)
 spring:
-  config:
-    import:
-      - optional:file:../../config/infrastructure-config.yml
-      - optional:file:../../config/service-urls.yml
-
-  # Notification service uses Kafka only, no database
-  autoconfigure:
-    exclude:
-      - org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration
-      - org.springframework.boot.autoconfigure.orm.jpa.HibernateJpaAutoConfiguration
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/notification_db}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:Khoa123}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+  mail:
+    host: ${SMTP_HOST:localhost}
+    port: ${SMTP_PORT:1025}
+    username: ${SMTP_USERNAME:huynhanhkhoa2707@gmail.com}
+    password: ${SMTP_PASSWORD:tkbu wssq fezr amci}
+    properties:
+      mail.smtp.auth: ${SMTP_AUTH:false}
+      mail.smtp.starttls.enable: ${SMTP_STARTTLS_ENABLE:false}
+      mail.smtp.starttls.required: ${SMTP_STARTTLS_REQUIRED:false}
+      mail.smtp.ssl.enable: ${SMTP_SSL_ENABLE:false}
 
   security:
     oauth2:
@@ -34,3 +43,9 @@ logging:
     root: INFO
     com.gymstore: DEBUG
     org.springframework.kafka: DEBUG
+
+mail:
+  from: ${MAIL_FROM:noreply@gymstore.local}
+
+app:
+  internal-api-key: ${INTERNAL_API_KEY:gymstore-email-internal-dev-key}

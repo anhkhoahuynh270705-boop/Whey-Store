@@ -1,6 +1,3 @@
-# Base configuration - Minimal settings only
-# Profile-specific config (dev, docker, prod) in application-{profile}.yml
-
 spring:
   application:
     name: payment-service
@@ -9,3 +6,23 @@ spring:
 
 server:
   port: 8085
+
+vnpay:
+  tmn-code: ${VNPAY_TMN_CODE:KYJBB4TR}
+  hash-secret: ${VNPAY_HASH_SECRET:QOOHVDVBDILYILXNBXQMNRJYGAHELQGV}
+  payment-url: ${VNPAY_PAYMENT_URL:https://sandbox.vnpayment.vn/paymentv2/vpcpay.html}
+  return-url: ${VNPAY_RETURN_URL:http://localhost:8080/api/payments/vnpay/return}
+  frontend-url: ${VNPAY_FRONTEND_URL:http://localhost:4200}
+
+order-service:
+  url: ${ORDER_SERVICE_URL:http://localhost:8084}
+
+notification-service:
+  url: ${NOTIFICATION_SERVICE_URL:http://localhost:8087}
+
+# Thông tin tài khoản ngân hàng nhận chuyển khoản
+bank:
+  name: Techcombank
+  account-number: "1221868856"
+  account-holder: HUYNH ANH KHOA
+  transfer-note-prefix: GYMSTORE

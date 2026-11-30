@@ -1,0 +1,207 @@
+<div class="admin-page">
+  <div class="page-header">
+    <div class="header-left">
+      <button class="back-btn" (click)="goBack()" title="Quay lại">
+        <i class="fas fa-arrow-left"></i>
+      </button>
+      <div>
+        <h1><i class="fas fa-user-edit"></i> Chỉnh sửa tài khoản</h1>
+        @if (user) {
+          <div class="breadcrumb">Người dùng / {{ user.username }} / Chỉnh sửa</div>
+        }
+      </div>
+    </div>
+    @if (user) {
+      <button class="btn btn-warning" (click)="openPasswordModal()">
+        <i class="fas fa-key"></i> Đổi mật khẩu
+      </button>
+    }
+  </div>
+
+  @if (loading) {
+    <div class="loading-state"><i class="fas fa-spinner fa-spin"></i> Đang tải thông tin...</div>
+  }
+
+  @if (!loading && user) {
+    <div class="form-card" [formGroup]="editForm">
+      <div class="form-card-title"><i class="fas fa-info-circle"></i> Thông tin tài khoản</div>
+
+      <div class="form-row-2">
+        <div class="form-group">
+          <label>Tên đăng nhập</label>
+          <div class="readonly-field"><i class="fas fa-at"></i> {{ user.username }}</div>
+          <span class="hint">Tên đăng nhập không thể thay đổi.</span>
+        </div>
+
+        <div class="form-group">
+          <label>Vai trò hệ thống *</label>
+          <select formControlName="role" class="form-control">
+            <option value="STAFF">Nhân viên (STAFF)</option>
+            <option value="ADMIN">Quản trị viên (ADMIN)</option>
+            <option value="CUSTOMER">Khách hàng (CUSTOMER)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row-2">
+        <div class="form-group">
+          <label>Họ và tên *</label>
+          <input
+            type="text"
+            formControlName="fullName"
+            class="form-control"
+            placeholder="vd: Nguyễn Văn A"
+          />
+          @if (hasError('fullName', 'required') || hasError('fullName', 'minlength')) {
+            <span class="field-error"
+              ><i class="fas fa-circle-exclamation"></i> Họ tên phải có ít nhất 2 ký tự</span
+            >
+          }
+        </div>
+
+        <div class="form-group">
+          <label>Email *</label>
+          <input
+            type="email"
+            formControlName="email"
+            class="form-control"
+            placeholder="vd: user@gainova.vn"
+          />
+          @if (hasError('email', 'required') || hasError('email', 'email')) {
+            <span class="field-error"
+              ><i class="fas fa-circle-exclamation"></i> Email không hợp lệ</span
+            >
+          }
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Số điện thoại</label>
+        <input
+          type="tel"
+          formControlName="phone"
+          class="form-control"
+          placeholder="vd: 0901234567"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="user-address">Địa chỉ</label>
+        <textarea
+          id="user-address"
+          formControlName="address"
+          class="form-control"
+          rows="3"
+          maxlength="1000"
+          placeholder="Nhập địa chỉ liên hệ"
+        ></textarea>
+      </div>
+
+      <div class="form-actions">
+        <button class="btn btn-secondary" (click)="goBack()">
+          <i class="fas fa-times"></i> Hủy
+        </button>
+        <button class="btn btn-primary" (click)="save()" [disabled]="saving">
+          @if (saving) {
+            <i class="fas fa-spinner fa-spin"></i> Đang lưu...
+          } @else {
+            <i class="fas fa-save"></i> Lưu thay đổi
+          }
+        </button>
+      </div>
+    </div>
+  }
+
+  @if (showPasswordModal) {
+    <div class="modal-backdrop" (click)="closePasswordModal()">
+      <div class="modal-card" (click)="$event.stopPropagation()" [formGroup]="passwordForm">
+        <div class="modal-header">
+          <h3><i class="fas fa-key"></i> Đổi mật khẩu</h3>
+          <button class="btn-close" (click)="closePasswordModal()">&times;</button>
+        </div>
+
+        <div class="modal-body">
+          @if (user) {
+            <div class="target-user">
+              <div class="avatar-sm"><i class="fas fa-user"></i></div>
+              <span
+                >Đổi mật khẩu cho: <strong>{{ user.username }}</strong></span
+              >
+            </div>
+          }
+
+          <div class="form-group">
+            <label>Mật khẩu mới *</label>
+            <div class="password-input">
+              <input
+                [type]="showPassword ? 'text' : 'password'"
+                formControlName="newPassword"
+                class="form-control"
+                placeholder="Tối thiểu 6 ký tự"
+              />
+              <button type="button" class="toggle-pw" (click)="showPassword = !showPassword">
+                <i
+                  class="fas"
+                  [class.fa-eye]="!showPassword"
+                  [class.fa-eye-slash]="showPassword"
+                ></i>
+              </button>
+            </div>
+            @if (hasPasswordError('newPassword', 'required')) {
+              <span class="field-error"
+                ><i class="fas fa-circle-exclamation"></i> Vui lòng nhập mật khẩu</span
+              >
+            }
+            @if (hasPasswordError('newPassword', 'minlength')) {
+              <span class="field-error"
+                ><i class="fas fa-circle-exclamation"></i> Mật khẩu phải có ít nhất 6 ký tự</span
+              >
+            }
+          </div>
+
+          <div class="form-group">
+            <label>Xác nhận mật khẩu *</label>
+            <div class="password-input">
+              <input
+                [type]="showConfirmPassword ? 'text' : 'password'"
+                formControlName="confirmPassword"
+                class="form-control"
+                placeholder="Nhập lại mật khẩu mới"
+              />
+              <button
+                type="button"
+                class="toggle-pw"
+                (click)="showConfirmPassword = !showConfirmPassword"
+              >
+                <i
+                  class="fas"
+                  [class.fa-eye]="!showConfirmPassword"
+                  [class.fa-eye-slash]="showConfirmPassword"
+                ></i>
+              </button>
+            </div>
+            @if (hasPasswordError('confirmPassword', 'required')) {
+              <span class="field-error"
+                ><i class="fas fa-circle-exclamation"></i> Vui lòng xác nhận mật khẩu</span
+              >
+            }
+            @if (
+              passwordForm.errors?.['mismatch'] && passwordForm.get('confirmPassword')?.touched
+            ) {
+              <span class="field-error"
+                ><i class="fas fa-circle-exclamation"></i> Mật khẩu xác nhận không khớp</span
+              >
+            }
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button class="btn btn-secondary" (click)="closePasswordModal()">Hủy</button>
+          <button class="btn btn-primary" (click)="submitPasswordChange()">
+            <i class="fas fa-check"></i> Xác nhận đổi mật khẩu
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+</div>

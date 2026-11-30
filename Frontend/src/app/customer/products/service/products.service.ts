@@ -1,5 +1,6 @@
-﻿import { Injectable, inject } from '@angular/core';
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { HttpClient, HttpContext, HttpParams } from '@angular/common/http';
+import { EXPECTED_HTTP_STATUSES } from '../../../core/interceptors/expected-http-statuses';
 import { Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import {
@@ -10,6 +11,10 @@ import {
   ProductFilter,
   ProductListItem,
 } from '../model/product.model';
+
+export interface InventoryStock {
+  availableQty: number;
+}
 
 @Injectable({ providedIn: 'root' })
 export class ProductsService {
@@ -44,5 +49,12 @@ export class ProductsService {
 
   getBrands(): Observable<Brand[]> {
     return this.http.get<Brand[]>(`${this.api}/brands`);
+  }
+
+  /** Lấy tồn kho của sản phẩm (endpoint public, không cần auth). */
+  getStock(productId: number): Observable<InventoryStock> {
+    return this.http.get<InventoryStock>(`${this.api}/inventory/${productId}/availability`, {
+      context: new HttpContext().set(EXPECTED_HTTP_STATUSES, [0, 404, 500, 502, 503, 504]),
+    });
   }
 }

@@ -1,0 +1,32 @@
+<article class="stat" [class.revenue]="currency()" [attr.aria-busy]="loading()">
+  <div class="top">
+    <span class="icon"><i [class]="icon()" aria-hidden="true"></i></span
+    ><span class="label">{{ label() }}</span>
+  </div>
+  @if (loading()) {
+    <div class="skeleton value-skeleton" aria-label="Đang tải số liệu"></div>
+    <div class="skeleton line-skeleton"></div>
+  } @else {
+    <div class="value" [attr.aria-label]="error() ? 'Không có dữ liệu' : formatted(value())">
+      <span aria-hidden="true">{{ error() ? '—' : formatted(display()) }}</span>
+    </div>
+    <p class="description">{{ error() ? 'Không tải được dữ liệu' : description() }}</p>
+  }
+  <div
+    class="foot"
+    [class.positive]="!error() && trend() !== null && trend()! > 0"
+    [class.negative]="!error() && trend() !== null && trend()! < 0"
+  >
+    <i
+      [class]="
+        trend() === null || error()
+          ? 'fas fa-minus'
+          : trend()! >= 0
+            ? 'fas fa-arrow-trend-up'
+            : 'fas fa-arrow-trend-down'
+      "
+      aria-hidden="true"
+    ></i>
+    <span>{{ trendText() }}</span>
+  </div>
+</article>

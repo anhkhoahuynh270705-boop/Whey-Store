@@ -1,32 +1,19 @@
-// ── Tokens ──────────────────────────────────────────
-$accent:   #10b981;
-$border:   #1f2430;
-$surface:  #161b26;
-$text:     #eef2f8;
-$muted:    #6b7f96;
-
-// ── Page ────────────────────────────────────────────
-.staff-page { padding: 1.5rem; }
-
-.page-header {
-  display: flex; align-items: center; justify-content: space-between;
-  gap: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap;
-  h1 { font-size: 1.3rem; font-weight: 700; color: $text; margin: 0; i { color: $accent; } }
+@use '../../../admin/dashboard/admin-dashboard/admin-dashboard.component';
+.dashboard {
+  padding: 8px 0;
 }
-
-.stats-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  gap: 14px;
-  margin-bottom: 1.5rem;
+.dashboard-inner {
+  max-width: none;
 }
-
-.stat-card {
-  background: $surface; border: 1px solid $border;
-  border-radius: 10px; padding: 18px;
-  display: flex; flex-direction: column; gap: 8px;
+.workflow-note {
+  padding: 20px 24px;
+  border: 1px solid var(--dash-border);
+  border-radius: var(--dash-radius);
+  background: var(--dash-card);
+  color: var(--dash-secondary);
+  font-size: 13px;
+  line-height: 1.8;
 }
-
-.stat-icon  { font-size: 1.5rem; color: $accent; }
-.stat-value { font-size: 1.6rem; font-weight: 800; color: $text; font-family: 'Barlow', sans-serif; }
-.stat-label { font-size: 0.78rem; color: $muted; text-transform: uppercase; letter-spacing: 0.05em; }
+.workflow-note strong {
+  color: var(--dash-accent-text);
+}

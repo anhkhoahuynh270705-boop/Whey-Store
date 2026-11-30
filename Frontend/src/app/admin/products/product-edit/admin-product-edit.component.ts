@@ -1,7 +1,8 @@
-﻿import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
+import { TechnicalIdDirective } from '../../../shared/sensitive/id-visibility/technical-id.directive';
+import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
-import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { ReactiveFormsModule, FormBuilder, FormGroup, FormArray, Validators } from '@angular/forms';
 import { Brand, Category, Product } from '../model/product.model';
 import { ImgCountPipe } from '../helper/img-count.pipe';
 import { AdminProductsService } from '../service/products.service';
@@ -10,7 +11,7 @@ import { ToastService } from '../../../shared/toast/service/toast.service';
 @Component({
   selector: 'app-admin-product-edit',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, ImgCountPipe],
+  imports: [TechnicalIdDirective, CommonModule, ReactiveFormsModule, ImgCountPipe],
   templateUrl: './admin-product-edit.component.html',
   styleUrl: './admin-product-edit.component.scss',
 })
@@ -22,6 +23,7 @@ export class AdminProductEditComponent implements OnInit {
   initLoading = true;
   saving = false;
   imageSlots: ({ id: number | null; url: string } | null)[] = [null, null, null, null];
+  uploadingSlots: boolean[] = [false, false, false, false];
 
   private productsService = inject(AdminProductsService);
   private toast = inject(ToastService);
@@ -67,13 +69,34 @@ export class AdminProductEditComponent implements OnInit {
           brandId: p.brandId != null ? Number(p.brandId) : null,
           price: p.price,
           salePrice: p.salePrice,
-          weightGrams: p.weightGrams,
-          flavor: p.flavor,
           servingSize: p.servingSize,
           status: p.status,
         });
 
-        // Điền ảnh vào slots theo thứ tự, primary đứng đầu
+        const flavorList = p.flavor
+          ? p.flavor
+              .split(',')
+              .map((s) => s.trim())
+              .filter(Boolean)
+          : [''];
+        this.flavors.clear();
+        flavorList.forEach((fl) => this.flavors.push(this.fb.control(fl)));
+
+        const parsedWeights = p.weights
+          ? p.weights
+              .split(',')
+              .map((s) => Number(s.trim()))
+              .filter((n) => !Number.isNaN(n) && n > 0)
+          : [];
+        const weightList: (number | null)[] =
+          parsedWeights.length > 0
+            ? parsedWeights
+            : p.weightGrams != null
+              ? [p.weightGrams]
+              : [null];
+        this.weights.clear();
+        weightList.forEach((w) => this.weights.push(this.fb.control(w, Validators.min(1))));
+
         const sorted = [...(p.images ?? [])].sort((a, b) =>
           a.isPrimary === b.isPrimary ? 0 : a.isPrimary ? -1 : 1,
         );
@@ -98,8 +121,8 @@ export class AdminProductEditComponent implements OnInit {
       brandId: [null, Validators.required],
       price: [null, [Validators.required, Validators.min(0)]],
       salePrice: [null],
-      weightGrams: [null],
-      flavor: [''],
+      flavors: this.fb.array([this.fb.control('')]),
+      weights: this.fb.array([this.fb.control(null, Validators.min(1))]),
       servingSize: [null],
       status: ['ACTIVE', Validators.required],
     });
@@ -109,7 +132,29 @@ export class AdminProductEditComponent implements OnInit {
     return this.form.get(name);
   }
 
-  // ── Image management ────────────────────────────────
+  get flavors(): FormArray {
+    return this.form.get('flavors') as FormArray;
+  }
+
+  addFlavor(): void {
+    this.flavors.push(this.fb.control(''));
+  }
+
+  removeFlavor(index: number): void {
+    if (this.flavors.length > 1) this.flavors.removeAt(index);
+  }
+
+  get weights(): FormArray {
+    return this.form.get('weights') as FormArray;
+  }
+
+  addWeight(): void {
+    this.weights.push(this.fb.control(null, Validators.min(1)));
+  }
+
+  removeWeight(index: number): void {
+    if (this.weights.length > 1) this.weights.removeAt(index);
+  }
 
   triggerFilePick(index: number): void {
     const input = document.getElementById(`img-input-${index}`) as HTMLInputElement;
@@ -117,20 +162,33 @@ export class AdminProductEditComponent implements OnInit {
   }
 
   onFilePicked(event: Event, index: number): void {
-    const file = (event.target as HTMLInputElement).files?.[0];
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
     if (!file) return;
     if (!file.type.startsWith('image/')) {
       this.toast.error('Chỉ chấp nhận file ảnh');
       return;
     }
-    const reader = new FileReader();
-    reader.onload = () => {
-      // Giữ lại id cũ nếu đang replace ảnh đã có
-      const existingId = this.imageSlots[index]?.id ?? null;
-      this.imageSlots[index] = { id: existingId, url: reader.result as string };
-      this.cdr.markForCheck();
-    };
-    reader.readAsDataURL(file);
+    if (file.size > 10 * 1024 * 1024) {
+      this.toast.error('Kích thước ảnh tối đa là 10MB');
+      return;
+    }
+    this.uploadingSlots[index] = true;
+    this.cdr.markForCheck();
+    this.productsService.uploadImage(file).subscribe({
+      next: (res) => {
+        const existingId = this.imageSlots[index]?.id ?? null;
+        this.imageSlots[index] = { id: existingId, url: res.url };
+        this.uploadingSlots[index] = false;
+        this.toast.success('Đã tải ảnh lên Cloudinary');
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        this.uploadingSlots[index] = false;
+        this.cdr.markForCheck();
+      },
+    });
   }
 
   removeImage(index: number, event: MouseEvent): void {
@@ -138,8 +196,6 @@ export class AdminProductEditComponent implements OnInit {
     this.imageSlots[index] = null;
     this.cdr.markForCheck();
   }
-
-  // ── Submit ──────────────────────────────────────────
 
   submit(): void {
     if (this.form.invalid) {
@@ -154,6 +210,11 @@ export class AdminProductEditComponent implements OnInit {
       .map((slot, i) => (slot ? { id: slot.id, imageUrl: slot.url, isPrimary: i === 0 } : null))
       .filter(Boolean) as { id: number | null; imageUrl: string; isPrimary: boolean }[];
 
+    const flavorList = (v.flavors as string[]).map((x) => (x ?? '').trim()).filter(Boolean);
+    const weightList = (v.weights as (number | null)[])
+      .map((x) => (x !== null && x !== undefined ? Number(x) : null))
+      .filter((x): x is number => x !== null && x > 0);
+
     const payload = {
       name: v.name,
       slug: this.product.slug ?? '',
@@ -162,8 +223,9 @@ export class AdminProductEditComponent implements OnInit {
       brandId: Number(v.brandId),
       price: Number(v.price),
       salePrice: v.salePrice ? Number(v.salePrice) : null,
-      weightGrams: v.weightGrams ? Number(v.weightGrams) : null,
-      flavor: v.flavor || null,
+      weightGrams: weightList[0] ?? null,
+      weights: weightList.length > 0 ? weightList.join(', ') : null,
+      flavor: flavorList.length > 0 ? flavorList.join(', ') : null,
       servingSize: v.servingSize ? Number(v.servingSize) : null,
       status: v.status,
       images,
@@ -187,6 +249,7 @@ export class AdminProductEditComponent implements OnInit {
   cancel(): void {
     this.router.navigate(['/products', this.product?.id ?? '']);
   }
+
   goList(): void {
     this.router.navigate(['/products']);
   }

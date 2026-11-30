@@ -48,6 +48,29 @@ services:
       retries: 5
       start_period: 10s
 
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.13.4
+    container_name: gymstore-elasticsearch
+    restart: unless-stopped
+    environment:
+      discovery.type: single-node
+      xpack.security.enabled: "false"
+      ES_JAVA_OPTS: -Xms512m -Xmx512m
+    sysctls:
+      vm.max_map_count: 262144
+    ports:
+      - "9200:9200"
+    volumes:
+      - elasticsearch_data:/usr/share/elasticsearch/data
+    networks:
+      - gymstore-network
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:9200/_cluster/health >/dev/null || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 60s
+
   kafka:
     image: apache/kafka:3.7.0
     container_name: gymstore-kafka
@@ -90,6 +113,7 @@ services:
       KC_DB_PASSWORD: "${KEYCLOAK_DB_PASSWORD:?Set KEYCLOAK_DB_PASSWORD in Backend/.env}"
       KEYCLOAK_ADMIN: "${KEYCLOAK_ADMIN:-admin}"
       KEYCLOAK_ADMIN_PASSWORD: "${KEYCLOAK_ADMIN_PASSWORD:?Set KEYCLOAK_ADMIN_PASSWORD in Backend/.env}"
+      INTERNAL_API_KEY: "${INTERNAL_API_KEY:-gymstore-email-internal-dev-key}"
       KC_HTTP_PORT: 8080
     volumes:
       - ../keycloak/imports:/opt/keycloak/data/import:ro
@@ -153,12 +177,17 @@ services:
       SPRING_PROFILES_ACTIVE: docker
       DB_USERNAME: "${PRODUCT_DB_USERNAME:-product_user}"
       DB_PASSWORD: "${PRODUCT_DB_PASSWORD:?Set PRODUCT_DB_PASSWORD in Backend/.env}"
+      ELASTICSEARCH_URIS: "${ELASTICSEARCH_URIS:-http://elasticsearch:9200}"
+      ELASTICSEARCH_USERNAME: "${ELASTICSEARCH_USERNAME:-}"
+      ELASTICSEARCH_PASSWORD: "${ELASTICSEARCH_PASSWORD:-}"
     depends_on:
       postgres:
         condition: service_healthy
       redis:
         condition: service_healthy
       kafka:
+        condition: service_healthy
+      elasticsearch:
         condition: service_healthy
     networks:
       - gymstore-network
@@ -316,6 +345,16 @@ services:
       DB_USERNAME: "${NOTIFICATION_DB_USERNAME:-notification_user}"
       DB_PASSWORD: "${NOTIFICATION_DB_PASSWORD:?Set NOTIFICATION_DB_PASSWORD in Backend/.env}"
       SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:19092
+      SMTP_HOST: "${SMTP_HOST:-mailhog}"
+      SMTP_PORT: "${SMTP_PORT:-1025}"
+      SMTP_USERNAME: "${SMTP_USERNAME:-}"
+      SMTP_PASSWORD: "${SMTP_PASSWORD:-}"
+      SMTP_AUTH: "${SMTP_AUTH:-false}"
+      SMTP_STARTTLS_ENABLE: "${SMTP_STARTTLS_ENABLE:-false}"
+      SMTP_STARTTLS_REQUIRED: "${SMTP_STARTTLS_REQUIRED:-false}"
+      SMTP_SSL_ENABLE: "${SMTP_SSL_ENABLE:-false}"
+      MAIL_FROM: "${MAIL_FROM:-noreply@gymstore.local}"
+      INTERNAL_API_KEY: "${INTERNAL_API_KEY:-gymstore-email-internal-dev-key}"
     depends_on:
       postgres:
         condition: service_healthy
@@ -364,3 +403,4 @@ volumes:
   postgres_data:
   redis_data:
   kafka_data:
+  elasticsearch_data:

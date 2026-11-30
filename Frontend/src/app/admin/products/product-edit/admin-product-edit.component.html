@@ -20,7 +20,6 @@
     <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
       <div class="form-layout">
         <div class="form-col main-col">
-          <!-- Basic info -->
           <div class="form-card">
             <div class="card-title"><i class="fas fa-info-circle"></i> Thông tin cơ bản</div>
             <div class="form-group">
@@ -66,7 +65,6 @@
             </div>
           </div>
 
-          <!-- Pricing -->
           <div class="form-card">
             <div class="card-title"><i class="fas fa-tag"></i> Giá bán</div>
             <div class="form-row">
@@ -89,18 +87,80 @@
             </div>
           </div>
 
-          <!-- Specs -->
           <div class="form-card">
             <div class="card-title"><i class="fas fa-flask"></i> Thông số sản phẩm</div>
             <div class="form-row">
               <div class="form-group">
-                <label>Khối lượng (g)</label>
-                <input type="number" formControlName="weightGrams" min="0" />
+                <div class="label-with-add">
+                  <label>Kích thước / Khối lượng (g)</label>
+                  <button
+                    type="button"
+                    class="btn-inline-add"
+                    (click)="addWeight()"
+                    title="Thêm kích thước"
+                  >
+                    <i class="fas fa-plus"></i>
+                  </button>
+                </div>
+                <div formArrayName="weights" class="multi-input-list">
+                  @for (w of weights.controls; track $index; let wi = $index) {
+                    <div class="multi-input-row">
+                      <input
+                        type="number"
+                        [formControlName]="wi"
+                        placeholder="VD: 907, 2270..."
+                        min="1"
+                      />
+                      @if (weights.length > 1) {
+                        <button
+                          type="button"
+                          class="btn-inline-remove"
+                          (click)="removeWeight(wi)"
+                          title="Xóa kích thước"
+                        >
+                          <i class="fas fa-times"></i>
+                        </button>
+                      }
+                    </div>
+                  }
+                </div>
               </div>
+
               <div class="form-group">
-                <label>Hương vị</label>
-                <input type="text" formControlName="flavor" placeholder="VD: Chocolate..." />
+                <div class="label-with-add">
+                  <label>Hương vị</label>
+                  <button
+                    type="button"
+                    class="btn-inline-add"
+                    (click)="addFlavor()"
+                    title="Thêm hương vị"
+                  >
+                    <i class="fas fa-plus"></i>
+                  </button>
+                </div>
+                <div formArrayName="flavors" class="multi-input-list">
+                  @for (fl of flavors.controls; track $index; let fi = $index) {
+                    <div class="multi-input-row">
+                      <input
+                        type="text"
+                        [formControlName]="fi"
+                        placeholder="VD: Chocolate, Vanilla..."
+                      />
+                      @if (flavors.length > 1) {
+                        <button
+                          type="button"
+                          class="btn-inline-remove"
+                          (click)="removeFlavor(fi)"
+                          title="Xóa hương vị"
+                        >
+                          <i class="fas fa-times"></i>
+                        </button>
+                      }
+                    </div>
+                  }
+                </div>
               </div>
+
               <div class="form-group">
                 <label>Số lần dùng</label>
                 <input type="number" formControlName="servingSize" min="0" />
@@ -109,9 +169,7 @@
           </div>
         </div>
 
-        <!-- ── Right column ────────────────────────── -->
         <div class="form-col side-col">
-          <!-- Status -->
           <div class="form-card">
             <div class="card-title"><i class="fas fa-toggle-on"></i> Trạng thái</div>
             <div class="form-group">
@@ -122,7 +180,6 @@
             </div>
           </div>
 
-          <!-- ── Image manager ────────────────────── -->
           <div class="form-card">
             <div class="card-title">
               <i class="fas fa-images"></i> Ảnh sản phẩm
@@ -165,6 +222,11 @@
                     @if (i === 0) {
                       <span class="primary-badge">Chính</span>
                     }
+                  } @else if (uploadingSlots[i]) {
+                    <div class="slot-empty">
+                      <i class="fas fa-spinner fa-spin"></i>
+                      <span>Đang tải...</span>
+                    </div>
                   } @else {
                     <div class="slot-empty">
                       <i class="fas fa-plus"></i>
@@ -176,9 +238,8 @@
             </div>
           </div>
 
-          <!-- Actions -->
           <div class="form-card action-card">
-            <div class="edit-id">ID: #{{ product?.id }}</div>
+            <div appTechnicalId class="edit-id">ID: #{{ product?.id }}</div>
             <button type="submit" class="btn-submit" [disabled]="saving">
               @if (saving) {
                 <i class="fas fa-spinner fa-spin"></i> Đang lưu...

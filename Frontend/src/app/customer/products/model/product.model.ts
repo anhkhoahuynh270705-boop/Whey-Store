@@ -74,7 +74,7 @@ export interface ProductFilter {
   sort?: string;
 }
 
-// ── UI-only types dùng trong product-detail ──────────────
+// - UI-only types dùng trong product-detail -------
 export interface GalleryItem {
   id: number | null;
   imageUrl: string;

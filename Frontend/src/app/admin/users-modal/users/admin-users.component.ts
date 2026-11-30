@@ -1,14 +1,17 @@
+import { TechnicalIdDirective } from '../../../shared/sensitive/id-visibility/technical-id.directive';
 import { Component, ChangeDetectorRef, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { Router } from '@angular/router';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AdminUsersService } from '../service/users.service';
 import { ToastService } from '../../../shared/toast/service/toast.service';
+import { ConfirmDialogService } from '../../../shared/confirm/service/confirm-dialog.service';
 import { UserAccount } from '../model/users.model';
 
 @Component({
   selector: 'app-admin-users',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [TechnicalIdDirective, CommonModule, ReactiveFormsModule],
   templateUrl: './admin-users.component.html',
   styleUrl: './admin-users.component.scss',
 })
@@ -16,6 +19,8 @@ export class AdminUsersComponent implements OnInit {
   protected cdr = inject(ChangeDetectorRef);
   private usersService = inject(AdminUsersService);
   private toast = inject(ToastService);
+  private confirm = inject(ConfirmDialogService);
+  private router = inject(Router);
   private fb = inject(FormBuilder);
 
   users: UserAccount[] = [];
@@ -68,6 +73,34 @@ export class AdminUsersComponent implements OnInit {
       },
       error: () => this.toast.error('Lỗi khi cập nhật trạng thái tài khoản!'),
     });
+  }
+
+  viewUser(u: UserAccount): void {
+    this.router.navigate(['/users', u.id]);
+  }
+
+  editUser(u: UserAccount): void {
+    this.router.navigate(['/users', u.id, 'edit']);
+  }
+
+  deleteUser(u: UserAccount): void {
+    this.confirm
+      .open({
+        title: 'Xóa tài khoản',
+        message: `Bạn có chắc muốn xóa vĩnh viễn tài khoản "<strong>${u.username}</strong>"? Hành động này không thể hoàn tác.`,
+        confirmLabel: 'Xóa vĩnh viễn',
+        variant: 'danger',
+      })
+      .then((confirmed) => {
+        if (!confirmed) return;
+        this.usersService.deleteUser(u.id).subscribe({
+          next: () => {
+            this.toast.success(`Đã xóa tài khoản "${u.username}" thành công!`);
+            this.load();
+          },
+          error: () => this.toast.error('Không thể xóa tài khoản!'),
+        });
+      });
   }
 
   openCreate(): void {

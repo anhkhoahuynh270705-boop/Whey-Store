@@ -1,8 +1,8 @@
-﻿.admin-page {
+.admin-page {
   padding: 24px 28px;
 }
 
-// ── Header
+// - Header
 .page-header {
   display: flex;
   align-items: center;
@@ -67,7 +67,7 @@ h1 {
   }
 }
 
-// ── Loading 
+// - Loading
 .page-loading {
   padding: 48px;
   text-align: center;
@@ -75,7 +75,7 @@ h1 {
   font-size: 13px;
 }
 
-// ── Form layout 
+// - Form layout
 .form-layout {
   display: grid;
   grid-template-columns: 1fr 280px;
@@ -93,7 +93,7 @@ h1 {
   gap: 16px;
 }
 
-// ── Card 
+// - Card
 .form-card {
   background: #13161d;
   border: 1px solid #22263a;
@@ -117,7 +117,7 @@ h1 {
   }
 }
 
-// ── Form elements 
+// - Form elements
 .form-row {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -186,7 +186,71 @@ h1 {
   color: #ef4444;
 }
 
-// ── Image preview 
+.label-with-add {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.btn-inline-add {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  border: 1px solid rgba(99, 102, 241, 0.45);
+  background: rgba(99, 102, 241, 0.14);
+  color: #a5b4fc;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  cursor: pointer;
+  transition: all 150ms;
+
+  &:hover {
+    background: #6366f1;
+    color: #fff;
+  }
+}
+
+.multi-input-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.multi-input-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+
+  input {
+    flex: 1;
+  }
+}
+
+.btn-inline-remove {
+  width: 28px;
+  height: 34px;
+  border-radius: 6px;
+  border: 1px solid #2a2f45;
+  background: rgba(239, 68, 68, 0.1);
+  color: #f87171;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: all 150ms;
+
+  &:hover {
+    background: rgba(239, 68, 68, 0.25);
+    color: #fff;
+  }
+}
+
+// - Image preview
 .img-preview {
   margin-top: 10px;
 
@@ -200,7 +264,7 @@ h1 {
   }
 }
 
-// ── Action card 
+// - Action card
 .action-card {
   display: flex;
   flex-direction: column;
@@ -411,13 +475,13 @@ h1 {
   }
 }
 
-// ── Variants ───────────────────────────────────────────
+// - Variants ----
 .variant-count {
   margin-left: auto;
   font-size: 11px;
   font-weight: 600;
   color: #818cf8;
-  background: rgba(99,102,241,.1);
+  background: rgba(99, 102, 241, 0.1);
   padding: 2px 8px;
   border-radius: 10px;
 }
@@ -437,7 +501,9 @@ h1 {
   overflow: hidden;
   transition: border-color 150ms;
 
-  &:hover { border-color: rgba(99,102,241,.35); }
+  &:hover {
+    border-color: rgba(99, 102, 241, 0.35);
+  }
 }
 
 .variant-header {
@@ -445,7 +511,7 @@ h1 {
   align-items: center;
   justify-content: space-between;
   padding: 10px 14px;
-  background: rgba(99,102,241,.06);
+  background: rgba(99, 102, 241, 0.06);
   border-bottom: 1px solid #22263a;
 }
 
@@ -454,7 +520,7 @@ h1 {
   font-weight: 700;
   color: #818cf8;
   text-transform: uppercase;
-  letter-spacing: .06em;
+  letter-spacing: 0.06em;
 }
 
 .variant-remove {
@@ -469,12 +535,19 @@ h1 {
   align-items: center;
   justify-content: center;
   font-size: 11px;
-  transition: color 150ms, transform 150ms;
+  transition:
+    color 150ms,
+    transform 150ms;
 
-  &:hover { color: #ef4444; transform: scale(1.1); }
+  &:hover {
+    color: #ef4444;
+    transform: scale(1.1);
+  }
 }
 
-.variant-body { padding: 14px; }
+.variant-body {
+  padding: 14px;
+}
 
 .variant-row {
   display: grid;
@@ -482,10 +555,16 @@ h1 {
   gap: 12px;
   margin-bottom: 10px;
 
-  &:last-child { margin-bottom: 0; }
+  &:last-child {
+    margin-bottom: 0;
+  }
 
-  @media (max-width: 860px) { grid-template-columns: 1fr 1fr; }
-  @media (max-width: 540px) { grid-template-columns: 1fr; }
+  @media (max-width: 860px) {
+    grid-template-columns: 1fr 1fr;
+  }
+  @media (max-width: 540px) {
+    grid-template-columns: 1fr;
+  }
 }
 
 .variant-row-sm {
@@ -507,9 +586,14 @@ h1 {
   align-items: center;
   justify-content: center;
   gap: 7px;
-  transition: color 150ms, border-color 150ms, transform 150ms;
+  transition:
+    color 150ms,
+    border-color 150ms,
+    transform 150ms;
 
-  i { color: #818cf8; }
+  i {
+    color: #818cf8;
+  }
 
   &:hover {
     color: #e2e6f3;

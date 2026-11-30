@@ -30,12 +30,6 @@ public class GlobalExceptionHandler {
         return build(ex.getStatus(), errorName, ex.getMessage(), req, List.of());
     }
 
-    @ExceptionHandler(com.gymstore.common.exception.BusinessException.class)
-    public ResponseEntity<ErrorResponse> commonBusiness(com.gymstore.common.exception.BusinessException ex, HttpServletRequest req) {
-        String errorName = ex.getErrorCode() != null ? ex.getErrorCode().getCode() : "Business Error";
-        return build(ex.getStatus(), errorName, ex.getMessage(), req, List.of());
-    }
-
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ErrorResponse> validation(MethodArgumentNotValidException ex, HttpServletRequest req) {
         List<ErrorResponse.FieldViolation> v = ex.getBindingResult().getFieldErrors().stream()

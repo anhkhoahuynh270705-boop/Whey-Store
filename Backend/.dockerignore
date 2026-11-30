@@ -40,6 +40,3 @@ Thumbs.db
 Dockerfile*
 docker-compose*.yml
 .dockerignore
-
-# Config (will be copied specifically)
-config/

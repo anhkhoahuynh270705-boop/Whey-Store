@@ -15,7 +15,7 @@
         <table class="data-table">
           <thead>
             <tr>
-              <th>Product ID</th>
+              <th appTechnicalId>Product ID</th>
               <th>SKU</th>
               <th class="td-center">Có thể bán</th>
               <th class="td-center">Đang giữ</th>
@@ -25,7 +25,7 @@
           <tbody>
             @for (item of items; track item.productId; let i = $index) {
               <tr>
-                <td class="td-mono">{{ item.productId }}</td>
+                <td appTechnicalId class="td-mono">{{ item.productId }}</td>
                 <td class="td-primary">{{ item.sku }}</td>
                 <td class="td-center" style="color: var(--clr-success); font-weight: 700">
                   {{ item.availableQty }}

@@ -1,13 +1,8 @@
-// =====================================================
-//  Cart Page
-// =====================================================
-
 .page-cart {
   padding: var(--sp-xl) 0 var(--sp-2xl);
   min-height: calc(100vh - var(--navbar-h, 64px));
 }
 
-// ── Page header ───────────────────────────────────────
 .page-header {
   margin-bottom: var(--sp-xl);
 
@@ -26,7 +21,6 @@
   }
 }
 
-// ── Empty state ───────────────────────────────────────
 .empty-cart {
   display: flex;
   flex-direction: column;
@@ -68,7 +62,6 @@
   color: var(--clr-primary);
 }
 
-// ── Two-column layout ─────────────────────────────────
 .cart-layout {
   display: grid;
   grid-template-columns: 1fr 360px;
@@ -76,14 +69,12 @@
   align-items: start;
 }
 
-// ── Cart items list ───────────────────────────────────
 .cart-items {
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
 
-// ── Single cart item ──────────────────────────────────
 .cart-item {
   display: flex;
   align-items: center;
@@ -144,7 +135,6 @@
   }
 }
 
-// ── Quantity control ──────────────────────────────────
 .qty-ctrl {
   display: flex;
   align-items: center;
@@ -191,7 +181,19 @@
   color: var(--clr-text);
 }
 
-// ── Item subtotal ─────────────────────────────────────
+.stock-warning {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #f59e0b;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 2px;
+
+  i { font-size: 11px; }
+}
+
+// - Item subtotal -
 .item-subtotal {
   min-width: 100px;
   text-align: right;
@@ -205,7 +207,7 @@
   }
 }
 
-// ── Remove button ─────────────────────────────────────
+// - Remove button -
 .btn-remove {
   width: 34px;
   height: 34px;
@@ -231,7 +233,7 @@
   }
 }
 
-// ── Cart summary sidebar ──────────────────────────────
+// - Cart summary sidebar
 .cart-summary {
   position: sticky;
   top: calc(var(--navbar-h, 64px) + 16px);
@@ -308,7 +310,7 @@
   }
 }
 
-// ── Buttons
+// - Buttons
 .btn {
   display: inline-flex;
   align-items: center;
@@ -349,7 +351,7 @@
   }
 }
 
-// ── Loading
+// - Loading
 .loading-row {
   text-align: center;
   padding: var(--sp-2xl);
@@ -361,7 +363,7 @@
   }
 }
 
-// ── Responsive
+// - Responsive
 @media (max-width: 900px) {
   .cart-layout {
     grid-template-columns: 1fr;

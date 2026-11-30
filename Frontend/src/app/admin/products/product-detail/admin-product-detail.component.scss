@@ -110,7 +110,7 @@ h1 {
   }
 }
 
-// ── Loading ───────────────────────────────────────────
+// - Loading ----
 .page-loading {
   padding: 48px;
   text-align: center;
@@ -133,7 +133,7 @@ h1 {
   }
 }
 
-// ── Detail layout ─────────────────────────────────────
+// - Detail layout -
 .detail-layout {
   display: grid;
   grid-template-columns: 300px 1fr;
@@ -151,7 +151,7 @@ h1 {
   gap: 16px;
 }
 
-// ── Card ──────────────────────────────────────────────
+// - Card -----─
 .form-card {
   background: #13161d;
   border: 1px solid #22263a;
@@ -175,7 +175,7 @@ h1 {
   }
 }
 
-// ── Images ────────────────────────────────────────────
+// - Images ----─
 .main-image {
   width: 100%;
   aspect-ratio: 1 / 1;
@@ -222,7 +222,7 @@ h1 {
   }
 }
 
-// ── Status + meta ─────────────────────────────────────
+// - Status + meta -
 .product-status {
   display: flex;
   align-items: center;
@@ -280,7 +280,7 @@ h1 {
   }
 }
 
-// ── Pricing ───────────────────────────────────────────
+// - Pricing ----
 .price-row {
   display: flex;
   gap: 20px;
@@ -308,7 +308,7 @@ h1 {
   color: #10b981 !important;
 }
 
-// ── Spec grid ─────────────────────────────────────────
+// - Spec grid ---
 .spec-grid {
   display: flex;
   flex-direction: column;
@@ -344,7 +344,7 @@ h1 {
   font-weight: 500;
 }
 
-// ── Description ───────────────────────────────────────
+// - Description --
 .description-text {
   font-size: 13px;
   color: #9ca3af;

@@ -19,5 +19,8 @@ public record OrderDto(
         LocalDateTime createdAt,
         LocalDateTime updatedAt,
         LocalDateTime completedAt,
-        LocalDateTime cancelledAt
+        LocalDateTime cancelledAt,
+        String userFullName,
+        String userEmail,
+        String shippingDetails
 ) {}

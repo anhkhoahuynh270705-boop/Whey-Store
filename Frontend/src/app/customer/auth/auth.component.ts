@@ -14,11 +14,24 @@ export class AuthComponent implements OnInit {
   private router = inject(Router);
   private route = inject(ActivatedRoute);
 
+  readonly portalName: string | undefined = this.route.snapshot.data['portalName'];
+  private readonly homePath: string = this.route.snapshot.data['homePath'] ?? '/home';
+  readonly authError = this.route.snapshot.queryParamMap.get('authError') === 'true';
+
+  get loginFailedRole(): boolean {
+    const roles: string[] = this.route.snapshot.data['roles'] ?? [];
+    return (
+      this.auth.isLoggedIn && roles.length > 0 && !roles.some((role) => this.auth.hasRole(role))
+    );
+  }
+
   ngOnInit(): void {
-    if (this.auth.isLoggedIn) {
-      this.router.navigate(['/home']);
+    if (this.auth.isLoggedIn && !this.loginFailedRole && !this.authError) {
+      this.router.navigateByUrl(this.homePath);
       return;
     }
+
+    if (this.portalName || this.authError) return;
 
     const path = this.route.snapshot.url[0]?.path;
     if (path === 'register') {
@@ -29,7 +42,7 @@ export class AuthComponent implements OnInit {
   }
 
   goLogin(): void {
-    this.auth.login(window.location.origin + '/home');
+    this.auth.login(window.location.origin + this.homePath, undefined, !!this.portalName);
   }
 
   goRegister(): void {

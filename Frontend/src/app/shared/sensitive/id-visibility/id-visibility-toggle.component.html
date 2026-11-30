@@ -1,0 +1,10 @@
+<button
+  type="button"
+  (click)="visibility.toggle()"
+  [attr.aria-pressed]="visibility.visible()"
+  [attr.aria-label]="visibility.visible() ? 'Ẩn ID kỹ thuật' : 'Hiện ID kỹ thuật'"
+  [title]="visibility.visible() ? 'Ẩn ID kỹ thuật' : 'Hiện ID kỹ thuật'"
+>
+  <i [class]="visibility.visible() ? 'fas fa-eye-slash' : 'fas fa-eye'" aria-hidden="true"></i>
+  <span>{{ visibility.visible() ? 'Ẩn ID' : 'Hiện ID' }}</span>
+</button>

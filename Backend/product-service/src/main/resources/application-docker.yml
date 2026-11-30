@@ -10,6 +10,9 @@ spring:
       host: redis
       port: 6379
 
+  elasticsearch:
+    uris: ${ELASTICSEARCH_URIS:http://elasticsearch:9200}
+
   kafka:
     bootstrap-servers: kafka:19092
 

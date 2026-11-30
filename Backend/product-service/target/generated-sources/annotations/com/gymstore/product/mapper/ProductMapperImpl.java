@@ -17,7 +17,7 @@ import org.springframework.stereotype.Component;
 
 @Generated(
     value = "org.mapstruct.ap.MappingProcessor",
-    date = "2026-11-20T09:37:09+0700",
+    date = "2026-11-29T19:16:21+0700",
     comments = "version: 1.5.5.Final, compiler: Eclipse JDT (IDE) 3.46.200.v20261008-1115, environment: Java 25.0.4.1 (Eclipse Adoptium)"
 )
 @Component
@@ -83,6 +83,7 @@ public class ProductMapperImpl implements ProductMapper {
         BigDecimal price = null;
         BigDecimal salePrice = null;
         Integer weightGrams = null;
+        String weights = null;
         String flavor = null;
         Integer servingSize = null;
         List<ProductImageDto> images = null;
@@ -101,13 +102,14 @@ public class ProductMapperImpl implements ProductMapper {
         price = product.getPrice();
         salePrice = product.getSalePrice();
         weightGrams = product.getWeightGrams();
+        weights = product.getWeights();
         flavor = product.getFlavor();
         servingSize = product.getServingSize();
         images = toImageDtos( product.getImages() );
         createdAt = product.getCreatedAt();
         updatedAt = product.getUpdatedAt();
 
-        ProductDto productDto = new ProductDto( id, name, slug, description, categoryId, categoryName, brandId, brandName, price, salePrice, weightGrams, flavor, servingSize, status, images, createdAt, updatedAt );
+        ProductDto productDto = new ProductDto( id, name, slug, description, categoryId, categoryName, brandId, brandName, price, salePrice, weightGrams, weights, flavor, servingSize, status, images, createdAt, updatedAt );
 
         return productDto;
     }
@@ -160,6 +162,7 @@ public class ProductMapperImpl implements ProductMapper {
         product.setServingSize( request.servingSize() );
         product.setSlug( request.slug() );
         product.setWeightGrams( request.weightGrams() );
+        product.setWeights( request.weights() );
 
         return product;
     }
@@ -178,6 +181,7 @@ public class ProductMapperImpl implements ProductMapper {
         product.setSalePrice( request.salePrice() );
         product.setServingSize( request.servingSize() );
         product.setWeightGrams( request.weightGrams() );
+        product.setWeights( request.weights() );
     }
 
     private Long productCategoryId(Product product) {

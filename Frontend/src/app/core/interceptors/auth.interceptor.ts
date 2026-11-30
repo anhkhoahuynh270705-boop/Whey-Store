@@ -1,22 +1,12 @@
 import { HttpHandlerFn, HttpInterceptorFn, HttpRequest } from '@angular/common/http';
-import { inject } from '@angular/core';
-import { AuthService } from '../services/auth.service';
-import { from, switchMap } from 'rxjs';
+import { environment } from '../../../environments/environment';
 
 export const authInterceptor: HttpInterceptorFn = (
   req: HttpRequest<unknown>,
   next: HttpHandlerFn,
 ) => {
-  const auth = inject(AuthService);
-  return from(auth.getToken()).pipe(
-    switchMap((token) => {
-      if (token) {
-        const cloned = req.clone({
-          setHeaders: { Authorization: `Bearer ${token}` },
-        });
-        return next(cloned);
-      }
-      return next(req);
-    }),
-  );
+  if (req.url.startsWith(environment.apiUrl) || req.url.startsWith('/api')) {
+    return next(req.clone({ withCredentials: true }));
+  }
+  return next(req);
 };

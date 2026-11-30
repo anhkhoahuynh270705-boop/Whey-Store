@@ -26,23 +26,29 @@
         <table class="data-table">
           <thead>
             <tr>
-              <th>Họ và tên</th>
+              <th>Full name / Email</th>
               <th>Số điện thoại</th>
               <th>Địa chỉ nhận hàng</th>
               <th>Số đơn</th>
-              <th>Tổng chi tiêu</th>
+              <th class="price-col">Chi tiêu đã hoàn tất</th>
               <th>Lần đặt gần nhất</th>
             </tr>
           </thead>
           <tbody>
-            @for (c of customers; track c.phone) {
+            @for (c of customers; track c.userId) {
               <tr>
                 <td>
                   <div class="customer-col">
-                    <div class="avatar-circle"><i class="fas fa-user"></i></div>
+                    <div class="avatar-circle">
+                      @if (c.avatarUrl) {
+                        <img [src]="c.avatarUrl" [alt]="c.fullName" />
+                      } @else {
+                        <i class="fas fa-user"></i>
+                      }
+                    </div>
                     <div class="customer-info">
                       <span class="name">{{ c.fullName }}</span>
-                      <span class="account">TK: {{ c.userId }}</span>
+                      <span class="account">{{ c.email }}</span>
                     </div>
                   </div>
                 </td>

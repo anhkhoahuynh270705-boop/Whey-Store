@@ -1,14 +1,21 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- BÁO CÁO TỒN KHO – gọi REST inventory-service, map sang datasource bean -->
+<!-- BÁO CÁO TỒN KHO HIỆN TẠI – GymStore -->
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports"
               xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
               xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports
                 http://jasperreports.sourceforge.net/xsd/jasperreport.xsd"
               name="inventory" pageWidth="842" pageHeight="595" orientation="Landscape"
               columnWidth="782" leftMargin="30" rightMargin="30"
-              topMargin="20" bottomMargin="20">
+              topMargin="24" bottomMargin="24">
 
-  <!-- Truy vấn tồn kho từ report_db (đồng bộ từ inventory-service qua REST) -->
+  <style name="Base" isDefault="true" fontName="DejaVu Sans" fontSize="10" pdfEncoding="Identity-H" isPdfEmbedded="true"/>
+  <style name="ZebraRow" mode="Opaque" backcolor="#FFFFFF">
+    <conditionalStyle>
+      <conditionExpression><![CDATA[$V{REPORT_COUNT} % 2 == 0]]></conditionExpression>
+      <style backcolor="#F8FAFC"/>
+    </conditionalStyle>
+  </style>
+
   <queryString>
     <![CDATA[
       SELECT
@@ -28,51 +35,166 @@
   <field name="reserved_qty" class="java.lang.Integer"/>
   <field name="total_qty" class="java.lang.Integer"/>
 
+  <variable name="SUM_AVAILABLE" class="java.lang.Integer" calculation="Sum">
+    <variableExpression><![CDATA[$F{available_qty}]]></variableExpression>
+  </variable>
+  <variable name="SUM_RESERVED" class="java.lang.Integer" calculation="Sum">
+    <variableExpression><![CDATA[$F{reserved_qty}]]></variableExpression>
+  </variable>
+  <variable name="SUM_TOTAL" class="java.lang.Integer" calculation="Sum">
+    <variableExpression><![CDATA[$F{total_qty}]]></variableExpression>
+  </variable>
+
   <title>
-    <band height="50">
-      <staticText><reportElement x="0" y="0" width="782" height="40"/>
-        <textElement textAlignment="Center" verticalAlignment="Middle"><font fontName="DejaVu Sans" size="18" isBold="true"/></textElement>
-        <text><![CDATA[Báo cáo tồn kho hiện tại]]></text></staticText>
+    <band height="96">
+      <rectangle>
+        <reportElement x="0" y="0" width="782" height="72" backcolor="#111827" mode="Opaque"/>
+        <graphicElement><pen lineWidth="0"/></graphicElement>
+      </rectangle>
+      <rectangle>
+        <reportElement x="0" y="72" width="782" height="4" backcolor="#FF5500" mode="Opaque"/>
+        <graphicElement><pen lineWidth="0"/></graphicElement>
+      </rectangle>
+      <staticText>
+        <reportElement x="18" y="12" width="260" height="28" forecolor="#FF5500"/>
+        <textElement verticalAlignment="Middle"><font fontName="DejaVu Sans" size="20" isBold="true"/></textElement>
+        <text><![CDATA[GYMSTORE]]></text>
+      </staticText>
+      <staticText>
+        <reportElement x="18" y="42" width="320" height="18" forecolor="#9CA3AF"/>
+        <textElement verticalAlignment="Middle"><font fontName="DejaVu Sans" size="9"/></textElement>
+        <text><![CDATA[Hệ thống quản lý kho hàng & tồn kho]]></text>
+      </staticText>
+      <staticText>
+        <reportElement x="350" y="12" width="414" height="26" forecolor="#FFFFFF"/>
+        <textElement textAlignment="Right" verticalAlignment="Middle"><font fontName="DejaVu Sans" size="16" isBold="true"/></textElement>
+        <text><![CDATA[BÁO CÁO TỒN KHO HIỆN TẠI]]></text>
+      </staticText>
+      <textField>
+        <reportElement x="350" y="42" width="414" height="18" forecolor="#D1D5DB"/>
+        <textElement textAlignment="Right" verticalAlignment="Middle"><font fontName="DejaVu Sans" size="9" isItalic="true"/></textElement>
+        <textFieldExpression><![CDATA["Cập nhật lúc: " + new java.text.SimpleDateFormat("dd/MM/yyyy HH:mm").format(new java.util.Date())]]></textFieldExpression>
+      </textField>
     </band>
   </title>
 
   <columnHeader>
-    <band height="28">
-      <staticText><reportElement x="0" y="0" width="120" height="28" backcolor="#333333" mode="Opaque"/>
-        <textElement textAlignment="Center" verticalAlignment="Middle"><font fontName="DejaVu Sans" size="11" isBold="true" forecolor="#FF5500"/></textElement>
-        <text><![CDATA[Product ID]]></text></staticText>
-      <staticText><reportElement x="120" y="0" width="250" height="28" backcolor="#333333" mode="Opaque"/>
-        <textElement textAlignment="Center" verticalAlignment="Middle"><font fontName="DejaVu Sans" size="11" isBold="true" forecolor="#FF5500"/></textElement>
-        <text><![CDATA[SKU]]></text></staticText>
-      <staticText><reportElement x="370" y="0" width="137" height="28" backcolor="#333333" mode="Opaque"/>
-        <textElement textAlignment="Center" verticalAlignment="Middle"><font fontName="DejaVu Sans" size="11" isBold="true" forecolor="#FF5500"/></textElement>
-        <text><![CDATA[Có thể bán]]></text></staticText>
-      <staticText><reportElement x="507" y="0" width="137" height="28" backcolor="#333333" mode="Opaque"/>
-        <textElement textAlignment="Center" verticalAlignment="Middle"><font fontName="DejaVu Sans" size="11" isBold="true" forecolor="#FF5500"/></textElement>
-        <text><![CDATA[Đang giữ]]></text></staticText>
-      <staticText><reportElement x="644" y="0" width="138" height="28" backcolor="#333333" mode="Opaque"/>
-        <textElement textAlignment="Center" verticalAlignment="Middle"><font fontName="DejaVu Sans" size="11" isBold="true" forecolor="#FF5500"/></textElement>
-        <text><![CDATA[Tổng]]></text></staticText>
+    <band height="32">
+      <staticText>
+        <reportElement x="0" y="0" width="110" height="32" backcolor="#1E293B" forecolor="#FFFFFF" mode="Opaque"/>
+        <box leftPadding="8" rightPadding="8"><bottomPen lineWidth="2" lineColor="#FF5500"/></box>
+        <textElement textAlignment="Center" verticalAlignment="Middle"><font fontName="DejaVu Sans" size="10" isBold="true"/></textElement>
+        <text><![CDATA[MÃ SP]]></text>
+      </staticText>
+      <staticText>
+        <reportElement x="110" y="0" width="282" height="32" backcolor="#1E293B" forecolor="#FFFFFF" mode="Opaque"/>
+        <box leftPadding="10" rightPadding="8"><bottomPen lineWidth="2" lineColor="#FF5500"/></box>
+        <textElement textAlignment="Left" verticalAlignment="Middle"><font fontName="DejaVu Sans" size="10" isBold="true"/></textElement>
+        <text><![CDATA[MÃ SKU]]></text>
+      </staticText>
+      <staticText>
+        <reportElement x="392" y="0" width="130" height="32" backcolor="#1E293B" forecolor="#FFFFFF" mode="Opaque"/>
+        <box leftPadding="8" rightPadding="8"><bottomPen lineWidth="2" lineColor="#FF5500"/></box>
+        <textElement textAlignment="Center" verticalAlignment="Middle"><font fontName="DejaVu Sans" size="10" isBold="true"/></textElement>
+        <text><![CDATA[CÓ THỂ BÁN]]></text>
+      </staticText>
+      <staticText>
+        <reportElement x="522" y="0" width="130" height="32" backcolor="#1E293B" forecolor="#FFFFFF" mode="Opaque"/>
+        <box leftPadding="8" rightPadding="8"><bottomPen lineWidth="2" lineColor="#FF5500"/></box>
+        <textElement textAlignment="Center" verticalAlignment="Middle"><font fontName="DejaVu Sans" size="10" isBold="true"/></textElement>
+        <text><![CDATA[ĐANG GIỮ]]></text>
+      </staticText>
+      <staticText>
+        <reportElement x="652" y="0" width="130" height="32" backcolor="#1E293B" forecolor="#FFFFFF" mode="Opaque"/>
+        <box leftPadding="8" rightPadding="10"><bottomPen lineWidth="2" lineColor="#FF5500"/></box>
+        <textElement textAlignment="Center" verticalAlignment="Middle"><font fontName="DejaVu Sans" size="10" isBold="true"/></textElement>
+        <text><![CDATA[TỔNG TỒN]]></text>
+      </staticText>
     </band>
   </columnHeader>
 
   <detail>
-    <band height="22">
-      <textField><reportElement x="0" y="0" width="120" height="22"/>
-        <textElement textAlignment="Center"><font fontName="DejaVu Sans" size="10"/></textElement>
-        <textFieldExpression><![CDATA[$F{product_id}]]></textFieldExpression></textField>
-      <textField><reportElement x="120" y="0" width="250" height="22"/>
-        <textElement textAlignment="Left"><font fontName="DejaVu Sans" size="10"/></textElement>
-        <textFieldExpression><![CDATA[" " + $F{sku}]]></textFieldExpression></textField>
-      <textField><reportElement x="370" y="0" width="137" height="22"/>
-        <textElement textAlignment="Center"><font fontName="DejaVu Sans" size="10"/></textElement>
-        <textFieldExpression><![CDATA[$F{available_qty}]]></textFieldExpression></textField>
-      <textField><reportElement x="507" y="0" width="137" height="22"/>
-        <textElement textAlignment="Center"><font fontName="DejaVu Sans" size="10"/></textElement>
-        <textFieldExpression><![CDATA[$F{reserved_qty}]]></textFieldExpression></textField>
-      <textField><reportElement x="644" y="0" width="138" height="22"/>
-        <textElement textAlignment="Center"><font fontName="DejaVu Sans" size="10"/></textElement>
-        <textFieldExpression><![CDATA[$F{total_qty}]]></textFieldExpression></textField>
+    <band height="28">
+      <textField>
+        <reportElement style="ZebraRow" x="0" y="0" width="110" height="28" forecolor="#475569"/>
+        <box leftPadding="8" rightPadding="8"><bottomPen lineWidth="0.5" lineColor="#E2E8F0"/></box>
+        <textElement textAlignment="Center" verticalAlignment="Middle"><font fontName="DejaVu Sans" size="10"/></textElement>
+        <textFieldExpression><![CDATA[$F{product_id}]]></textFieldExpression>
+      </textField>
+      <textField>
+        <reportElement style="ZebraRow" x="110" y="0" width="282" height="28" forecolor="#0F172A"/>
+        <box leftPadding="10" rightPadding="8"><bottomPen lineWidth="0.5" lineColor="#E2E8F0"/></box>
+        <textElement textAlignment="Left" verticalAlignment="Middle"><font fontName="DejaVu Sans" size="10" isBold="true"/></textElement>
+        <textFieldExpression><![CDATA[$F{sku}]]></textFieldExpression>
+      </textField>
+      <textField>
+        <reportElement style="ZebraRow" x="392" y="0" width="130" height="28" forecolor="#15803D"/>
+        <box leftPadding="8" rightPadding="8"><bottomPen lineWidth="0.5" lineColor="#E2E8F0"/></box>
+        <textElement textAlignment="Center" verticalAlignment="Middle"><font fontName="DejaVu Sans" size="10" isBold="true"/></textElement>
+        <textFieldExpression><![CDATA[$F{available_qty}]]></textFieldExpression>
+      </textField>
+      <textField>
+        <reportElement style="ZebraRow" x="522" y="0" width="130" height="28" forecolor="#B45309"/>
+        <box leftPadding="8" rightPadding="8"><bottomPen lineWidth="0.5" lineColor="#E2E8F0"/></box>
+        <textElement textAlignment="Center" verticalAlignment="Middle"><font fontName="DejaVu Sans" size="10"/></textElement>
+        <textFieldExpression><![CDATA[$F{reserved_qty}]]></textFieldExpression>
+      </textField>
+      <textField>
+        <reportElement style="ZebraRow" x="652" y="0" width="130" height="28" forecolor="#0F172A"/>
+        <box leftPadding="8" rightPadding="10"><bottomPen lineWidth="0.5" lineColor="#E2E8F0"/></box>
+        <textElement textAlignment="Center" verticalAlignment="Middle"><font fontName="DejaVu Sans" size="10" isBold="true"/></textElement>
+        <textFieldExpression><![CDATA[$F{total_qty}]]></textFieldExpression>
+      </textField>
     </band>
   </detail>
+
+  <pageFooter>
+    <band height="26">
+      <line><reportElement x="0" y="2" width="782" height="1" forecolor="#E2E8F0"/></line>
+      <staticText>
+        <reportElement x="0" y="6" width="400" height="18" forecolor="#64748B"/>
+        <textElement verticalAlignment="Middle"><font fontName="DejaVu Sans" size="8"/></textElement>
+        <text><![CDATA[GymStore • Báo cáo tồn kho hệ thống]]></text>
+      </staticText>
+      <textField>
+        <reportElement x="640" y="6" width="100" height="18" forecolor="#64748B"/>
+        <textElement textAlignment="Right" verticalAlignment="Middle"><font fontName="DejaVu Sans" size="8"/></textElement>
+        <textFieldExpression><![CDATA["Trang " + $V{PAGE_NUMBER} + " / "]]></textFieldExpression>
+      </textField>
+      <textField evaluationTime="Report">
+        <reportElement x="740" y="6" width="42" height="18" forecolor="#64748B"/>
+        <textElement textAlignment="Left" verticalAlignment="Middle"><font fontName="DejaVu Sans" size="8"/></textElement>
+        <textFieldExpression><![CDATA[$V{PAGE_NUMBER}]]></textFieldExpression>
+      </textField>
+    </band>
+  </pageFooter>
+
+  <summary>
+    <band height="54">
+      <rectangle>
+        <reportElement x="0" y="12" width="782" height="36" backcolor="#FFF7ED" mode="Opaque"/>
+        <graphicElement><pen lineWidth="1" lineColor="#FDBA74"/></graphicElement>
+      </rectangle>
+      <staticText>
+        <reportElement x="14" y="12" width="378" height="36" forecolor="#334155"/>
+        <textElement verticalAlignment="Middle"><font fontName="DejaVu Sans" size="11" isBold="true"/></textElement>
+        <text><![CDATA[TỔNG CỘNG TỒN KHO]]></text>
+      </staticText>
+      <textField>
+        <reportElement x="392" y="12" width="130" height="36" forecolor="#15803D"/>
+        <textElement textAlignment="Center" verticalAlignment="Middle"><font fontName="DejaVu Sans" size="12" isBold="true"/></textElement>
+        <textFieldExpression><![CDATA[$V{SUM_AVAILABLE} != null ? $V{SUM_AVAILABLE} : 0]]></textFieldExpression>
+      </textField>
+      <textField>
+        <reportElement x="522" y="12" width="130" height="36" forecolor="#B45309"/>
+        <textElement textAlignment="Center" verticalAlignment="Middle"><font fontName="DejaVu Sans" size="12" isBold="true"/></textElement>
+        <textFieldExpression><![CDATA[$V{SUM_RESERVED} != null ? $V{SUM_RESERVED} : 0]]></textFieldExpression>
+      </textField>
+      <textField>
+        <reportElement x="652" y="12" width="130" height="36" forecolor="#FF5500"/>
+        <textElement textAlignment="Center" verticalAlignment="Middle"><font fontName="DejaVu Sans" size="12" isBold="true"/></textElement>
+        <textFieldExpression><![CDATA[$V{SUM_TOTAL} != null ? $V{SUM_TOTAL} : 0]]></textFieldExpression>
+      </textField>
+    </band>
+  </summary>
 </jasperReport>

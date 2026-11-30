@@ -3,13 +3,14 @@ package com.gymstore.gateway.mapper;
 import com.gymstore.gateway.dto.internal.UserAccountData;
 import com.gymstore.gateway.dto.response.UserAccountDto;
 import com.gymstore.gateway.dto.response.UserAccountRow;
+import com.gymstore.gateway.enums.UserRole;
 import javax.annotation.processing.Generated;
 import org.springframework.stereotype.Component;
 
 @Generated(
     value = "org.mapstruct.ap.MappingProcessor",
-    date = "2026-11-20T11:18:13+0700",
-    comments = "version: 1.5.5.Final, compiler: Eclipse JDT (IDE) 3.46.200.v20261008-1115, environment: Java 25.0.4.1 (Eclipse Adoptium)"
+    date = "2026-11-30T12:55:07+0700",
+    comments = "version: 1.5.5.Final, compiler: javac, environment: Java 21.0.8 (Oracle Corporation)"
 )
 @Component
 public class UserMapperImpl implements UserMapper {
@@ -20,24 +21,34 @@ public class UserMapperImpl implements UserMapper {
             return null;
         }
 
-        UserAccountDto.UserAccountDtoBuilder userAccountDto = UserAccountDto.builder();
+        String id = null;
+        String status = null;
+        String username = null;
+        String email = null;
+        String fullName = null;
+        String phone = null;
+        UserRole role = null;
 
-        userAccountDto.id( user.userId() );
+        id = user.userId();
         if ( user.status() != null ) {
-            userAccountDto.status( user.status() );
+            status = user.status();
         }
         else {
-            userAccountDto.status( "ACTIVE" );
+            status = "ACTIVE";
         }
-        userAccountDto.username( user.username() );
-        userAccountDto.email( user.email() );
-        userAccountDto.fullName( user.fullName() );
-        userAccountDto.phone( user.phone() );
-        userAccountDto.role( user.role() );
+        username = user.username();
+        email = user.email();
+        fullName = user.fullName();
+        phone = user.phone();
+        role = user.role();
 
-        userAccountDto.createdAt( com.gymstore.gateway.mapper.UserMapperSupport.formatNow() );
+        String address = null;
+        String avatarUrl = null;
+        String createdAt = com.gymstore.gateway.mapper.UserMapperSupport.formatNow();
 
-        return userAccountDto.build();
+        UserAccountDto userAccountDto = new UserAccountDto( id, username, email, fullName, phone, role, status, createdAt, address, avatarUrl );
+
+        return userAccountDto;
     }
 
     @Override
@@ -46,17 +57,30 @@ public class UserMapperImpl implements UserMapper {
             return null;
         }
 
-        UserAccountDto.UserAccountDtoBuilder userAccountDto = UserAccountDto.builder();
+        UserRole role = null;
+        String createdAt = null;
+        String id = null;
+        String username = null;
+        String email = null;
+        String fullName = null;
+        String phone = null;
+        String status = null;
+        String address = null;
+        String avatarUrl = null;
 
-        userAccountDto.role( UserMapperSupport.toUserRole( row.role() ) );
-        userAccountDto.createdAt( UserMapperSupport.formatCreatedAt( row.createdAt() ) );
-        userAccountDto.id( row.id() );
-        userAccountDto.username( row.username() );
-        userAccountDto.email( row.email() );
-        userAccountDto.fullName( row.fullName() );
-        userAccountDto.phone( row.phone() );
-        userAccountDto.status( row.status() );
+        role = UserMapperSupport.toUserRole( row.role() );
+        createdAt = UserMapperSupport.formatCreatedAt( row.createdAt() );
+        id = row.id();
+        username = row.username();
+        email = row.email();
+        fullName = row.fullName();
+        phone = row.phone();
+        status = row.status();
+        address = row.address();
+        avatarUrl = row.avatarUrl();
 
-        return userAccountDto.build();
+        UserAccountDto userAccountDto = new UserAccountDto( id, username, email, fullName, phone, role, status, createdAt, address, avatarUrl );
+
+        return userAccountDto;
     }
 }

@@ -9,9 +9,6 @@ import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.MappingTarget;
 
-/**
- * MapStruct mapper cho InventoryItem entity ↔ DTO.
- */
 @Mapper(componentModel = "spring")
 public interface InventoryMapper {
 
@@ -29,7 +26,7 @@ public interface InventoryMapper {
     InventoryItem toEntity(CreateInventoryItemRequest request);
 
     /**
-     * Cập nhật entity từ DTO (dùng khi update thủ công).
+     * Cập nhật entity từ DTO.
      */
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "version", ignore = true)
@@ -37,9 +34,6 @@ public interface InventoryMapper {
     @Mapping(target = "updatedAt", ignore = true)
     void updateEntity(InventoryItemDto dto, @MappingTarget InventoryItem entity);
 
-    /**
-     * Tạo bản ghi giữ kho từ orderId và ReserveItem.
-     */
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "orderId", source = "orderId")
     @Mapping(target = "productId", source = "item.productId")
@@ -49,9 +43,6 @@ public interface InventoryMapper {
     @Mapping(target = "updatedAt", ignore = true)
     StockReservation toReservation(String orderId, ReserveItem item);
 
-    /**
-     * Tạo bản ghi biến động kho.
-     */
     default com.gymstore.inventory.entity.StockMovement toStockMovement(Long productId, String orderId, int quantity, com.gymstore.inventory.enums.StockMovementType type) {
         return new com.gymstore.inventory.entity.StockMovement(productId, orderId, quantity, type);
     }

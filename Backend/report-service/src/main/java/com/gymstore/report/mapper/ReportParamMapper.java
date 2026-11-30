@@ -7,9 +7,6 @@ import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.Map;
 
-/**
- * Mapper for JasperReports parameters using MapStruct.
- */
 @Mapper(componentModel = "spring")
 public interface ReportParamMapper {
 

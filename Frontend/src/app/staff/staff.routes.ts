@@ -3,8 +3,14 @@ import { roleGuard } from '../core/guards/role.guard';
 
 export const staffRoutes: Routes = [
   {
+    path: 'login',
+    data: { roles: ['STAFF', 'ADMIN'], homePath: '/dashboard', portalName: 'nhân viên' },
+    loadComponent: () => import('../customer/auth/auth.component').then((m) => m.AuthComponent),
+  },
+  {
     path: '',
     canActivate: [roleGuard('STAFF', 'ADMIN')],
+    data: { loginPath: '/login' },
     children: [
       {
         path: 'dashboard',
@@ -31,6 +37,7 @@ export const staffRoutes: Routes = [
   },
   {
     path: 'unauthorized',
+    data: { roles: ['STAFF', 'ADMIN'], homePath: '/dashboard', loginPath: '/login' },
     loadComponent: () => import('../customer/unauthorized/unauthorized.component').then(m => m.UnauthorizedComponent),
   },
   { path: '**', redirectTo: '/dashboard' },

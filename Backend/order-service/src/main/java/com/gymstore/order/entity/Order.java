@@ -50,15 +50,26 @@ public class Order {
     @Column(name = "total_amount", nullable = false, precision = 14, scale = 0)
     private BigDecimal totalAmount;
 
+    @Column(name = "discount_amount", nullable = false, precision = 14, scale = 0)
+    private BigDecimal discountAmount = BigDecimal.ZERO;
+
+    @Column(name = "points_earned", nullable = false)
+    private Integer pointsEarned = 0;
+
     @Column(name = "shipping_address", length = 1000)
     private String shippingAddress;
 
     @Column(name = "payment_method")
     private String paymentMethod;
 
-    /** id instance Camunda để tra cứu trạng thái process. */
     @Column(name = "process_instance_id")
     private String processInstanceId;
+
+    private String userEmail;
+    private String userFullName;
+
+    @Column(name = "shipping_details", columnDefinition = "TEXT")
+    private String shippingDetails;
 
     @Column(name = "cancel_reason")
     private String cancelReason;

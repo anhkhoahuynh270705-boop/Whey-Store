@@ -7,5 +7,4 @@ import java.util.Optional;
 
 public interface EmailLogRepository extends JpaRepository<EmailLog, Long> {
     Optional<EmailLog> findByMessageId(String messageId);
-    boolean existsByMessageId(String messageId);
 }

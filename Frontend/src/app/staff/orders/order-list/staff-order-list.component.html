@@ -14,7 +14,7 @@
             [class.btn-outline]="filterStatus !== s"
             (click)="filterStatus = s"
           >
-            {{ s || 'Tất cả' }}
+            {{ s ? statusLabel(s) : 'Tất cả' }}
           </button>
         }
       </div>
@@ -45,7 +45,7 @@
                 <td class="td-primary">{{ o.orderNumber }}</td>
                 <td class="td-price td-right">{{ formatPrice(o.totalAmount) }}</td>
                 <td class="td-center">
-                  <span [class]="statusClass(o.status)">{{ o.status }}</span>
+                  <span [class]="statusClass(o.status)">{{ statusLabel(o.status) }}</span>
                 </td>
                 <td class="td-muted">{{ formatDate(o.createdAt) }}</td>
                 <td
@@ -65,6 +65,7 @@
                       [routerLink]="['/orders', o.id]"
                       class="action-btn detail"
                       title="Xem chi tiết"
+                      [attr.aria-label]="'Xử lý đơn ' + o.orderNumber"
                     >
                       <i class="fas fa-eye"></i>
                     </a>

@@ -1,10 +1,5 @@
 # Workflow Service - Development Configuration
 spring:
-  config:
-    import:
-      - optional:file:../../config/infrastructure-config.yml
-      - optional:file:../../config/service-urls.yml
-
   datasource:
     url: jdbc:postgresql://localhost:5432/workflow_db
     username: "${DB_USERNAME:postgres}"

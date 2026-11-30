@@ -9,7 +9,8 @@ public enum CartErrorCode implements IErrorCode {
     INVALID_ITEM_QUANTITY("CRT_003", "Số lượng sản phẩm trong giỏ hàng phải lớn hơn 0", 400),
     MAX_ITEM_LIMIT_EXCEEDED("CRT_004", "Vượt quá số lượng mua tối đa cho phép trên một đơn hàng", 400),
     PRODUCT_SERVICE_UNAVAILABLE("CRT_005", "Dịch vụ thông tin sản phẩm tạm thời gián đoạn", 503),
-    CART_EMPTY("CRT_006", "Giỏ hàng hiện đang trống", 400);
+    CART_EMPTY("CRT_006", "Giỏ hàng hiện đang trống", 400),
+    INVENTORY_SERVICE_UNAVAILABLE("CRT_007", "Chưa xác nhận được tồn kho hiện tại, vui lòng thử lại", 503);
 
     private final String code;
     private final String message;

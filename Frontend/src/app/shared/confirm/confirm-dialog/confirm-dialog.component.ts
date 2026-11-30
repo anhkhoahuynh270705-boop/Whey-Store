@@ -1,4 +1,4 @@
-import { Component, inject, HostListener } from '@angular/core';
+import { Component, inject, HostListener, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ConfirmDialogService, ConfirmVariant } from '../service/confirm-dialog.service';
 
@@ -11,6 +11,23 @@ import { ConfirmDialogService, ConfirmVariant } from '../service/confirm-dialog.
 })
 export class ConfirmDialogComponent {
   readonly dialog = inject(ConfirmDialogService);
+  inputValue = '';
+
+  constructor() {
+    effect(() => {
+      const s = this.dialog.state();
+      this.inputValue = s?.inputValue ?? '';
+    });
+  }
+
+  onInput(event: Event): void {
+    const target = event.target as HTMLInputElement | HTMLTextAreaElement;
+    this.inputValue = target.value;
+  }
+
+  onConfirm(): void {
+    this.dialog.confirm(this.inputValue);
+  }
 
   /** Map variant → icon class */
   iconFor(variant: ConfirmVariant = 'danger'): string {

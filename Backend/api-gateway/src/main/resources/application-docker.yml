@@ -3,17 +3,38 @@ keycloak:
   server-url: http://keycloak:8080
 
 app:
+  internal-api-key: ${INTERNAL_API_KEY:gymstore-email-internal-dev-key}
   datasource:
     url: ${DB_URL:jdbc:postgresql://${DB_HOST:postgres}:${DB_PORT:5432}/keycloak_db}
     username: "${DB_USERNAME:postgres}"
-    password: "${DB_PASSWORD:change-me}"
+    password: "${DB_PASSWORD:Khoa123}"
+
+services:
+  notification: ${NOTIFICATION_SERVICE_URL:http://notification-service:8087}
 
 spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://${DB_HOST:postgres}:${DB_PORT:5432}/keycloak_db}
+    username: "${DB_USERNAME:postgres}"
+    password: "${DB_PASSWORD:Khoa123}"
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      pool-name: GatewayHikariCP
+      maximum-pool-size: 10
+      minimum-idle: 2
+
   security:
     oauth2:
       resourceserver:
         jwt:
           jwk-set-uri: http://keycloak:8080/realms/gymstore/protocol/openid-connect/certs
+      client:
+        provider:
+          keycloak:
+            authorization-uri: ${KEYCLOAK_PUBLIC_URL:http://localhost:8090}/realms/gymstore/protocol/openid-connect/auth
+            token-uri: http://keycloak:8080/realms/gymstore/protocol/openid-connect/token
+            user-info-uri: http://keycloak:8080/realms/gymstore/protocol/openid-connect/userinfo
+            jwk-set-uri: http://keycloak:8080/realms/gymstore/protocol/openid-connect/certs
 
   data:
     redis:
@@ -99,6 +120,16 @@ spring:
                 redis-rate-limiter.replenishRate: 20
                 redis-rate-limiter.burstCapacity: 40
                 key-resolver: "#{@userOrIpKeyResolver}"
+
+        - id: notification-service
+          uri: http://notification-service:8087
+          predicates:
+            - Path=/api/notifications/**
+
+        - id: notification-ws
+          uri: ws://notification-service:8087
+          predicates:
+            - Path=/ws/**
 
 server:
   port: 8080

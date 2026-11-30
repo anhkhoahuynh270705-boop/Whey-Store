@@ -14,13 +14,38 @@
       <h3 class="cdialog-title">{{ s.title }}</h3>
       <p class="cdialog-message">{{ s.message }}</p>
 
+      @if (s.hasInput) {
+        <div class="cdialog-input-wrapper">
+          @if (s.inputLabel) {
+            <label class="cdialog-input-label">{{ s.inputLabel }}</label>
+          }
+          @if (s.inputType === 'textarea') {
+            <textarea
+              class="cdialog-input cdialog-textarea"
+              rows="3"
+              [placeholder]="s.inputPlaceholder ?? ''"
+              [value]="inputValue"
+              (input)="onInput($event)"
+            ></textarea>
+          } @else {
+            <input
+              type="text"
+              class="cdialog-input"
+              [placeholder]="s.inputPlaceholder ?? ''"
+              [value]="inputValue"
+              (input)="onInput($event)"
+            />
+          }
+        </div>
+      }
+
       <div class="cdialog-actions">
         <button class="cdialog-btn cdialog-btn--cancel" (click)="dialog.cancel()">
           {{ s.cancelLabel ?? 'Huỷ' }}
         </button>
         <button
           class="cdialog-btn cdialog-btn--confirm cdialog-btn--{{ s.variant ?? 'danger' }}"
-          (click)="dialog.confirm()"
+          (click)="onConfirm()"
         >
           {{ s.confirmLabel ?? 'Xác nhận' }}
         </button>

@@ -1,4 +1,3 @@
-// Admin — Inventory models
 export interface InventoryItem {
   id: number;
   productId: number;

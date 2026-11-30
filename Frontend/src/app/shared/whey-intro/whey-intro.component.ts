@@ -80,50 +80,42 @@ export class WheyIntroComponent implements AfterViewInit, OnDestroy {
     this.raf = requestAnimationFrame(() => this.render());
   }
 
-  // ─────────────────────────────────────────────
+  // -----
   //  Background
-  // ─────────────────────────────────────────────
+  // -----
   private drawBackground(ctx: CanvasRenderingContext2D, W: number, H: number, t: number): void {
-    const grad = ctx.createRadialGradient(W * 0.6, H * 0.42, 0, W * 0.6, H * 0.42, W * 0.85);
-    grad.addColorStop(0, '#1e1e1e');
-    grad.addColorStop(0.5, '#141414');
-    grad.addColorStop(1, '#080808');
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, W, H);
-
-    // pulsing orange glow behind product — breath cycle
-    const breathe = 0.06 + 0.025 * Math.sin(t * Math.PI * 2);
-    const glow = ctx.createRadialGradient(W * 0.76, H * 0.5, 0, W * 0.76, H * 0.5, W * 0.38);
+    // Pulsing orange glow behind product on right — breath cycle
+    const breathe = 0.16 + 0.05 * Math.sin(t * Math.PI * 2);
+    const glow = ctx.createRadialGradient(W * 0.74, H * 0.48, 0, W * 0.74, H * 0.48, W * 0.42);
     glow.addColorStop(0, `rgba(255,107,26,${breathe})`);
-    glow.addColorStop(0.6, `rgba(255,107,26,${breathe * 0.4})`);
+    glow.addColorStop(0.5, `rgba(255,107,26,${breathe * 0.35})`);
     glow.addColorStop(1, 'rgba(255,107,26,0)');
     ctx.fillStyle = glow;
     ctx.fillRect(0, 0, W, H);
+
+    // Subtle blue ambient glow on left
+    const blueGlow = ctx.createRadialGradient(W * 0.25, H * 0.35, 0, W * 0.25, H * 0.35, W * 0.4);
+    blueGlow.addColorStop(0, 'rgba(56,189,248,0.12)');
+    blueGlow.addColorStop(0.6, 'rgba(56,189,248,0.03)');
+    blueGlow.addColorStop(1, 'rgba(56,189,248,0)');
+    ctx.fillStyle = blueGlow;
+    ctx.fillRect(0, 0, W, H);
   }
 
-  // ─────────────────────────────────────────────
+  // -----
   //  Vignette
-  // ─────────────────────────────────────────────
+  // -----
   private drawVignette(ctx: CanvasRenderingContext2D, W: number, H: number): void {
-    // Dark gradient phủ nửa trái để text Angular đọc rõ
-    const left = ctx.createLinearGradient(0, 0, W * 0.55, 0);
-    left.addColorStop(0, 'rgba(0,0,0,0.80)');
-    left.addColorStop(0.5, 'rgba(0,0,0,0.55)');
-    left.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = left;
-    ctx.fillRect(0, 0, W, H);
-
-    // Vignette viền xung quanh
-    const v = ctx.createRadialGradient(W / 2, H / 2, H * 0.25, W / 2, H / 2, H * 0.95);
+    const v = ctx.createRadialGradient(W / 2, H / 2, H * 0.45, W / 2, H / 2, H * 0.98);
     v.addColorStop(0, 'rgba(0,0,0,0)');
-    v.addColorStop(1, 'rgba(0,0,0,0.65)');
+    v.addColorStop(1, 'rgba(0,0,0,0.3)');
     ctx.fillStyle = v;
     ctx.fillRect(0, 0, W, H);
   }
 
-  // ─────────────────────────────────────────────
+  // -----
   //  Floating particles
-  // ─────────────────────────────────────────────
+  // -----
   private particles: {
     x: number;
     y: number;
@@ -162,9 +154,9 @@ export class WheyIntroComponent implements AfterViewInit, OnDestroy {
     });
   }
 
-  // ─────────────────────────────────────────────
+  // -----
   //  Repeating light beam sweep
-  // ─────────────────────────────────────────────
+  // -----
   private drawLightBeam(ctx: CanvasRenderingContext2D, W: number, H: number, t: number): void {
     // sweeps across once per loop in t=0.15..0.55
     const local = (t - 0.15) / 0.4;
@@ -178,9 +170,9 @@ export class WheyIntroComponent implements AfterViewInit, OnDestroy {
     ctx.fillRect(0, 0, W, H);
   }
 
-  // ─────────────────────────────────────────────
+  // -----
   //  Products — smooth float animation (loop)
-  // ─────────────────────────────────────────────
+  // -----
   private drawProducts(ctx: CanvasRenderingContext2D, W: number, H: number, t: number): void {
     // fade in first 20% of loop, full opacity after, fade out last 8%
     let alpha = 1;
@@ -211,9 +203,9 @@ export class WheyIntroComponent implements AfterViewInit, OnDestroy {
     ctx.restore();
   }
 
-  // ─────────────────────────────────────────────
+  // -----
   //  Jar
-  // ─────────────────────────────────────────────
+  // -----
   private drawJar(
     ctx: CanvasRenderingContext2D,
     x: number,
@@ -305,9 +297,9 @@ export class WheyIntroComponent implements AfterViewInit, OnDestroy {
     ctx.stroke();
   }
 
-  // ─────────────────────────────────────────────
+  // -----
   //  Protein bar
-  // ─────────────────────────────────────────────
+  // -----
   private drawBar(
     ctx: CanvasRenderingContext2D,
     x: number,
@@ -376,9 +368,9 @@ export class WheyIntroComponent implements AfterViewInit, OnDestroy {
     ctx.restore();
   }
 
-  // ─────────────────────────────────────────────
+  // -----
   //  Reflection
-  // ─────────────────────────────────────────────
+  // -----
   private drawReflection(ctx: CanvasRenderingContext2D, W: number, H: number, t: number): void {
     let alpha = 0.18;
     if (t < 0.2) alpha *= t / 0.2;
@@ -408,30 +400,24 @@ export class WheyIntroComponent implements AfterViewInit, OnDestroy {
     ctx.restore();
   }
 
-  // ─────────────────────────────────────────────
+  // -----
   //  Typography — tắt khi dùng làm background
   //  (Angular hero text đè lên trực tiếp)
-  // ─────────────────────────────────────────────
+  // -----
   private drawText(_ctx: CanvasRenderingContext2D, _W: number, _H: number, _t: number): void {
     // no-op: text được render bởi Angular hero-content
   }
 
-  // ─────────────────────────────────────────────
+  // -----
   //  Scanlines
-  // ─────────────────────────────────────────────
-  private drawScanlines(ctx: CanvasRenderingContext2D, W: number, H: number): void {
-    ctx.save();
-    ctx.globalAlpha = 0.022;
-    for (let y = 0; y < H; y += 4) {
-      ctx.fillStyle = '#000';
-      ctx.fillRect(0, y, W, 2);
-    }
-    ctx.restore();
+  // -----
+  private drawScanlines(_ctx: CanvasRenderingContext2D, _W: number, _H: number): void {
+    // Không phủ scanlines đen để tránh làm tối màn hình
   }
 
-  // ─────────────────────────────────────────────
+  // -----
   //  Helpers
-  // ─────────────────────────────────────────────
+  // -----
   private rRect(
     ctx: CanvasRenderingContext2D,
     x: number,

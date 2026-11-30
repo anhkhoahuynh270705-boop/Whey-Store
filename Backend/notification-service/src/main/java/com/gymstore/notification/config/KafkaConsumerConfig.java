@@ -15,7 +15,6 @@ import org.springframework.kafka.support.serializer.JsonDeserializer;
 import java.util.HashMap;
 import java.util.Map;
 
-/** Cấu hình Kafka consumer với 2 factory riêng (typed) cho 2 event type. */
 @Configuration
 public class KafkaConsumerConfig {
 
@@ -41,8 +40,8 @@ public class KafkaConsumerConfig {
 
     @Bean
     public ConcurrentKafkaListenerContainerFactory<String, OrderCompletedEvent> orderCompletedFactory() {
-        ConcurrentKafkaListenerContainerFactory<String, OrderCompletedEvent> factory =
-                new ConcurrentKafkaListenerContainerFactory<>();
+        ConcurrentKafkaListenerContainerFactory<String, OrderCompletedEvent> factory
+                = new ConcurrentKafkaListenerContainerFactory<>();
         factory.setConsumerFactory(orderCompletedConsumerFactory());
         return factory;
     }
@@ -56,8 +55,8 @@ public class KafkaConsumerConfig {
 
     @Bean
     public ConcurrentKafkaListenerContainerFactory<String, OrderCancelledEvent> orderCancelledFactory() {
-        ConcurrentKafkaListenerContainerFactory<String, OrderCancelledEvent> factory =
-                new ConcurrentKafkaListenerContainerFactory<>();
+        ConcurrentKafkaListenerContainerFactory<String, OrderCancelledEvent> factory
+                = new ConcurrentKafkaListenerContainerFactory<>();
         factory.setConsumerFactory(orderCancelledConsumerFactory());
         return factory;
     }

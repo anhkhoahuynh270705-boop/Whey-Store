@@ -2,7 +2,7 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
-import { Order, PageResponse } from '../model/order.model';
+import { BankInfo, Order, PageResponse } from '../model/order.model';
 
 @Injectable({ providedIn: 'root' })
 export class OrdersService {
@@ -20,6 +20,13 @@ export class OrdersService {
 
   cancelOrder(id: number): Observable<Order> {
     return this.http.post<Order>(`${this.api}/orders/${id}/cancel`, null);
+  }
+
+  getBankInfo(orderNumber: string, amount: number): Observable<BankInfo> {
+    const params = new HttpParams()
+      .set('orderNumber', orderNumber)
+      .set('amount', amount);
+    return this.http.get<BankInfo>(`${this.api}/payments/bank-info`, { params });
   }
 
   downloadInvoice(orderId: number): Observable<Blob> {

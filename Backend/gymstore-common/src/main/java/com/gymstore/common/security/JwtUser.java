@@ -45,4 +45,14 @@ public final class JwtUser {
             return name.isBlank() ? username() : name;
         }).orElse(null);
     }
+
+    /** Kiểm tra user hiện tại có vai trò STAFF hoặc ADMIN không. */
+    public static boolean isStaffOrAdmin() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        return auth != null && auth.getAuthorities().stream().anyMatch(a -> {
+            String role = a.getAuthority();
+            return "ROLE_ADMIN".equals(role) || "ROLE_STAFF".equals(role)
+                    || "ADMIN".equals(role) || "STAFF".equals(role);
+        });
+    }
 }

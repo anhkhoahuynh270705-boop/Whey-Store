@@ -1,12 +1,14 @@
 package com.gymstore.workflow.client;
 
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
+import org.springframework.web.client.RestClient;
+
 import com.gymstore.common.contract.ReserveRequest;
 import com.gymstore.common.contract.ReserveResult;
 import com.gymstore.common.contract.StockActionRequest;
 import com.gymstore.common.contract.StockActionResult;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.stereotype.Component;
-import org.springframework.web.client.RestClient;
+import com.gymstore.common.http.InternalRestClient;
 
 @Component
 public class InventoryClient {
@@ -14,7 +16,7 @@ public class InventoryClient {
     private final RestClient restClient;
 
     public InventoryClient(@Value("${inventory-service.url:http://localhost:8082}") String url) {
-        this.restClient = RestClient.builder().baseUrl(url).build();
+        this.restClient = InternalRestClient.create(url);
     }
 
     public ReserveResult reserve(ReserveRequest req) {

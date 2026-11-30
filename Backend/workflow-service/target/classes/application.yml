@@ -1,27 +1,32 @@
-# Base configuration - Workflow service with Camunda
-# Profile-specific config (dev, docker, prod) in application-{profile}.yml
-
 spring:
   application:
     name: workflow-service
+  flyway:
+    baseline-on-migrate: true
   profiles:
     active: ${SPRING_PROFILES_ACTIVE:dev}
 
 server:
   port: 8086
+  servlet:
+    session:
+      cookie:
+        name: CAMUNDA_SESSION_ID
 
 # Camunda BPM Engine Configuration
 camunda:
   bpm:
     admin-user:
       id: admin
-      password: "${DB_PASSWORD:change-me}"
+      password: admin
       first-name: Admin
+      last-name: GymStore
     history-level: audit
     auto-deployment-enabled: true
     deployment-resource-pattern: classpath*:bpmn/*.bpmn
     webapp:
       application-path: /camunda
+      index-redirect-enabled: true
     generic-properties:
       properties:
         enable-script-compilation: false

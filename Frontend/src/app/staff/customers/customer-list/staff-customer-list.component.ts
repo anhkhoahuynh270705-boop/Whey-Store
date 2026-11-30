@@ -1,7 +1,9 @@
-﻿import { Component, ChangeDetectorRef, inject, OnInit } from '@angular/core';
+import { Component, ChangeDetectorRef, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { forkJoin } from 'rxjs';
 import { ShippingAddress, CustomerSummary } from '../model/customer.model';
 import { StaffCustomersService } from '../service/customers.service';
+import { formatDate, formatPrice } from '../../../shared/helper/format.helper';
 
 @Component({
   selector: 'app-staff-customer-list',
@@ -11,6 +13,8 @@ import { StaffCustomersService } from '../service/customers.service';
   styleUrl: './staff-customer-list.component.scss',
 })
 export class StaffCustomerListComponent implements OnInit {
+  readonly formatPrice = formatPrice;
+  readonly formatDate = formatDate;
   customers: CustomerSummary[] = [];
   loading = true;
 
@@ -18,41 +22,51 @@ export class StaffCustomerListComponent implements OnInit {
   protected cdr = inject(ChangeDetectorRef);
 
   ngOnInit(): void {
-    this.customersService.getAllOrders(0, 100).subscribe({
-      next: (res) => {
+    forkJoin({
+      orders: this.customersService.getCustomersOrders(),
+      users: this.customersService.getUsers(),
+    }).subscribe({
+      next: ({ orders, users }) => {
+        const userMap = new Map(users.map((u) => [u.id, u]));
         const map = new Map<string, CustomerSummary>();
 
-        for (const o of res.content) {
+        for (const o of orders) {
           let addr: ShippingAddress | null = null;
           try {
             addr =
-              typeof o.shippingAddress === 'string'
-                ? JSON.parse(o.shippingAddress)
-                : o.shippingAddress;
+              typeof (o.shippingDetails || o.shippingAddress) === 'string'
+                ? JSON.parse(o.shippingDetails || o.shippingAddress)
+                : null;
           } catch {
             addr = null;
           }
 
-          const key = addr?.phone || o.userId;
-          const name = addr?.fullName || o.userId || 'Khách hàng';
+          const key = o.userId;
+          const user = userMap.get(key);
+          const name =
+            o.userFullName?.trim() || addr?.fullName || user?.fullName?.trim() || 'Chưa cập nhật họ tên';
+          const email = o.userEmail?.trim() || user?.email?.trim() || 'Chưa cập nhật email';
+          const phone = addr?.phone || user?.phone?.trim() || 'Chưa có';
           const fullAddress = addr
             ? [addr.addressLine, addr.ward, addr.district, addr.city].filter(Boolean).join(', ')
-            : 'Chưa cập nhật';
+            : o.shippingAddress || user?.address?.trim() || 'Chưa cập nhật';
 
           if (!map.has(key)) {
             map.set(key, {
               userId: o.userId,
               fullName: name,
-              phone: addr?.phone || 'Chưa có',
+              email,
+              phone,
               address: fullAddress,
+              avatarUrl: user?.avatarUrl ?? null,
               orderCount: 1,
-              totalSpent: Number(o.totalAmount || 0),
+              totalSpent: o.status === 'COMPLETED' ? Number(o.totalAmount || 0) : 0,
               lastOrderAt: o.createdAt,
             });
           } else {
             const existing = map.get(key)!;
             existing.orderCount++;
-            existing.totalSpent += Number(o.totalAmount || 0);
+            existing.totalSpent += o.status === 'COMPLETED' ? Number(o.totalAmount || 0) : 0;
           }
         }
 
@@ -65,13 +79,5 @@ export class StaffCustomerListComponent implements OnInit {
         this.cdr.markForCheck();
       },
     });
-  }
-
-  formatPrice(val: number): string {
-    return new Intl.NumberFormat('vi-VN').format(val) + ' ₫';
-  }
-
-  formatDate(val: string): string {
-    return val ? new Date(val).toLocaleDateString('vi-VN') : '';
   }
 }

@@ -19,6 +19,8 @@ import com.gymstore.product.repository.ProductImageRepository;
 import com.gymstore.product.repository.ProductRepository;
 import com.gymstore.product.repository.ProductSpecifications;
 import com.gymstore.product.service.IProductService;
+import com.gymstore.product.search.ElasticsearchProductSearchService;
+import com.gymstore.product.search.ProductSearchIndexService;
 
 import lombok.RequiredArgsConstructor;
 
@@ -26,6 +28,8 @@ import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -42,17 +46,33 @@ import lombok.experimental.FieldDefaults;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class ProductServiceImpl implements IProductService {
 
+    static final Logger log = LoggerFactory.getLogger(ProductServiceImpl.class);
+
     ProductRepository productRepository;
     ProductImageRepository productImageRepository;
     CategoryRepository categoryRepository;
     BrandRepository brandRepository;
     ProductMapper mapper;
     ProductCacheHelper cacheHelper;
+    ElasticsearchProductSearchService searchService;
+    ProductSearchIndexService searchIndexService;
+    com.gymstore.product.search.ProductSearchOutbox searchOutbox;
 
     @Override
-    @Cacheable(cacheNames = RedisConfig.CACHE_PRODUCT_LIST, keyGenerator = "pageableKeyGenerator")
     public PageResponse<ProductListItemDto> list(ProductFilter filter, Pageable pageable) {
-        Page<Product> page = productRepository.findAll(ProductSpecifications.withFilters(filter), pageable);
+        if (filter.search() != null && !filter.search().isBlank() && !searchOutbox.hasPending()) {
+            try {
+                return PageResponse.from(searchService.search(filter, pageable));
+            } catch (RuntimeException e) {
+                log.warn("Elasticsearch product search failed; falling back to PostgreSQL: {}", e.getMessage());
+            }
+        }
+        var dbSort = org.springframework.data.domain.Sort.by(pageable.getSort().stream()
+                .map(order -> order.withProperty(order.getProperty().equals("_score") ? "id" : order.getProperty()))
+                .toList());
+        if (dbSort.isUnsorted()) dbSort = org.springframework.data.domain.Sort.by("id").descending();
+        var dbPage = org.springframework.data.domain.PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(), dbSort);
+        Page<Product> page = productRepository.findAll(ProductSpecifications.withFilters(filter), dbPage);
 
         // Lấy ảnh đại diện một lần cho toàn bộ trang (tránh N+1)
         List<Long> ids = page.getContent().stream().map(p -> p.getId()).toList();
@@ -114,6 +134,7 @@ public class ProductServiceImpl implements IProductService {
             request.images().forEach(img -> product.addImage(mapper.toImageEntity(img)));
         }
         Product saved = productRepository.save(product);
+        searchIndexService.index(saved);
         return mapper.toDto(saved);
     }
 
@@ -146,6 +167,7 @@ public class ProductServiceImpl implements IProductService {
             request.images().forEach(img -> product.addImage(mapper.toImageEntity(img)));
         }
         Product saved = productRepository.save(product);
+        searchIndexService.index(saved);
         cacheHelper.evict(id);
         return mapper.toDto(saved);
     }
@@ -174,6 +196,7 @@ public class ProductServiceImpl implements IProductService {
             throw new ResourceNotFoundException("Sản phẩm", id);
         }
         productRepository.deleteById(id);
+        searchIndexService.delete(id);
         cacheHelper.evict(id);
     }
 }

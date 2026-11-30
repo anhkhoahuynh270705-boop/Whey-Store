@@ -1,7 +1,6 @@
 package com.gymstore.report.controller;
 
 import com.gymstore.report.service.IReportService;
-import com.gymstore.common.security.JwtUser;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -25,12 +24,14 @@ public class ReportController {
         this.reportService = reportService;
     }
 
-    /** Hóa đơn PDF – CUSTOMER xem của mình, STAFF/ADMIN xem tất cả. */
+    /**
+     * Hóa đơn PDF – CUSTOMER xem của mình, STAFF/ADMIN xem tất cả.
+     */
     @GetMapping("/invoice/{orderId}")
     @PreAuthorize("isAuthenticated()")
     public ResponseEntity<byte[]> invoice(@PathVariable Long orderId) throws Exception {
         byte[] data = reportService.generateInvoice(orderId);
-        return pdfResponse(data, "invoice-" + orderId + ".pdf");
+        return fileResponse(data, "invoice-" + orderId + ".pdf", "pdf");
     }
 
     @GetMapping("/revenue")
@@ -60,13 +61,6 @@ public class ReportController {
             @RequestParam(defaultValue = "pdf") String format) throws Exception {
         byte[] data = reportService.generateTopProducts(from, to, limit, format);
         return fileResponse(data, "top-products." + format, format);
-    }
-
-    private ResponseEntity<byte[]> pdfResponse(byte[] data, String filename) {
-        return ResponseEntity.ok()
-                .contentType(MediaType.APPLICATION_PDF)
-                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + filename + "\"")
-                .body(data);
     }
 
     private ResponseEntity<byte[]> fileResponse(byte[] data, String filename, String format) {

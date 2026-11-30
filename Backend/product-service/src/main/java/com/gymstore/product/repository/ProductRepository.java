@@ -32,6 +32,12 @@ public interface ProductRepository extends JpaRepository<Product, Long>, JpaSpec
             """)
     Optional<Product> findDetailBySlug(@Param("slug") String slug);
 
+    @Query("select p from Product p left join fetch p.category left join fetch p.brand")
+    java.util.List<Product> findAllForSearchIndex();
+
+    @Query("select p from Product p left join fetch p.category left join fetch p.brand where p.id > :after order by p.id")
+    java.util.List<Product> findSearchBatch(@Param("after") Long after, org.springframework.data.domain.Pageable pageable);
+
     @Query("select count(p) > 0 from Product p where p.category.id = :id")
     boolean existsAnyProductForCategory(@Param("id") Long id);
 

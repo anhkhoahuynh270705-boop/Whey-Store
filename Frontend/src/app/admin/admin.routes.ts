@@ -3,13 +3,21 @@ import { roleGuard } from '../core/guards/role.guard';
 
 export const adminRoutes: Routes = [
   {
+    path: 'login',
+    data: { roles: ['ADMIN'], homePath: '/dashboard', portalName: 'quản trị' },
+    loadComponent: () => import('../customer/auth/auth.component').then((m) => m.AuthComponent),
+  },
+  {
     path: '',
     canActivate: [roleGuard('ADMIN')],
+    data: { loginPath: '/login' },
     children: [
       {
         path: 'dashboard',
         loadComponent: () =>
-          import('./dashboard/admin-dashboard/admin-dashboard.component').then((m) => m.AdminDashboardComponent),
+          import('./dashboard/admin-dashboard/admin-dashboard.component').then(
+            (m) => m.AdminDashboardComponent,
+          ),
       },
 
       // Products CRUD
@@ -42,7 +50,7 @@ export const adminRoutes: Routes = [
           ),
       },
 
-      // ── Orders
+      // - Orders
       {
         path: 'orders',
         loadComponent: () =>
@@ -58,7 +66,7 @@ export const adminRoutes: Routes = [
           ),
       },
 
-      // ── Inventory
+      // - Inventory
       {
         path: 'inventory',
         loadComponent: () =>
@@ -67,18 +75,34 @@ export const adminRoutes: Routes = [
           ),
       },
 
-      // ── Reports
+      // - Reports
       {
         path: 'reports',
         loadComponent: () =>
-          import('./reports-modal/reports/admin-reports.component').then((m) => m.AdminReportsComponent),
+          import('./reports-modal/reports/admin-reports.component').then(
+            (m) => m.AdminReportsComponent,
+          ),
       },
 
-      // ── Users
+      // - Users CRUD
       {
         path: 'users',
         loadComponent: () =>
           import('./users-modal/users/admin-users.component').then((m) => m.AdminUsersComponent),
+      },
+      {
+        path: 'users/:id/edit',
+        loadComponent: () =>
+          import('./users-modal/user-edit/admin-user-edit.component').then(
+            (m) => m.AdminUserEditComponent,
+          ),
+      },
+      {
+        path: 'users/:id',
+        loadComponent: () =>
+          import('./users-modal/user-detail/admin-user-detail.component').then(
+            (m) => m.AdminUserDetailComponent,
+          ),
       },
 
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
@@ -86,6 +110,7 @@ export const adminRoutes: Routes = [
   },
   {
     path: 'unauthorized',
+    data: { roles: ['ADMIN'], homePath: '/dashboard', loginPath: '/login' },
     loadComponent: () =>
       import('../customer/unauthorized/unauthorized.component').then(
         (m) => m.UnauthorizedComponent,

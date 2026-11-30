@@ -24,6 +24,8 @@ public interface PaymentMapper {
     @Mapping(target = "status", ignore = true)
     @Mapping(target = "transactionId", ignore = true)
     @Mapping(target = "providerResponse", ignore = true)
+    @Mapping(target = "gatewayReference", ignore = true)
+    @Mapping(target = "gatewayCreatedAt", ignore = true)
     @Mapping(target = "createdAt", ignore = true)
     @Mapping(target = "updatedAt", ignore = true)
     Payment toEntity(ProcessPaymentRequest req);

@@ -39,6 +39,12 @@ public class Payment {
     @Column(name = "provider_response", length = 2000)
     private String providerResponse;
 
+    @Column(name = "gateway_reference", unique = true)
+    private String gatewayReference;
+
+    @Column(name = "gateway_created_at")
+    private LocalDateTime gatewayCreatedAt;
+
     @CreationTimestamp
     @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;

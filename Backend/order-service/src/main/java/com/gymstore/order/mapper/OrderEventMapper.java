@@ -18,9 +18,9 @@ public interface OrderEventMapper {
      * Order entity → OrderCompletedEvent.
      */
     @Mapping(target = "orderId", expression = "java(String.valueOf(order.getId()))")
-    @Mapping(target = "email", ignore = true)
-    @Mapping(target = "fullName", ignore = true)
-    @Mapping(target = "shippingAddress", expression = "java(toShippingEvent(order.getShippingAddress()))")
+    @Mapping(target = "email", source = "userEmail")
+    @Mapping(target = "fullName", source = "userFullName")
+    @Mapping(target = "shippingAddress", expression = "java(toShippingEvent(order))")
     @Mapping(target = "orderTime", expression = "java(java.time.Instant.now())")
     OrderCompletedEvent toCompletedEvent(Order order);
 
@@ -28,15 +28,19 @@ public interface OrderEventMapper {
      * Order entity → OrderCancelledEvent.
      */
     @Mapping(target = "orderId", expression = "java(String.valueOf(order.getId()))")
-    @Mapping(target = "email", ignore = true)
-    @Mapping(target = "fullName", ignore = true)
+    @Mapping(target = "email", source = "userEmail")
+    @Mapping(target = "fullName", source = "userFullName")
     @Mapping(target = "cancelTime", expression = "java(java.time.Instant.now())")
     OrderCancelledEvent toCancelledEvent(Order order);
 
     /**
      * Chuyển chuỗi địa chỉ thành ShippingAddressEvent (addressLine only).
      */
-    default ShippingAddressEvent toShippingEvent(String shippingAddress) {
-        return new ShippingAddressEvent(null, null, shippingAddress, null, null, null, null);
+    default ShippingAddressEvent toShippingEvent(Order order) {
+        if (order.getShippingDetails() != null) {
+            try { return new com.fasterxml.jackson.databind.ObjectMapper().readValue(order.getShippingDetails(), ShippingAddressEvent.class); }
+            catch (com.fasterxml.jackson.core.JsonProcessingException e) { throw new IllegalStateException("Invalid stored shipping address", e); }
+        }
+        return new ShippingAddressEvent(null, null, order.getShippingAddress(), null, null, null, null);
     }
 }

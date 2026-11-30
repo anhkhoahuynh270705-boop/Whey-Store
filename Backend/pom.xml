@@ -102,6 +102,14 @@
         </dependencies>
     </dependencyManagement>
 
+    <profiles>
+        <!-- Keep command-line verification separate from IDE incremental compilation. -->
+        <profile>
+            <id>isolated-tests</id>
+            <build><directory>${project.basedir}/target-verification</directory></build>
+        </profile>
+    </profiles>
+
     <build>
         <pluginManagement>
             <plugins>

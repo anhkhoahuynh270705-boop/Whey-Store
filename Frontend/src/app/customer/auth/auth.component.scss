@@ -12,7 +12,6 @@
   border: 1px solid var(--clr-border, #252830);
   border-radius: var(--r-xl, 16px);
   padding: 48px 40px;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -80,12 +79,10 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  box-shadow: 0 4px 16px rgba(255, 107, 26, 0.3);
-  transition: transform 150ms, box-shadow 150ms;
+  transition: transform 150ms;
 
   &:hover {
     transform: translateY(-2px);
-    box-shadow: 0 6px 22px rgba(255, 107, 26, 0.5);
   }
 }
 
@@ -103,7 +100,9 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  transition: transform 150ms, border-color 150ms;
+  transition:
+    transform 150ms,
+    border-color 150ms;
 
   i {
     color: var(--clr-primary, #ff6b1a);

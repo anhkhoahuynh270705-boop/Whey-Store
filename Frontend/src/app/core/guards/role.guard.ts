@@ -3,20 +3,21 @@ import { CanActivateFn, Router } from '@angular/router';
 import { AuthService } from '../services/auth.service';
 
 export function roleGuard(...roles: string[]): CanActivateFn {
-  return async () => {
+  return async (route) => {
     const auth = inject(AuthService);
     const router = inject(Router);
 
     await auth.waitForInit();
 
     if (!auth.isLoggedIn) {
+      if (route.data['loginPath']) return router.createUrlTree([route.data['loginPath']]);
       auth.login(window.location.href);
       return false;
     }
 
     const hasRole = roles.some((r) => auth.hasRole(r));
     if (!hasRole) {
-      return router.createUrlTree(['/unauthorized']);
+      return router.createUrlTree([route.data['loginPath'] ?? '/unauthorized']);
     }
 
     return true;

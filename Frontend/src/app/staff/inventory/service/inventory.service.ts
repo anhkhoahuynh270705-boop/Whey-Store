@@ -4,7 +4,6 @@ import { Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { InventoryItem } from '../model/inventory.model';
 
-
 @Injectable({ providedIn: 'root' })
 export class StaffInventoryService {
   private readonly http = inject(HttpClient);

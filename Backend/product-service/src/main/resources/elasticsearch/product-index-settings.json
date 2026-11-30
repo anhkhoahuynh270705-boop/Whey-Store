@@ -1,0 +1,10 @@
+{
+  "analysis": {
+    "analyzer": {
+      "folded_text": {
+        "tokenizer": "standard",
+        "filter": ["lowercase", "asciifolding"]
+      }
+    }
+  }
+}

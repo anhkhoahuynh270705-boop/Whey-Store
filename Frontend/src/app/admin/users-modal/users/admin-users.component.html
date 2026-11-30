@@ -10,7 +10,7 @@
     </div>
   </div>
 
-  <div class="filters-card">
+  <div class="filters-card" [formGroup]="filterForm">
     <div class="search-box">
       <i class="fas fa-search search-icon"></i>
       <input
@@ -51,11 +51,15 @@
               <td>
                 <div class="user-badge-col">
                   <div class="avatar-circle">
-                    <i class="fas fa-user"></i>
+                    @if (u.avatarUrl) {
+                      <img [src]="u.avatarUrl" [alt]="u.fullName || u.username" />
+                    } @else {
+                      <i class="fas fa-user"></i>
+                    }
                   </div>
                   <div class="user-info">
                     <span class="username">{{ u.username }}</span>
-                    <span class="user-id">{{ u.id }}</span>
+                    <span appTechnicalId class="user-id">{{ u.id }}</span>
                   </div>
                 </div>
               </td>
@@ -87,19 +91,34 @@
               </td>
               <td class="text-muted">{{ u.createdAt }}</td>
               <td class="text-right">
-                <button
-                  class="action-btn"
-                  [class.btn-lock]="u.status === 'ACTIVE'"
-                  [class.btn-unlock]="u.status === 'DISABLED'"
-                  (click)="toggleStatus(u)"
-                  [title]="u.status === 'ACTIVE' ? 'Khóa tài khoản' : 'Kích hoạt lại'"
-                >
-                  <i
-                    class="fas"
-                    [class.fa-lock]="u.status === 'ACTIVE'"
-                    [class.fa-unlock]="u.status === 'DISABLED'"
-                  ></i>
-                </button>
+                <div class="action-group">
+                  <button class="action-btn btn-view" (click)="viewUser(u)" title="Xem chi tiết">
+                    <i class="fas fa-eye"></i>
+                  </button>
+                  <button class="action-btn btn-edit" (click)="editUser(u)" title="Chỉnh sửa">
+                    <i class="fas fa-edit"></i>
+                  </button>
+                  <button
+                    class="action-btn"
+                    [class.btn-lock]="u.status === 'ACTIVE'"
+                    [class.btn-unlock]="u.status === 'DISABLED'"
+                    (click)="toggleStatus(u)"
+                    [title]="u.status === 'ACTIVE' ? 'Khóa tài khoản' : 'Kích hoạt lại'"
+                  >
+                    <i
+                      class="fas"
+                      [class.fa-lock]="u.status === 'ACTIVE'"
+                      [class.fa-unlock]="u.status === 'DISABLED'"
+                    ></i>
+                  </button>
+                  <button
+                    class="action-btn btn-delete"
+                    (click)="deleteUser(u)"
+                    title="Xóa tài khoản"
+                  >
+                    <i class="fas fa-trash-alt"></i>
+                  </button>
+                </div>
               </td>
             </tr>
           } @empty {
@@ -117,7 +136,7 @@
   <!-- Create User Modal -->
   @if (showCreateModal) {
     <div class="modal-backdrop" (click)="closeCreate()">
-      <div class="modal-card" (click)="$event.stopPropagation()">
+      <div class="modal-card" [formGroup]="createForm" (click)="$event.stopPropagation()">
         <div class="modal-header">
           <h3><i class="fas fa-user-plus"></i> Tạo tài khoản mới</h3>
           <button class="btn-close" (click)="closeCreate()">&times;</button>
@@ -127,7 +146,7 @@
             <label>Tên đăng nhập (Username) *</label>
             <input
               type="text"
-              formControlName="newUsername"
+              formControlName="username"
               class="form-control"
               placeholder="vd: nhanvien_kho"
             />
@@ -136,7 +155,7 @@
             <label>Họ và tên *</label>
             <input
               type="text"
-              formControlName="newFullName"
+              formControlName="fullName"
               class="form-control"
               placeholder="vd: Trần Văn B"
             />
@@ -145,14 +164,14 @@
             <label>Email *</label>
             <input
               type="email"
-              formControlName="newEmail"
+              formControlName="email"
               class="form-control"
               placeholder="vd: nhanvien@Gainova.vn"
             />
           </div>
           <div class="form-group">
             <label>Vai trò hệ thống *</label>
-            <select formControlName="newRole" class="form-control">
+            <select formControlName="role" class="form-control">
               <option value="STAFF">Nhân viên bán hàng / kho (STAFF)</option>
               <option value="ADMIN">Quản trị viên (ADMIN)</option>
               <option value="CUSTOMER">Khách hàng (CUSTOMER)</option>

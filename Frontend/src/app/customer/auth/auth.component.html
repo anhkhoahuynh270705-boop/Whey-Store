@@ -1,24 +1,38 @@
-<!-- Trang này chỉ hiển thị trong tích tắc trước khi redirect sang Keycloak -->
 <div class="auth-redirect">
   <div class="redirect-card">
-    <a routerLink="/home" class="auth-logo">
+    <a [routerLink]="portalName ? '/login' : '/home'" class="auth-logo">
       <i class="fas fa-dumbbell"></i>
-      <span>GYM<span class="accent">STORE</span></span>
+      <span>GAINOVA<span class="accent">STORE</span></span>
     </a>
 
-    <div class="spinner">
-      <i class="fas fa-circle-notch fa-spin"></i>
-    </div>
+    @if (authError) {
+      <p class="redirect-text" role="alert">Đăng nhập chưa thành công. Vui lòng thử lại.</p>
+    } @else if (portalName) {
+      <h1>Đăng nhập {{ portalName }}</h1>
+      <p class="redirect-text">
+        @if (loginFailedRole) {
+          Tài khoản hiện tại không có quyền truy cập. Hãy đăng nhập bằng tài khoản phù hợp.
+        } @else {
+          Vui lòng đăng nhập để truy cập cổng {{ portalName }}.
+        }
+      </p>
+    } @else {
+      <div class="spinner">
+        <i class="fas fa-circle-notch fa-spin"></i>
+      </div>
 
-    <p class="redirect-text">Đang chuyển hướng tới cổng xác thực an toàn…</p>
+      <p class="redirect-text">Đang chuyển hướng tới cổng xác thực an toàn…</p>
+    }
 
     <div class="redirect-actions">
       <button class="btn-primary" (click)="goLogin()">
         <i class="fas fa-sign-in-alt"></i> Đăng nhập
       </button>
-      <button class="btn-secondary" (click)="goRegister()">
-        <i class="fas fa-user-plus"></i> Đăng ký tài khoản mới
-      </button>
+      @if (!portalName) {
+        <button class="btn-secondary" (click)="goRegister()">
+          <i class="fas fa-user-plus"></i> Đăng ký tài khoản mới
+        </button>
+      }
     </div>
   </div>
 </div>

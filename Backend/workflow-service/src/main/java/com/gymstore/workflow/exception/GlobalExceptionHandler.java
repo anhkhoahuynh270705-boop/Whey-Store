@@ -27,12 +27,6 @@ public class GlobalExceptionHandler {
         return build(ex.getStatus(), errorName, ex.getMessage(), req);
     }
 
-    @ExceptionHandler(com.gymstore.common.exception.BusinessException.class)
-    public ResponseEntity<ErrorResponse> commonBusiness(com.gymstore.common.exception.BusinessException ex, HttpServletRequest req) {
-        String errorName = ex.getErrorCode() != null ? ex.getErrorCode().getCode() : "Business Error";
-        return build(ex.getStatus(), errorName, ex.getMessage(), req);
-    }
-
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> general(Exception ex, HttpServletRequest req) {
         log.error("Unhandled error: ", ex);

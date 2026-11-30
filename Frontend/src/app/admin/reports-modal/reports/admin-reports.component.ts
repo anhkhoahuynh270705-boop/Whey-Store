@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { AdminReportsService } from '../service/reports.service';
 import { ToastService } from '../../../shared/toast/service/toast.service';
+import { downloadBlob } from '../../../shared/helper/format.helper';
 
 @Component({
   selector: 'app-admin-reports',
@@ -30,9 +31,7 @@ export class AdminReportsComponent {
     this.cdr.markForCheck();
     obs.subscribe({
       next: (blob: Blob) => {
-        const url = URL.createObjectURL(blob);
-        Object.assign(document.createElement('a'), { href: url, download: name }).click();
-        URL.revokeObjectURL(url);
+        downloadBlob(blob, name);
         this.toast.success(`Đã tải báo cáo ${name} thành công!`);
         this.loading = false;
         this.cdr.markForCheck();

@@ -106,6 +106,73 @@ public class KeycloakUserServiceImpl implements KeycloakUserService {
     }
 
     @Override
+    public void updateUser(String userId, String email, String fullName, String phone, UserRole role) {
+        try {
+            String token = getAdminToken();
+            String[] names = StringHelper.splitFullName(fullName);
+            String body = String.format(
+                    "{\"email\":\"%s\",\"firstName\":\"%s\",\"lastName\":\"%s\",\"attributes\":{\"phone\":[\"%s\"]}}",
+                    email, names[0], names[1], phone != null ? phone : "");
+            HttpResponse<String> resp = http.putJson(kc.userUrl(userId), token, body);
+            if (resp.statusCode() != 204 && resp.statusCode() != 200) {
+                log.warn("updateUser userId='{}' failed: HTTP {} {}", userId, resp.statusCode(), resp.body());
+            }
+            if (role != null) {
+                assignRole(token, userId, role);
+            }
+        } catch (Exception e) {
+            log.error("updateUser userId='{}': {}", userId, e.getMessage(), e);
+        }
+    }
+
+    @Override
+    public void setEmailVerified(String userId, boolean verified) {
+        try {
+            String token = getAdminToken();
+            HttpResponse<String> resp = http.putJson(kc.userUrl(userId), token,
+                    String.format("{\"emailVerified\":%b}", verified));
+            if (resp.statusCode() != 204 && resp.statusCode() != 200) {
+                throw new IllegalStateException("Không thể cập nhật trạng thái email trên Keycloak: HTTP "
+                        + resp.statusCode());
+            }
+        } catch (Exception e) {
+            throw new IllegalStateException("Không thể cập nhật trạng thái email trên Keycloak", e);
+        }
+    }
+
+    @Override
+    public void resetPassword(String userId, String newPassword) {
+        try {
+            String token = getAdminToken();
+            String body = String.format("{\"type\":\"password\",\"value\":\"%s\",\"temporary\":false}", newPassword);
+            HttpResponse<String> resp = http.putJson(kc.userUrl(userId) + "/reset-password", token, body);
+            if (resp.statusCode() != 204 && resp.statusCode() != 200) {
+                log.warn("resetPassword userId='{}' failed: HTTP {} {}", userId, resp.statusCode(), resp.body());
+            } else {
+                log.info("resetPassword thành công cho userId='{}'", userId);
+            }
+        } catch (Exception e) {
+            log.error("resetPassword userId='{}': {}", userId, e.getMessage(), e);
+            throw new RuntimeException("Lỗi cập nhật mật khẩu trên Keycloak: " + e.getMessage(), e);
+        }
+    }
+
+    @Override
+    public void deleteUser(String userId) {
+        try {
+            String token = getAdminToken();
+            HttpResponse<String> resp = http.delete(kc.userUrl(userId), token);
+            if (resp.statusCode() != 204 && resp.statusCode() != 200) {
+                log.warn("deleteUser userId='{}' failed: HTTP {} {}", userId, resp.statusCode(), resp.body());
+            } else {
+                log.info("deleteUser thành công trên Keycloak cho userId='{}'", userId);
+            }
+        } catch (Exception e) {
+            log.error("deleteUser userId='{}': {}", userId, e.getMessage(), e);
+        }
+    }
+
+    @Override
     public void revokeSession(String refreshToken) {
         try {
             String encoded = URLEncoder.encode(refreshToken, StandardCharsets.UTF_8);
@@ -123,6 +190,26 @@ public class KeycloakUserServiceImpl implements KeycloakUserService {
         } catch (Exception e) {
             log.warn("revokeSession: {}", e.getMessage());
         }
+    }
+
+    @Override
+    public String getUsernameById(String userId) {
+        if (userId == null || userId.isBlank()) {
+            return null;
+        }
+        try {
+            String token = getAdminToken();
+            HttpResponse<String> resp = http.get(kc.userUrl(userId), token);
+            if (resp.statusCode() == 200) {
+                Matcher m = Pattern.compile("\"username\"\\s*:\\s*\"([^\"]+)\"").matcher(resp.body());
+                if (m.find()) {
+                    return m.group(1);
+                }
+            }
+        } catch (Exception e) {
+            log.debug("getUsernameById id='{}': {}", userId, e.getMessage());
+        }
+        return null;
     }
 
     /**
@@ -166,7 +253,7 @@ public class KeycloakUserServiceImpl implements KeycloakUserService {
     }
 
     private void assignRole(String token, String userId, UserRole role) throws Exception {
-        String roleName = role.name();
+        String roleName = role.name(); // Keycloak realm roles are uppercase (STAFF, ADMIN, CUSTOMER)
         HttpResponse<String> roleResp = http.get(kc.roleUrl(roleName), token);
         if (roleResp.statusCode() != 200) {
             log.warn("Role '{}' không tồn tại trên Keycloak", roleName);

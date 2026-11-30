@@ -34,6 +34,7 @@ export interface Product {
   price: number;
   salePrice: number | null;
   weightGrams: number | null;
+  weights?: string | null;
   flavor: string | null;
   servingSize: number | null;
   status: string;

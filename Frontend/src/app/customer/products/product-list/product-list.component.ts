@@ -1,4 +1,6 @@
-﻿import { Component, ChangeDetectorRef, inject, OnInit } from '@angular/core';
+import { Component, ChangeDetectorRef, DestroyRef, inject, OnInit } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Subject, timer, switchMap, catchError, of, distinctUntilChanged } from 'rxjs';
 import { RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup } from '@angular/forms';
@@ -12,6 +14,7 @@ import {
 import { ProductsService } from '../service/products.service';
 import { CartService } from '../../cart/service/cart.service';
 import { ToastService } from '../../../shared/toast/service/toast.service';
+import { formatPrice } from '../../../shared/helper/format.helper';
 
 @Component({
   selector: 'app-product-list',
@@ -21,6 +24,7 @@ import { ToastService } from '../../../shared/toast/service/toast.service';
   styleUrl: './product-list.component.scss',
 })
 export class ProductListComponent implements OnInit {
+  readonly formatPrice = formatPrice;
   products: PageResponse<ProductListItem> | null = null;
   categories: Category[] = [];
   brands: Brand[] = [];
@@ -30,6 +34,7 @@ export class ProductListComponent implements OnInit {
   filterForm: FormGroup;
 
   sortOptions = [
+    { label: 'Phù hợp nhất', value: '' },
     { label: 'Mới nhất', value: 'id,desc' },
     { label: 'Giá tăng dần', value: 'price,asc' },
     { label: 'Giá giảm dần', value: 'price,desc' },
@@ -40,6 +45,8 @@ export class ProductListComponent implements OnInit {
   private cart = inject(CartService);
   private toast = inject(ToastService);
   private fb = inject(FormBuilder);
+  private destroyRef = inject(DestroyRef);
+  private requests = new Subject<{ filter: ProductFilter; delay: number }>();
   protected cdr = inject(ChangeDetectorRef);
 
   constructor() {
@@ -49,49 +56,53 @@ export class ProductListComponent implements OnInit {
       brandId: [undefined],
       minPrice: [undefined],
       maxPrice: [undefined],
-      sort: ['id,desc'],
+      sort: [''],
     });
   }
 
   ngOnInit(): void {
-    this.productsService.getCategories().subscribe({
+    this.productsService.getCategories().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (c) => {
         this.categories = c;
         this.cdr.markForCheck();
       },
     });
-    this.productsService.getBrands().subscribe({
+    this.productsService.getBrands().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (b) => {
         this.brands = b;
         this.cdr.markForCheck();
       },
     });
-    this.loadProducts();
-    this.filterForm.valueChanges.subscribe(() => {
-      this.onFilterChange();
+    this.requests.pipe(
+      // Cancel the old HTTP request immediately, before waiting for the next keystroke.
+      switchMap(({ filter, delay }) => timer(delay).pipe(
+        switchMap(() => this.productsService.getProducts(filter)),
+        catchError(() => of(null)),
+      )),
+      takeUntilDestroyed(this.destroyRef),
+    ).subscribe(data => {
+      this.products = data;
+      this.loading = false;
+      this.cdr.markForCheck();
     });
+    this.loadProducts();
+    this.filterForm.valueChanges.pipe(
+      distinctUntilChanged((a, b) => JSON.stringify(a) === JSON.stringify(b)),
+      takeUntilDestroyed(this.destroyRef),
+    ).subscribe(() => this.loadProducts(0, 300));
   }
 
-  loadProducts(page: number = 0): void {
+  loadProducts(page: number = 0, delay = 0): void {
     this.loading = true;
     this.cdr.markForCheck();
     this.currentPage = page;
     const filter: ProductFilter = {
       ...this.filterForm.value,
+      search: (this.filterForm.value.search ?? '').trim(),
       page: page,
       size: 12,
     };
-    this.productsService.getProducts(filter).subscribe({
-      next: (data) => {
-        this.products = data;
-        this.loading = false;
-        this.cdr.markForCheck();
-      },
-      error: () => {
-        this.loading = false;
-        this.cdr.markForCheck();
-      },
-    });
+    this.requests.next({ filter, delay });
   }
 
   onFilterChange(): void {
@@ -105,10 +116,6 @@ export class ProductListComponent implements OnInit {
   addToCart(product: ProductListItem): void {
     this.cart.addItem(product.id, 1);
     this.toast.success(`Đã thêm "${product.name}" vào giỏ hàng!`);
-  }
-
-  formatPrice(price: number): string {
-    return new Intl.NumberFormat('vi-VN').format(price) + ' ₫';
   }
 
   get pages(): number[] {

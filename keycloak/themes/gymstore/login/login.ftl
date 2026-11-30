@@ -29,7 +29,7 @@
             <input id="username" name="username" type="text"
                    class="gs-input <#if messagesPerField.existsError('username','password')>gs-input--error</#if>"
                    value="${(login.username!'')}"
-                   placeholder="Ví dụ: customer@gymstore.local"
+                   placeholder="Ví dụ: customer@GAINOVA.local"
                    autofocus autocomplete="username"
                    aria-invalid="<#if messagesPerField.existsError('username','password')>true</#if>"/>
             <#if messagesPerField.existsError('username','password')>

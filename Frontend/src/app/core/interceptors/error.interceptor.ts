@@ -1,4 +1,5 @@
 import { HttpErrorResponse, HttpHandlerFn, HttpInterceptorFn, HttpRequest } from '@angular/common/http';
+import { EXPECTED_HTTP_STATUSES } from './expected-http-statuses';
 import { inject } from '@angular/core';
 import { catchError, throwError } from 'rxjs';
 import { ToastService } from '../../shared/toast/service/toast.service';
@@ -11,6 +12,9 @@ export const errorInterceptor: HttpInterceptorFn = (
 
   return next(req).pipe(
     catchError((error: HttpErrorResponse) => {
+      if (req.context.get(EXPECTED_HTTP_STATUSES).includes(error.status)) {
+        return throwError(() => error);
+      }
       console.group(`[HTTP ERROR] ${req.method} ${req.url}`);
       console.error(`Status: ${error.status} ${error.statusText || ''}`);
       if (error.error) {

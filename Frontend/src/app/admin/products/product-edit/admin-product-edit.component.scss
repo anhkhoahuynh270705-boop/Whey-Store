@@ -1,8 +1,8 @@
-﻿.admin-page {
+.admin-page {
   padding: 24px 28px;
 }
 
-// ── Header
+// - Header
 .page-header {
   display: flex;
   align-items: center;
@@ -67,7 +67,7 @@ h1 {
   }
 }
 
-// ── Loading
+// - Loading
 .page-loading {
   padding: 48px;
   text-align: center;
@@ -75,7 +75,7 @@ h1 {
   font-size: 13px;
 }
 
-// ── Form layout
+// - Form layout
 .form-layout {
   display: grid;
   grid-template-columns: 1fr 280px;
@@ -93,7 +93,7 @@ h1 {
   gap: 16px;
 }
 
-// ── Card
+// - Card
 .form-card {
   background: #13161d;
   border: 1px solid #22263a;
@@ -117,7 +117,7 @@ h1 {
   }
 }
 
-// ── Form elements
+// - Form elements
 .form-row {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -186,7 +186,7 @@ h1 {
   color: #ef4444;
 }
 
-// ── Image preview
+// - Image preview
 .img-preview {
   margin-top: 10px;
 
@@ -200,7 +200,7 @@ h1 {
   }
 }
 
-// ── Action card
+// - Action card
 .action-card {
   display: flex;
   flex-direction: column;
@@ -411,7 +411,82 @@ h1 {
   }
 }
 
-// ── Variants ───────────────────────────────────────────
+// - Multi-input (FormArray rows) ----
+.label-with-add {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+
+  label {
+    margin-bottom: 0;
+  }
+}
+
+.btn-inline-add {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  border: 1px solid #22263a;
+  background: rgba(99, 102, 241, 0.1);
+  color: #818cf8;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  flex-shrink: 0;
+  transition:
+    background 150ms,
+    transform 150ms;
+
+  &:hover {
+    background: rgba(99, 102, 241, 0.25);
+    transform: scale(1.1);
+  }
+}
+
+.multi-input-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.multi-input-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+
+  input {
+    flex: 1;
+    margin-bottom: 0;
+  }
+}
+
+.btn-inline-remove {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  border: 1px solid #22263a;
+  background: transparent;
+  color: #6b7280;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  flex-shrink: 0;
+  transition:
+    color 150ms,
+    transform 150ms;
+
+  &:hover {
+    color: #ef4444;
+    transform: scale(1.1);
+  }
+}
+
+// - Variants ----
 .variant-count {
   margin-left: auto;
   font-size: 11px;

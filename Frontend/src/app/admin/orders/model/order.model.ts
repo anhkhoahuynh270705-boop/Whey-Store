@@ -1,4 +1,3 @@
-// Admin — Order models
 export interface OrderItem {
   productId: number;
   productName: string;

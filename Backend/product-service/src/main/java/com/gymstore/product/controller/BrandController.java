@@ -37,13 +37,13 @@ public class BrandController {
         return brandService.create(request);
     }
 
-    @PutMapping("/{id}")
+    @PostMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")
     public BrandDto update(@PathVariable Long id, @Valid @RequestBody BrandRequest request) {
         return brandService.update(id, request);
     }
 
-    @DeleteMapping("/{id}")
+    @PostMapping("/{id}/delete")
     @PreAuthorize("hasRole('ADMIN')")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable Long id) {

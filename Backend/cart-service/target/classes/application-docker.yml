@@ -21,6 +21,9 @@ server:
 product-service:
   url: http://product-service:8081
 
+inventory-service:
+  url: http://inventory-service:8082
+
 management:
   endpoints:
     web:

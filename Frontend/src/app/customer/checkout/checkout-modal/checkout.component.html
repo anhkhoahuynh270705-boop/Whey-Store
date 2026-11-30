@@ -2,14 +2,10 @@
   <div class="page-header">
     <h1><i class="fas fa-lock"></i> Thanh toán</h1>
   </div>
-
   @if (cart$ | async; as cart) {
     <div class="checkout-layout">
-
-      <!-- Shipping Form -->
       <form [formGroup]="form" (ngSubmit)="onSubmit(cart)" class="card shipping-form">
         <h2><i class="fas fa-map-marker-alt"></i> Địa chỉ giao hàng</h2>
-
         <div class="form-row">
           <div class="form-group">
             <label><i class="fas fa-user"></i> Họ tên *</label>
@@ -52,7 +48,6 @@
           <textarea formControlName="note" rows="2" placeholder="Giao giờ hành chính..."></textarea>
         </div>
 
-        <!-- Payment Methods -->
         <h2 style="margin-top: 24px"><i class="fas fa-credit-card"></i> Phương thức thanh toán</h2>
         <div class="payment-options">
           @for (m of paymentMethods; track m.value) {
@@ -74,7 +69,6 @@
         </button>
       </form>
 
-      <!-- Order Summary -->
       <div class="order-summary card">
         <h2><i class="fas fa-shopping-bag"></i> Đơn hàng ({{ cart.totalQuantity }} SP)</h2>
         <div class="summary-items">
@@ -89,9 +83,21 @@
           <span><i class="fas fa-shipping-fast"></i> Vận chuyển</span>
           <span class="text-success fw-bold">Miễn phí</span>
         </div>
+        @if (membership; as mem) {
+          @if (mem.discountPercent > 0) {
+            <div class="summary-row-s">
+              <span><i class="fas fa-crown text-warning"></i> Ưu đãi {{ mem.tierLabel }} (-{{ mem.discountPercent }}%)</span>
+              <span class="text-success fw-bold">-{{ formatPrice(discountAmount(cart.totalAmount)) }}</span>
+            </div>
+          }
+          <div class="summary-row-s">
+            <span><i class="fas fa-coins text-warning"></i> Điểm tích lũy nhận được</span>
+            <span class="fw-bold">+{{ pointsToEarn(cart.totalAmount) }} điểm</span>
+          </div>
+        }
         <div class="summary-total">
           <span>Tổng cộng</span>
-          <span class="price grand">{{ formatPrice(cart.totalAmount) }}</span>
+          <span class="price grand">{{ formatPrice(finalTotal(cart.totalAmount)) }}</span>
         </div>
       </div>
     </div>

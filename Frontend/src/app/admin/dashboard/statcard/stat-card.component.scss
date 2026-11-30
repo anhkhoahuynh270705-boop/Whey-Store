@@ -1,0 +1,105 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+.stat {
+  height: 100%;
+  box-sizing: border-box;
+  padding: 24px;
+  border: 1px solid var(--dash-border);
+  border-radius: var(--dash-radius);
+  background: var(--dash-card);
+  transition:
+    transform 180ms,
+    border-color 180ms;
+  position: relative;
+  overflow: hidden;
+}
+.stat:hover {
+  transform: translateY(-3px);
+  border-color: var(--dash-accent);
+}
+.revenue {
+  background: linear-gradient(125deg, var(--dash-accent-soft), transparent 75%), var(--dash-card);
+}
+.top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--dash-accent-border);
+  border-radius: 12px;
+  color: var(--dash-accent-text);
+  background: linear-gradient(145deg, var(--dash-accent-soft), transparent);
+}
+.label {
+  font-size: 13px;
+  color: var(--dash-secondary);
+  font-weight: 500;
+}
+.value {
+  margin-top: 24px;
+  font-size: clamp(24px, 2.25vw, 36px);
+  font-weight: 650;
+  letter-spacing: -1.2px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.description {
+  font-size: 12px;
+  color: var(--dash-muted);
+  margin: 8px 0 24px;
+}
+.foot {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--dash-muted);
+  border-top: 1px solid var(--dash-border);
+  padding-top: 16px;
+}
+.positive {
+  color: var(--dash-success);
+}
+.negative {
+  color: var(--dash-danger);
+}
+.skeleton {
+  background: var(--dash-skeleton);
+  border-radius: 6px;
+  animation: pulse 1.5s ease-in-out infinite;
+}
+.value-skeleton {
+  height: 40px;
+  width: 70%;
+  margin: 24px 0 8px;
+}
+.line-skeleton {
+  height: 14px;
+  width: 80%;
+  margin-bottom: 24px;
+}
+@keyframes pulse {
+  50% {
+    opacity: 0.45;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stat {
+    transition: none;
+  }
+  .stat:hover {
+    transform: none;
+  }
+  .skeleton {
+    animation: none;
+  }
+}

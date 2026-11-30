@@ -1,9 +1,5 @@
 # API Gateway - Development Configuration
 spring:
-  config:
-    import:
-      - optional:file:../../config/service-urls.yml
-
   security:
     oauth2:
       resourceserver:
@@ -15,6 +11,12 @@ spring:
       host: localhost
       port: 6379
       timeout: 2000ms
+
+app:
+  internal-api-key: ${INTERNAL_API_KEY:gymstore-email-internal-dev-key}
+
+services:
+  notification: ${NOTIFICATION_SERVICE_URL:http://localhost:8087}
 
 # Service URLs for routing
 services:

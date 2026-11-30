@@ -1,11 +1,12 @@
 package com.gymstore.inventory;
 
+import com.gymstore.common.idempotency.IdempotencyExecutor;
+
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.context.annotation.Import;
 
-/**
- * inventory-service: quản lý tồn kho, giữ/trừ/hoàn kho với distributed lock (Redisson).
- */
+@Import(IdempotencyExecutor.class)
 @SpringBootApplication
 public class InventoryServiceApplication {
 

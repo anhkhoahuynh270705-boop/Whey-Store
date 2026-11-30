@@ -15,7 +15,7 @@ import org.springframework.stereotype.Component;
 
 @Generated(
     value = "org.mapstruct.ap.MappingProcessor",
-    date = "2026-11-20T09:37:07+0700",
+    date = "2026-11-30T14:20:52+0700",
     comments = "version: 1.5.5.Final, compiler: Eclipse JDT (IDE) 3.46.200.v20261008-1115, environment: Java 25.0.4.1 (Eclipse Adoptium)"
 )
 @Component
@@ -50,12 +50,16 @@ public class OrderEventMapperImpl implements OrderEventMapper {
             return null;
         }
 
+        String email = null;
+        String fullName = null;
         String orderNumber = null;
         String userId = null;
         List<OrderItemEvent> items = null;
         BigDecimal totalAmount = null;
         String paymentMethod = null;
 
+        email = order.getUserEmail();
+        fullName = order.getUserFullName();
         orderNumber = order.getOrderNumber();
         userId = order.getUserId();
         items = orderItemListToOrderItemEventList( order.getItems() );
@@ -63,9 +67,7 @@ public class OrderEventMapperImpl implements OrderEventMapper {
         paymentMethod = order.getPaymentMethod();
 
         String orderId = String.valueOf(order.getId());
-        String email = null;
-        String fullName = null;
-        ShippingAddressEvent shippingAddress = toShippingEvent(order.getShippingAddress());
+        ShippingAddressEvent shippingAddress = toShippingEvent(order);
         Instant orderTime = java.time.Instant.now();
 
         OrderCompletedEvent orderCompletedEvent = new OrderCompletedEvent( orderId, orderNumber, userId, email, fullName, items, totalAmount, shippingAddress, paymentMethod, orderTime );
@@ -79,12 +81,16 @@ public class OrderEventMapperImpl implements OrderEventMapper {
             return null;
         }
 
+        String email = null;
+        String fullName = null;
         String orderNumber = null;
         String userId = null;
         List<OrderItemEvent> items = null;
         BigDecimal totalAmount = null;
         String cancelReason = null;
 
+        email = order.getUserEmail();
+        fullName = order.getUserFullName();
         orderNumber = order.getOrderNumber();
         userId = order.getUserId();
         items = orderItemListToOrderItemEventList( order.getItems() );
@@ -92,8 +98,6 @@ public class OrderEventMapperImpl implements OrderEventMapper {
         cancelReason = order.getCancelReason();
 
         String orderId = String.valueOf(order.getId());
-        String email = null;
-        String fullName = null;
         Instant cancelTime = java.time.Instant.now();
 
         OrderCancelledEvent orderCancelledEvent = new OrderCancelledEvent( orderId, orderNumber, userId, email, fullName, items, totalAmount, cancelReason, cancelTime );

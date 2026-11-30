@@ -11,5 +11,7 @@ public record UserAccountRow(
         String phone,
         String role,
         String status,
-        LocalDateTime createdAt
+        LocalDateTime createdAt,
+        String address,
+        String avatarUrl
 ) {}

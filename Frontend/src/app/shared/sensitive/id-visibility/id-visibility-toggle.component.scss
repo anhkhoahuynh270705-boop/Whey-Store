@@ -1,0 +1,36 @@
+:host {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 8px 12px;
+  border: 1px solid var(--clr-border, #34394a);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--clr-text-soft, #c0c5d2);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+button:hover {
+  background: var(--clr-surface-2, #191d27);
+}
+button:focus-visible {
+  outline: 2px solid var(--clr-primary-lt, #b0b3ff);
+  outline-offset: 3px;
+}
+@media (max-width: 480px) {
+  button span {
+    display: none;
+  }
+  button {
+    min-width: 40px;
+    min-height: 40px;
+  }
+}

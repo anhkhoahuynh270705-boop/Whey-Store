@@ -44,39 +44,49 @@ Whey Store is an online shop for whey and sports nutrition products. It provides
 ## 🧱 Architecture
 
 ```text
-┌───────────────────────────────────────────────────┐
+┌--------┐
 │ Angular Store · Admin · Staff                     │
-└──────────────────────┬────────────────────────────┘
+└-----------┬--------------┘
                        │ REST API
-                 ┌─────▼─────┐
-                 │ API Gateway│ ─── Keycloak
-                 └─────┬─────┘
+                 ┌--─▼--─┐
+                 │ API Gateway│ -─ Keycloak
+                 └--─┬--─┘
                        │
-    ┌──────────┬────────┼─────────┬───────────┐
+    ┌-----┬----┼----─┬-----─┐
     ▼          ▼        ▼         ▼           ▼
  Products   Inventory  Cart     Orders     Payments
                                   │            │
                              Workflow · Notifications · Reports
-    └──────────┬────────┴─────────┴───────────┘
+    └-----┬----┴----─┴-----─┘
                ▼
-       PostgreSQL · Redis · Kafka
+       PostgreSQL · Redis · Kafka · Elasticsearch
 ```
 
 **Backend services:** API Gateway, Product, Inventory, Cart, Order, Payment, Workflow, Notification, and Report. PostgreSQL stores business data; Redis supports cart storage and request rate limiting; Kafka carries events between services. Keycloak handles authentication and authorization.
 
 ## 🛠️ Technology stack
 
-| Area | Technology |
-| --- | --- |
-| Frontend | Angular 22, TypeScript, SCSS, Three.js |
-| Backend | Java 17, Spring Boot 3.2, Spring Cloud Gateway |
-| Business workflows | Camunda 7, Apache Kafka |
-| Storage and cache | PostgreSQL 16, Redis 7 |
-| Authentication | Keycloak |
-| Reporting | JasperReports |
-| Runtime and build | Docker Compose, Maven, npm |
+| Area               | Technology                                     |
+| ------------------ | ---------------------------------------------- |
+| Frontend           | Angular 22, TypeScript, SCSS, Three.js         |
+| Backend            | Java 17, Spring Boot 3.2, Spring Cloud Gateway |
+| Business workflows | Camunda 7, Apache Kafka                        |
+| Storage and cache  | PostgreSQL 16, Redis 7                         |
+| Authentication     | Keycloak                                       |
+| Reporting          | JasperReports                                  |
+| Runtime and build  | Docker Compose, Maven, npm                     |
 
 ## ⚙️ Getting started
+
+Configuration is kept in the service that owns it:
+
+- Backend: each service uses `src/main/resources/application.yml`, plus `application-dev.yml` for local runs or `application-docker.yml` for Docker. The obsolete `Backend/config` files and relative imports have been removed.
+- Docker: copy `Backend/.env.example` to `Backend/.env` and supply local credentials. Compose reads this file; Java processes launched directly from an IDE require environment variables in the run configuration.
+- Frontend: copy `Frontend/.env.example` to `Frontend/.env`. Use `API_URL` for development and `API_URL_PROD` for production. Only these public URLs are emitted into the browser bundle; shell/CI variables override the file.
+- `npm start`, `npm run start:admin`, `npm run start:staff` and the corresponding build scripts generate frontend environment files automatically. Production builds of all three portals use `environment.prod.ts`; `/api` must be routed to the gateway by the production reverse proxy.
+- Keep `Dockerfile.dev` and `docker-compose.dev.example.yml` for container debugging. They are separate from the normal service Dockerfiles.
+
+Run `npm run test:config` in `Frontend` to check environment generation.
 
 ### Requirements
 
@@ -105,7 +115,7 @@ cd Backend
 docker compose up --build
 ```
 
-Compose starts the backend services along with PostgreSQL, Redis, Kafka, Keycloak, and MailHog. The first startup may take longer while Docker downloads images and builds the services.
+Compose starts the backend services along with PostgreSQL, Redis, Kafka, Elasticsearch, Keycloak, and MailHog. Elasticsearch indexes product search fields and rebuilds the index from PostgreSQL when Product Service starts. The first startup may take longer while Docker downloads images and builds the services.
 
 ### 3. Run the frontend applications
 
@@ -131,16 +141,30 @@ npm run start:all
 
 ### Default service URLs
 
-| Service | URL |
-| --- | --- |
+| Service        | URL                     |
+| -------------- | ----------------------- |
 | Customer store | `http://localhost:4200` |
-| Admin portal | `http://localhost:4201` |
-| Staff portal | `http://localhost:4202` |
-| API Gateway | `http://localhost:8080` |
-| Keycloak | `http://localhost:8090` |
-| MailHog UI | `http://localhost:8025` |
+| Admin portal   | `http://localhost:4201` |
+| Staff portal   | `http://localhost:4202` |
+| API Gateway    | `http://localhost:8080` |
+| Elasticsearch  | `http://localhost:9200` |
+| Keycloak       | `http://localhost:8090` |
+| MailHog UI     | `http://localhost:8025` |
 
 ## 🧑‍💻 Development
+
+### Product search with Elasticsearch
+
+Product Service indexes product names, descriptions, brands, categories, flavors, prices, status, and primary images in the `gymstore_products` index. Product create, update, and delete operations update the index after the PostgreSQL transaction commits. The index is rebuilt from PostgreSQL at service startup; if Elasticsearch is unavailable, product listing falls back to PostgreSQL.
+
+Search through the existing product list API or the dedicated endpoint:
+
+```text
+GET /api/products?search=whey&categoryId=1&minPrice=100000&page=0&size=12
+GET /api/products/search?q=whey&brandId=2&maxPrice=500000
+```
+
+An administrator can rebuild the index after an outage or data repair with `POST /api/products/search/reindex` using an admin access token. The Compose Elasticsearch node has security disabled for local development; use an authenticated, secured Elasticsearch deployment before exposing it outside a development network.
 
 ### Build the frontend
 
@@ -167,31 +191,49 @@ mvn clean package
 
 Do not commit secrets or real credentials. Default values in the development configuration are intended for local use only.
 
+### Configure real email delivery
+
+The notification service uses MailHog by default in Docker. To deliver order emails to real inboxes, copy `Backend/.env.example` to `Backend/.env` and set the SMTP values for your provider. For example, a provider using STARTTLS on port 587:
+
+```dotenv
+SMTP_HOST=smtp.example.com
+SMTP_PORT=587
+SMTP_USERNAME=your-smtp-user
+SMTP_PASSWORD=your-smtp-password
+SMTP_AUTH=true
+SMTP_STARTTLS_ENABLE=true
+SMTP_STARTTLS_REQUIRED=true
+SMTP_SSL_ENABLE=false
+MAIL_FROM=verified-sender@example.com
+```
+
+Use the SMTP host, port, credentials, and verified sender supplied by your email provider. For implicit TLS on port 465, set `SMTP_SSL_ENABLE=true` and disable STARTTLS. Keep the real password only in `Backend/.env`; never commit it. Restart the notification service after changing these settings. When running the service directly on your host instead of Docker, set `SMTP_HOST=localhost` to use the local MailHog container, or provide the same real SMTP settings in the process environment.
+
 ## 📁 Project structure
 
 ```text
 .
-├── Backend/
-│   ├── api-gateway/
-│   ├── product-service/
-│   ├── inventory-service/
-│   ├── cart-service/
-│   ├── order-service/
-│   ├── payment-service/
-│   ├── workflow-service/
-│   ├── notification-service/
-│   ├── report-service/
-│   ├── db-migrations/
-│   └── docker-compose.yml
-├── Frontend/
-│   └── src/app/
-│       ├── customer/
-│       ├── admin/
-│       ├── staff/
-│       └── shared/
-└── keycloak/
-    ├── imports/
-    └── themes/
+├- Backend/
+│   ├- api-gateway/
+│   ├- product-service/
+│   ├- inventory-service/
+│   ├- cart-service/
+│   ├- order-service/
+│   ├- payment-service/
+│   ├- workflow-service/
+│   ├- notification-service/
+│   ├- report-service/
+│   ├- db-migrations/
+│   └- docker-compose.yml
+├- Frontend/
+│   └- src/app/
+│       ├- customer/
+│       ├- admin/
+│       ├- staff/
+│       └- shared/
+└- keycloak/
+    ├- imports/
+    └- themes/
 ```
 
 ## 🧭 Troubleshooting

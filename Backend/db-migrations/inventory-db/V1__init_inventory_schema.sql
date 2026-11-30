@@ -1,10 +1,3 @@
--- Inventory Database - Initial Schema
--- Version: 1
--- Description: Create tables for inventory, stock movements, and reservations
-
--- ============================================
--- Inventory Table
--- ============================================
 CREATE TABLE IF NOT EXISTS inventory (
     id BIGSERIAL PRIMARY KEY,
     product_id BIGINT NOT NULL UNIQUE,

@@ -17,7 +17,7 @@ import org.springframework.stereotype.Component;
 
 @Generated(
     value = "org.mapstruct.ap.MappingProcessor",
-    date = "2026-11-20T09:37:07+0700",
+    date = "2026-11-30T14:20:52+0700",
     comments = "version: 1.5.5.Final, compiler: Eclipse JDT (IDE) 3.46.200.v20261008-1115, environment: Java 25.0.4.1 (Eclipse Adoptium)"
 )
 @Component
@@ -85,6 +85,9 @@ public class OrderMapperImpl implements OrderMapper {
         LocalDateTime updatedAt = null;
         LocalDateTime completedAt = null;
         LocalDateTime cancelledAt = null;
+        String userFullName = null;
+        String userEmail = null;
+        String shippingDetails = null;
 
         id = order.getId();
         orderNumber = order.getOrderNumber();
@@ -100,10 +103,13 @@ public class OrderMapperImpl implements OrderMapper {
         updatedAt = order.getUpdatedAt();
         completedAt = order.getCompletedAt();
         cancelledAt = order.getCancelledAt();
+        userFullName = order.getUserFullName();
+        userEmail = order.getUserEmail();
+        shippingDetails = order.getShippingDetails();
 
         String status = order.getStatus().name();
 
-        OrderDto orderDto = new OrderDto( id, orderNumber, userId, status, totalAmount, shippingAddress, paymentMethod, processInstanceId, cancelReason, items, statusHistory, createdAt, updatedAt, completedAt, cancelledAt );
+        OrderDto orderDto = new OrderDto( id, orderNumber, userId, status, totalAmount, shippingAddress, paymentMethod, processInstanceId, cancelReason, items, statusHistory, createdAt, updatedAt, completedAt, cancelledAt, userFullName, userEmail, shippingDetails );
 
         return orderDto;
     }
@@ -117,13 +123,17 @@ public class OrderMapperImpl implements OrderMapper {
         Order order = new Order();
 
         if ( req != null ) {
+            order.setProcessInstanceId( req.processInstanceId() );
             order.setPaymentMethod( req.paymentMethod() );
             order.setShippingAddress( req.shippingAddress() );
             order.setTotalAmount( req.totalAmount() );
+            order.setUserEmail( req.userEmail() );
+            order.setUserFullName( req.userFullName() );
             order.setUserId( req.userId() );
         }
         order.setOrderNumber( orderNumber );
         order.setStatus( com.gymstore.order.enums.OrderStatus.PENDING );
+        order.setShippingDetails( shippingJson(req.shippingAddressDetail()) );
 
         return order;
     }

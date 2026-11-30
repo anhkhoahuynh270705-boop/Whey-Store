@@ -60,6 +60,9 @@ public class Product {
     @Column(name = "weight_grams")
     private Integer weightGrams;
 
+    @Column(length = 500)
+    private String weights;
+
     private String flavor;
 
     @Column(name = "serving_size")

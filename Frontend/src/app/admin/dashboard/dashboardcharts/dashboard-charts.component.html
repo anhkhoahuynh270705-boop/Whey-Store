@@ -1,0 +1,96 @@
+<div class="charts">
+  <app-chart-card
+    [title]="title()"
+    [subtitle]="subtitle()"
+    period="7 ngày gần nhất"
+  >
+    @if (loading()) {
+      <div class="chart-skeleton" role="status" aria-label="Đang tải biểu đồ"></div>
+    } @else if (error()) {
+      <p class="chart-empty">Chưa tải được dữ liệu biểu đồ.</p>
+    } @else {
+      <div class="revenue-summary">
+        <strong>{{ format(total()) }}</strong><span><i></i>{{ summaryLabel() }}</span>
+      </div>
+      <div class="plot">
+        <div class="y-axis" aria-hidden="true">
+          <span>{{ compact(max) }}</span><span>{{ compact(max / 2) }}</span
+          ><span>0</span>
+        </div>
+        <div class="bars" role="group" aria-label="Số liệu từng ngày">
+          <div class="grid-lines" aria-hidden="true"><span></span><span></span><span></span></div>
+          @for (day of days(); track day.date) {
+            <div
+              class="bar-column"
+              tabindex="0"
+              role="img"
+              [attr.aria-label]="day.label + ': ' + format(day.value)"
+            >
+              <div class="bar-track">
+                <div
+                  class="bar"
+                  [style.height.%]="(day.value / max) * 100"
+                  [class.zero]="day.value === 0"
+                ></div>
+              </div>
+              <span class="x-label">{{ day.label }}</span><span class="tooltip" role="tooltip"
+                >{{ day.label }} · {{ format(day.value) }}</span
+              >
+            </div>
+          }
+        </div>
+      </div>
+      @if (total() === 0) {
+        <p class="zero-note">Chưa có dữ liệu trong 7 ngày này.</p>
+      }
+    }
+  </app-chart-card>
+  <app-chart-card
+    title="Đơn hàng theo trạng thái"
+    subtitle="Phân bố trên toàn bộ đơn hàng"
+    period="Tất cả"
+  >
+    @if (loading()) {
+      <div
+        class="chart-skeleton donut-skeleton"
+        role="status"
+        aria-label="Đang tải trạng thái đơn hàng"
+      ></div>
+    } @else if (error()) {
+      <p class="chart-empty">Chưa tải được trạng thái đơn hàng.</p>
+    } @else {
+      <div class="donut-wrap">
+        <div class="donut" [style.background]="gradient" role="img" [attr.aria-label]="donutLabel">
+          <div class="donut-center">
+            <strong>{{ count().toLocaleString('vi-VN') }}</strong><span>Tổng đơn hàng</span>
+          </div>
+        </div>
+      </div>
+      @if (!slices().length) {
+        <p class="zero-note">Biểu đồ sẽ cập nhật khi có đơn hàng đầu tiên.</p>
+      }
+      <div class="legend">
+        @for (slice of slices(); track slice.status) {
+          <div
+            class="legend-row"
+            tabindex="0"
+            [attr.aria-label]="
+              slice.label + ': ' + slice.count + ' đơn, ' + percent(slice.percent) + '%'
+            "
+          >
+            <span class="legend-name"
+              ><i [style.background]="'var(--dash-' + slice.tone + ')'" aria-hidden="true"></i
+              >{{ slice.label }}</span
+            >
+            <span class="legend-value"
+              >{{ slice.count }} <small>{{ percent(slice.percent) }}%</small></span
+            >
+            <span class="tooltip" role="tooltip"
+              >{{ slice.label }}: {{ slice.count }} đơn ({{ percent(slice.percent) }}%)</span
+            >
+          </div>
+        }
+      </div>
+    }
+  </app-chart-card>
+</div>

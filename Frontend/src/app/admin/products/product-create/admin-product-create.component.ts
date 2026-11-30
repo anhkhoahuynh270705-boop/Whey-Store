@@ -1,4 +1,4 @@
-﻿import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { ReactiveFormsModule, FormBuilder, FormGroup, FormArray, Validators } from '@angular/forms';
@@ -24,6 +24,7 @@ export class AdminProductCreateComponent implements OnInit {
   initLoading = true;
 
   imageSlots: (string | null)[] = [null, null, null, null];
+  uploadingSlots: boolean[] = [false, false, false, false];
 
   private productsService = inject(AdminProductsService);
   private inventoryService = inject(AdminInventoryService);
@@ -70,20 +71,46 @@ export class AdminProductCreateComponent implements OnInit {
     });
   }
 
-  // ── Variants ──────────────────────────────────────────
-
   get variants(): FormArray {
     return this.form.get('variants') as FormArray;
   }
 
   newVariant(): FormGroup {
     return this.fb.group({
-      flavor: ['', Validators.required],
-      weightGrams: [null, [Validators.required, Validators.min(1)]],
+      flavors: this.fb.array([this.fb.control('', Validators.required)]),
+      weights: this.fb.array([this.fb.control(null, [Validators.required, Validators.min(1)])]),
       servingSize: [null],
       sku: ['', Validators.required],
       stock: [0, [Validators.required, Validators.min(0)]],
     });
+  }
+
+  getFlavors(variantIndex: number): FormArray {
+    return this.variants.at(variantIndex).get('flavors') as FormArray;
+  }
+
+  addFlavor(variantIndex: number): void {
+    this.getFlavors(variantIndex).push(this.fb.control('', Validators.required));
+  }
+
+  removeFlavor(variantIndex: number, flavorIndex: number): void {
+    const arr = this.getFlavors(variantIndex);
+    if (arr.length > 1) arr.removeAt(flavorIndex);
+  }
+
+  getWeights(variantIndex: number): FormArray {
+    return this.variants.at(variantIndex).get('weights') as FormArray;
+  }
+
+  addWeight(variantIndex: number): void {
+    this.getWeights(variantIndex).push(
+      this.fb.control(null, [Validators.required, Validators.min(1)]),
+    );
+  }
+
+  removeWeight(variantIndex: number, weightIndex: number): void {
+    const arr = this.getWeights(variantIndex);
+    if (arr.length > 1) arr.removeAt(weightIndex);
   }
 
   addVariant(): void {
@@ -99,25 +126,37 @@ export class AdminProductCreateComponent implements OnInit {
     return this.variants.at(i).get(field);
   }
 
-  // ── Images ────────────────────────────────────────────
-
   triggerFilePick(index: number): void {
     (document.getElementById(`img-input-${index}`) as HTMLInputElement)?.click();
   }
 
   onFilePicked(event: Event, index: number): void {
-    const file = (event.target as HTMLInputElement).files?.[0];
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
     if (!file) return;
     if (!file.type.startsWith('image/')) {
       this.toast.error('Chỉ chấp nhận file ảnh');
       return;
     }
-    const reader = new FileReader();
-    reader.onload = () => {
-      this.imageSlots[index] = reader.result as string;
-      this.cdr.markForCheck();
-    };
-    reader.readAsDataURL(file);
+    if (file.size > 10 * 1024 * 1024) {
+      this.toast.error('Kích thước ảnh tối đa là 10MB');
+      return;
+    }
+    this.uploadingSlots[index] = true;
+    this.cdr.markForCheck();
+    this.productsService.uploadImage(file).subscribe({
+      next: (res) => {
+        this.imageSlots[index] = res.url;
+        this.uploadingSlots[index] = false;
+        this.toast.success('Đã tải ảnh lên Cloudinary');
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        this.uploadingSlots[index] = false;
+        this.cdr.markForCheck();
+      },
+    });
   }
 
   removeImage(index: number, event: MouseEvent): void {
@@ -130,8 +169,6 @@ export class AdminProductCreateComponent implements OnInit {
     return this.form.get(name);
   }
 
-  // ── Submit ────────────────────────────────────────────
-
   submit(): void {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
@@ -139,13 +176,18 @@ export class AdminProductCreateComponent implements OnInit {
     }
     this.loading = true;
     const v = this.form.value;
-
-    // Dùng variant đầu tiên làm giá trị mặc định cho product-level fields
     const firstVariant = v.variants[0];
 
     const images = this.imageSlots
       .map((url, i) => (url ? { id: null, imageUrl: url, isPrimary: i === 0 } : null))
       .filter(Boolean) as { id: null; imageUrl: string; isPrimary: boolean }[];
+
+    const firstFlavors = (firstVariant.flavors as string[])
+      .map((x) => (x ?? '').trim())
+      .filter(Boolean);
+    const firstWeights = (firstVariant.weights as (number | null)[])
+      .map((x) => (x !== null && x !== undefined ? Number(x) : null))
+      .filter((x): x is number => x !== null && x > 0);
 
     const productPayload = {
       name: v.name,
@@ -155,8 +197,9 @@ export class AdminProductCreateComponent implements OnInit {
       brandId: Number(v.brandId),
       price: Number(v.price),
       salePrice: v.salePrice ? Number(v.salePrice) : null,
-      weightGrams: firstVariant.weightGrams ? Number(firstVariant.weightGrams) : null,
-      flavor: firstVariant.flavor || null,
+      weightGrams: firstWeights[0] ?? null,
+      weights: firstWeights.length > 0 ? firstWeights.join(', ') : null,
+      flavor: firstFlavors.length > 0 ? firstFlavors.join(', ') : null,
       servingSize: firstVariant.servingSize ? Number(firstVariant.servingSize) : null,
       status: v.status,
       images,
@@ -164,7 +207,6 @@ export class AdminProductCreateComponent implements OnInit {
 
     this.productsService.createProduct(productPayload).subscribe({
       next: (product) => {
-        // Tạo inventory item cho từng variant song song
         const inventoryRequests = v.variants.map((variant: any) =>
           this.inventoryService.createItem(product.id, variant.sku.trim(), Number(variant.stock)),
         );

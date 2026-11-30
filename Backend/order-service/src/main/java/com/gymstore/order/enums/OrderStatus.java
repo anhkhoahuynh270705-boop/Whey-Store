@@ -1,9 +1,11 @@
 package com.gymstore.order.enums;
 
 public enum OrderStatus {
-    PENDING,   
-    RESERVED,   
-    PAID,       
-    COMPLETED,   
-    CANCELLED   
+    PENDING,
+    RESERVED,
+    PAID,
+    AWAITING_DELIVERY,
+    COMPLETED,
+    CANCELLED,
+    PAYMENT_FAILED
 }

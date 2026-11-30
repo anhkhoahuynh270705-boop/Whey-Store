@@ -5,6 +5,7 @@ export interface CartItem {
   salePrice: number | null;
   quantity: number;
   imageUrl: string | null;
+  availableQty?: number | null;
 }
 
 export interface CartDto {

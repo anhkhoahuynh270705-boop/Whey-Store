@@ -1,71 +1,94 @@
-<div class="staff-page">
-  <div class="page-header">
-    <h1>Dashboard nhân viên</h1>
-    <span class="text-muted small">Cần xử lý hôm nay</span>
-  </div>
-
-  <div class="stats-row">
-    <div class="stat-card">
-      <span class="stat-icon"><i class="fas fa-clock"></i></span>
-      <div class="stat-value">{{ stats.pending }}</div>
-      <div class="stat-label">Chờ xử lý</div>
-    </div>
-    <div class="stat-card">
-      <span class="stat-icon"><i class="fas fa-lock"></i></span>
-      <div class="stat-value">{{ stats.reserved }}</div>
-      <div class="stat-label">Đã giữ hàng</div>
-    </div>
-    <div class="stat-card">
-      <span class="stat-icon"><i class="fas fa-check-circle"></i></span>
-      <div class="stat-value">{{ stats.completed }}</div>
-      <div class="stat-label">Hoàn thành</div>
-    </div>
-    <div class="stat-card">
-      <span class="stat-icon"><i class="fas fa-boxes"></i></span>
-      <div class="stat-value">{{ stats.inventory }}</div>
-      <div class="stat-label">Mặt hàng kho</div>
-    </div>
-  </div>
-
-  <div class="table-card">
-    <div class="table-toolbar">
-      <span class="toolbar-title">Đơn cần xử lý</span>
-      <a routerLink="/orders" class="btn btn-sm">Xem tất cả đơn </a>
-    </div>
-    @if (loading) {
-      <div class="loading-state">Đang tải...</div>
-    } @else if (pendingOrders.length === 0) {
-      <div class="empty-state">
-        <span class="empty-icon"><i class="fas fa-check-double"></i></span>
-        <span class="empty-title">Không có đơn chờ xử lý</span>
+<div class="dashboard">
+  <div class="dashboard-inner">
+    <header class="dashboard-header">
+      <div>
+        <div class="eyebrow"><span></span> GAINOVA / VẬN HÀNH</div>
+        <h1>Dashboard<span class="title-dot">.</span></h1>
+        <p>Tổng quan quy trình duyệt và xử lý đơn hàng</p>
       </div>
-    } @else {
-      <div class="table-scroll">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>Mã đơn</th>
-              <th class="td-right">Tổng tiền</th>
-              <th class="td-center">Trạng thái</th>
-              <th>Ngày đặt</th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (o of pendingOrders; track o.id) {
-              <tr>
-                <td class="td-primary">{{ o.orderNumber }}</td>
-                <td class="td-price td-right">{{ formatPrice(o.totalAmount) }}</td>
-                <td class="td-center">
-                  <span [class]="statusClass(o.status)">{{ o.status }}</span>
-                </td>
-                <td class="td-muted">{{ formatDate(o.createdAt) }}</td>
-                <td><a [routerLink]="['/orders', o.id]" class="btn btn-sm">Xử lý</a></td>
-              </tr>
-            }
-          </tbody>
-        </table>
+      <div class="greeting">
+        <span
+          >Xin chào, <strong>{{ name }}</strong></span
+        ><time>{{ today }}</time>
+      </div>
+    </header>
+    <div class="section-heading">
+      <div>
+        <span class="section-marker"></span>
+        <h2>Công việc cần theo dõi</h2>
+      </div>
+      <button
+        class="refresh"
+        (click)="load()"
+        [disabled]="busy"
+        aria-label="Làm mới dashboard staff"
+      >
+        <i class="fas fa-rotate-right" aria-hidden="true"></i> Làm mới
+      </button>
+    </div>
+    @if (errors.orders || errors.inventory) {
+      <div class="error-notice" role="status">
+        Một số dữ liệu chưa tải được. Vui lòng bấm Làm mới để thử lại.
       </div>
     }
+    <section class="kpi-grid" aria-label="Tổng quan xử lý đơn hàng">
+      <app-stat-card
+        label="Chờ thanh toán"
+        icon="fas fa-clock"
+        [value]="stats.pending"
+        description="Đang chờ hệ thống xác nhận"
+        [loading]="loading.orders"
+        [error]="errors.orders"
+      />
+      <app-stat-card
+        label="Chờ xử lý giao hàng"
+        icon="fas fa-clipboard-check"
+        [value]="stats.ready"
+        description="Đơn đủ điều kiện để xử lý"
+        [loading]="loading.orders"
+        [error]="errors.orders"
+      />
+      <app-stat-card
+        label="Đã hoàn tất"
+        icon="fas fa-circle-check"
+        [value]="stats.completed"
+        description="Đơn đã giao thành công"
+        [loading]="loading.orders"
+        [error]="errors.orders"
+      />
+      <app-stat-card
+        label="Mặt hàng tồn kho"
+        icon="fas fa-layer-group"
+        [value]="stats.inventory"
+        description="Tra cứu tồn kho phục vụ duyệt đơn"
+        [loading]="loading.inventory"
+        [error]="errors.inventory"
+      />
+    </section>
+    <app-dashboard-charts
+      title="Đơn hàng 7 ngày gần nhất"
+      subtitle="Theo ngày khách đặt hàng"
+      summaryLabel="Đơn mới tiếp nhận"
+      [currency]="false"
+      [days]="metrics.days"
+      [slices]="metrics.statuses"
+      [total]="weekOrders"
+      [count]="orderCount"
+      [loading]="loading.orders"
+      [error]="errors.orders"
+    />
+    <div class="workflow-note">
+      <strong>Quy trình xử lý:</strong> Kiểm tra đơn → Chuẩn bị và giao hàng → Xác nhận hoàn tất.<br />
+      Đơn COD được xử lý ngay khi sẵn sàng. VNPAY và chuyển khoản phải được hệ thống xác nhận thanh
+      toán trước khi giao hàng.
+    </div>
+    <app-recent-orders-table
+      title="Đơn hàng cần xử lý"
+      description="Ưu tiên đơn chờ lâu nhất; bấm mã đơn để kiểm tra và xử lý"
+      emptyMessage="Hiện không có đơn đủ điều kiện giao hàng đang chờ xử lý."
+      [orders]="pendingOrders"
+      [loading]="loading.orders"
+      [error]="errors.orders"
+    />
   </div>
 </div>

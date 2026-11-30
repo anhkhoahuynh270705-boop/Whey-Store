@@ -63,7 +63,6 @@
   border-radius: var(--r-xl, 16px);
   padding: 28px;
   margin-bottom: 28px;
-  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.04);
 }
 
 /* 
@@ -90,13 +89,10 @@
   border: 1px solid var(--clr-border);
   background: var(--clr-surface-2);
   cursor: zoom-in;
-  transition:
-    border-color var(--t-base),
-    box-shadow var(--t-base);
+  transition: border-color var(--t-base);
 
   &:hover {
     border-color: rgba(255, 107, 26, 0.4);
-    box-shadow: 0 8px 24px rgba(255, 107, 26, 0.08);
     .zoom-hint {
       opacity: 1;
     }
@@ -148,7 +144,6 @@
   letter-spacing: 0.04em;
   padding: 4px 10px;
   border-radius: var(--r-sm);
-  box-shadow: 0 4px 12px rgba(255, 107, 26, 0.4);
   display: flex;
   align-items: center;
   gap: 4px;
@@ -198,8 +193,7 @@
   cursor: pointer;
   transition:
     border-color var(--t-fast),
-    transform var(--t-fast),
-    box-shadow var(--t-fast);
+    transform var(--t-fast);
 
   &:hover {
     transform: translateY(-2px);
@@ -207,7 +201,6 @@
 
   &.active {
     border-color: var(--clr-primary);
-    box-shadow: 0 0 0 2px rgba(255, 107, 26, 0.35);
     transform: scale(1.02);
 
     .thumb-label {
@@ -439,7 +432,6 @@
     background: rgba(255, 107, 26, 0.09);
     color: var(--clr-primary);
     font-weight: 700;
-    box-shadow: 0 0 0 2px rgba(255, 107, 26, 0.2);
 
     .check-icon {
       opacity: 1;
@@ -568,6 +560,16 @@
   .text-success {
     color: var(--clr-success, #10b981);
   }
+
+  &.text-danger {
+    color: var(--clr-danger, #ef4444);
+    font-weight: 600;
+  }
+
+  &.text-warning {
+    color: #f59e0b;
+    font-weight: 600;
+  }
 }
 
 /* ---- CTA Buttons (Thêm vào giỏ & Mua ngay) ---- */
@@ -597,7 +599,6 @@
 
   &:hover:not(:disabled) {
     transform: translateY(-2px);
-    box-shadow: 0 4px 16px rgba(255, 107, 26, 0.2);
   }
   &:disabled {
     opacity: 0.4;
@@ -624,11 +625,9 @@
   justify-content: center;
   gap: 10px;
   transition: all var(--t-fast);
-  box-shadow: 0 4px 18px rgba(255, 107, 26, 0.35);
 
   &:hover:not(:disabled) {
     transform: translateY(-2px);
-    box-shadow: 0 8px 25px rgba(255, 107, 26, 0.5);
   }
   &:disabled {
     opacity: 0.4;
@@ -688,9 +687,7 @@
   }
 }
 
-/* ===================================================
-   PHÍA DƯỚI: THÔNG SỐ, XUẤT XỨ & MÔ TẢ CHI TIẾT
-   =================================================== */
+/* PHÍA DƯỚI: THÔNG SỐ, XUẤT XỨ & MÔ TẢ CHI TIẾT*/
 .product-bottom {
   display: flex;
   flex-direction: column;
@@ -702,7 +699,6 @@
   border: 1px solid var(--clr-border);
   border-radius: var(--r-xl, 16px);
   overflow: hidden;
-  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.04);
 }
 
 .info-card-header {

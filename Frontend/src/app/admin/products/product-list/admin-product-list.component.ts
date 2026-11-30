@@ -1,24 +1,26 @@
-﻿import { Component, OnInit, OnDestroy, inject, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, OnDestroy, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, NavigationEnd } from '@angular/router';
-import { FormsModule } from '@angular/forms';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { ConfirmDialogService } from '../../../shared/confirm/service/confirm-dialog.service';
 import { PageResponse, ProductListItem } from '../model/product.model';
 import { Subscription, filter } from 'rxjs';
 import { AdminProductsService } from '../service/products.service';
 import { ToastService } from '../../../shared/toast/service/toast.service';
+import { formatPrice } from '../../../shared/helper/format.helper';
 
 @Component({
   selector: 'app-admin-product-list',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, ReactiveFormsModule],
   templateUrl: './admin-product-list.component.html',
   styleUrl: './admin-product-list.component.scss',
 })
 export class AdminProductListComponent implements OnInit, OnDestroy {
+  readonly formatPrice = formatPrice;
   data: PageResponse<ProductListItem> | null = null;
   loading = true;
-  search = '';
+  searchControl = new FormControl('', { nonNullable: true });
   togglingId: number | null = null;
 
   private productsService = inject(AdminProductsService);
@@ -111,13 +113,9 @@ export class AdminProductListComponent implements OnInit, OnDestroy {
     });
   }
 
-  formatPrice(p: number): string {
-    return new Intl.NumberFormat('vi-VN').format(p) + ' ₫';
-  }
-
   get filtered(): ProductListItem[] {
     if (!this.data) return [];
-    const q = this.search.toLowerCase();
+    const q = this.searchControl.value.toLowerCase();
     return this.data.content.filter(
       (p) => !q || p.name.toLowerCase().includes(q) || p.brandName.toLowerCase().includes(q),
     );

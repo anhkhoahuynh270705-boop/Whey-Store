@@ -23,29 +23,55 @@ public class WorkflowClient {
     private final RestClient workflowRestClient;
 
     public WorkflowClient(@Value("${workflow-service.url:http://localhost:8086}") String baseUrl) {
-        this.workflowRestClient = RestClient.builder().baseUrl(baseUrl).build();
+        this.workflowRestClient = com.gymstore.common.http.InternalRestClient.create(baseUrl);
     }
 
-    public CheckoutResponse startPurchaseProcess(CheckoutRequest request) {
+    public CheckoutResponse startPurchaseProcess(CheckoutRequest request, String idempotencyKey) {
         Map<String, Object> body = new HashMap<>();
         body.put("cartId", request.cartId());
         body.put("userId", JwtUser.userId());
-        body.put("userEmail", JwtUser.email());
-        body.put("userFullName", JwtUser.fullName());
+        body.put("email", JwtUser.email());
+        body.put("fullName", JwtUser.fullName());
         body.put("shippingAddress", request.shippingAddress().toOneLine());
         body.put("shippingAddressDetail", request.shippingAddress());
         body.put("paymentMethod", request.paymentMethod());
         body.put("items", request.items());
+        body.put("idempotencyKey", idempotencyKey);
 
         try {
             return workflowRestClient.post()
-                    .uri("/api/workflow/purchase/start")
+                    .uri("/internal/workflow/purchase/start")
                     .body(body)
                     .retrieve()
                     .body(CheckoutResponse.class);
+        } catch (org.springframework.web.client.HttpClientErrorException ex) {
+            throw new com.gymstore.common.exception.BusinessException(ex.getStatusCode().value(),
+                    "Yêu cầu checkout không hợp lệ hoặc khóa đã được dùng với nội dung khác");
         } catch (RestClientException ex) {
             log.error("Không thể gọi workflow-service: {}", ex.getMessage());
             throw new ServiceUnavailableException("Không thể khởi động quy trình đặt hàng, vui lòng thử lại");
+        }
+    }
+    public CheckoutResponse recover(String key) {
+        try {
+            return workflowRestClient.get().uri(builder -> builder.path("/internal/workflow/purchase/attempt/{key}")
+                    .queryParam("userId", JwtUser.userId()).build(key)).retrieve().body(CheckoutResponse.class);
+        } catch (org.springframework.web.client.HttpClientErrorException ex) {
+            throw new com.gymstore.common.exception.BusinessException(ex.getStatusCode().value(), "Chưa ghi nhận yêu cầu đặt hàng");
+        } catch (RestClientException ex) {
+            throw new ServiceUnavailableException("Tạm thời chưa thể kiểm tra yêu cầu đặt hàng");
+        }
+    }
+
+    public Map<String, Object> getStatus(String processId) {
+        try {
+            return workflowRestClient.get().uri(builder -> builder.path("/internal/workflow/process/{id}")
+                    .queryParam("userId", JwtUser.userId()).build(processId)).retrieve()
+                    .body(new org.springframework.core.ParameterizedTypeReference<Map<String, Object>>() {});
+        } catch (org.springframework.web.client.HttpClientErrorException ex) {
+            throw new com.gymstore.common.exception.BusinessException(ex.getStatusCode().value(), "Không thể xem trạng thái đơn hàng");
+        } catch (RestClientException ex) {
+            throw new ServiceUnavailableException("Tạm thời chưa thể kiểm tra trạng thái đơn hàng");
         }
     }
 }

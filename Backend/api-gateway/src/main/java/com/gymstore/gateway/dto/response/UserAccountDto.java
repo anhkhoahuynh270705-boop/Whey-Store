@@ -1,22 +1,22 @@
 package com.gymstore.gateway.dto.response;
 
 import com.gymstore.gateway.enums.UserRole;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
 
-@Data
-@Builder
-@NoArgsConstructor
-@AllArgsConstructor
-public class UserAccountDto {
-    private String   id;
-    private String   username;
-    private String   email;
-    private String   fullName;
-    private String   phone;
-    private UserRole role;
-    private String   status;
-    private String   createdAt;
+public record UserAccountDto(
+        String id,
+        String username,
+        String email,
+        String fullName,
+        String phone,
+        UserRole role,
+        String status,
+        String createdAt,
+        String address,
+        String avatarUrl
+) {
+    @com.fasterxml.jackson.annotation.JsonProperty("userId")
+    public String userId() { return id; }
+
+    @com.fasterxml.jackson.annotation.JsonProperty("phoneNumber")
+    public String phoneNumber() { return phone; }
 }

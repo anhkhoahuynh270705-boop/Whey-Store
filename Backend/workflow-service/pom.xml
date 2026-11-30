@@ -11,6 +11,8 @@
     <artifactId>workflow-service</artifactId>
     <name>GymStore Workflow Service</name>
     <dependencies>
+        <dependency><groupId>org.testcontainers</groupId><artifactId>postgresql</artifactId><scope>test</scope></dependency>
+        <dependency><groupId>org.flywaydb</groupId><artifactId>flyway-core</artifactId></dependency>
         <!-- Camunda 7 Spring Boot starter (REST + Webapp Cockpit/Tasklist) -->
      <dependency>
             <groupId>org.camunda.bpm.springboot</groupId>

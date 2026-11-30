@@ -7,17 +7,18 @@
   overflow: hidden;
   border-bottom: 1px solid var(--clr-border);
 
-  /* Mesh-style dark background (no linear gradient!) */
+  /* Modern rich dark mesh background with warm accents */
   background:
-    radial-gradient(ellipse 80% 60% at 70% 50%, rgba(255, 107, 26, 0.07) 0%, transparent 70%),
-    radial-gradient(ellipse 60% 80% at 20% 80%, rgba(56, 189, 248, 0.05) 0%, transparent 70%),
-    var(--clr-bg);
+    radial-gradient(ellipse 70% 55% at 75% 45%, rgba(255, 107, 26, 0.16) 0%, transparent 65%),
+    radial-gradient(ellipse 65% 65% at 20% 30%, rgba(56, 189, 248, 0.1) 0%, transparent 60%),
+    radial-gradient(ellipse 80% 80% at 50% 100%, rgba(255, 107, 26, 0.06) 0%, transparent 70%),
+    linear-gradient(180deg, #101620 0%, #080c10 100%);
 }
 
 .hero-content {
   position: relative;
-  z-index: 2;
-  max-width: 550px;
+  z-index: 5;
+  max-width: 580px;
   padding: var(--sp-2xl) var(--sp-lg);
   margin-left: 4rem;
   animation: slideInLeft 600ms cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
@@ -72,37 +73,58 @@
   }
 }
 
+/* ===== STORE STATS ===== */
+.store-stats {
+  padding: var(--sp-2xl) 0;
+  background: linear-gradient(180deg, rgba(17, 24, 32, 0.75) 0%, rgba(8, 12, 16, 0.95) 100%);
+  border-bottom: 1px solid var(--clr-border);
+  position: relative;
+  z-index: 2;
+}
+
 .hero-stats {
   display: flex;
+  justify-content: center;
   align-items: center;
-  gap: var(--sp-lg);
+  gap: clamp(2rem, 6vw, 5rem);
   flex-wrap: wrap;
 }
 
 .stat {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+  min-width: 140px;
 }
 
 .stat-num {
   font-family: 'Barlow', sans-serif;
-  font-size: 1.9rem;
+  font-size: clamp(2.8rem, 5.5vw, 4.2rem);
   font-weight: 900;
   color: var(--clr-primary);
   line-height: 1;
+  letter-spacing: -0.02em;
+  text-shadow: 0 0 24px rgba(255, 107, 26, 0.35);
 }
 
 .stat-label {
-  font-size: 12px;
-  color: var(--clr-text-muted);
-  letter-spacing: 0.03em;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--clr-text-soft);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 .stat-divider {
   width: 1px;
-  height: 36px;
-  background: var(--clr-border);
+  height: 56px;
+  background: linear-gradient(180deg, transparent 0%, var(--clr-border-soft) 50%, transparent 100%);
+
+  @media (max-width: 640px) {
+    display: none;
+  }
 }
 
 /* Scroll hint */

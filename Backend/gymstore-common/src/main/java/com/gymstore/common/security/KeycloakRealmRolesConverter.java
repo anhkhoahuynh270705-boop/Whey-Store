@@ -27,11 +27,13 @@ public class KeycloakRealmRolesConverter implements Converter<Jwt, Collection<Gr
         return roleCollection.stream()
                 .map(Object::toString)
                 .filter(r -> !r.isBlank())
-                .map(r -> (GrantedAuthority) new SimpleGrantedAuthority("ROLE_" + r))
+                .map(r -> (GrantedAuthority) new SimpleGrantedAuthority("ROLE_" + r.toUpperCase()))
                 .collect(Collectors.toList());
     }
 
-    /** Trả về JwtAuthenticationConverter cho servlet resource server. */
+    /**
+     * Trả về JwtAuthenticationConverter cho servlet resource server.
+     */
     public static Converter<Jwt, AbstractAuthenticationToken> forServlet() {
         JwtAuthenticationConverter conv = new JwtAuthenticationConverter();
         conv.setJwtGrantedAuthoritiesConverter(new KeycloakRealmRolesConverter());

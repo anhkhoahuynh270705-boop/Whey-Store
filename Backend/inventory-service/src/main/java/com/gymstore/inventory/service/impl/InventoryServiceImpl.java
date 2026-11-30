@@ -1,245 +1,174 @@
 package com.gymstore.inventory.service.impl;
 
-import com.gymstore.common.contract.ReserveItem;
-import com.gymstore.common.contract.ReserveRequest;
-import com.gymstore.common.contract.ReserveResult;
-import com.gymstore.common.contract.StockActionRequest;
-import com.gymstore.common.contract.StockActionResult;
+import com.gymstore.common.contract.*;
 import com.gymstore.common.exception.ConflictException;
 import com.gymstore.common.exception.ResourceNotFoundException;
+import com.gymstore.common.idempotency.IdempotencyExecutor;
 import com.gymstore.inventory.dto.request.CreateInventoryItemRequest;
 import com.gymstore.inventory.dto.response.InventoryItemDto;
 import com.gymstore.inventory.entity.InventoryItem;
-import com.gymstore.inventory.entity.StockMovement;
 import com.gymstore.inventory.entity.StockReservation;
 import com.gymstore.inventory.enums.ReservationStatus;
 import com.gymstore.inventory.enums.StockMovementType;
 import com.gymstore.inventory.mapper.InventoryMapper;
-import com.gymstore.inventory.repository.InventoryItemRepository;
-import com.gymstore.inventory.repository.StockMovementRepository;
-import com.gymstore.inventory.repository.StockReservationRepository;
+import com.gymstore.inventory.repository.*;
 import com.gymstore.inventory.service.IInventoryService;
-import org.redisson.api.RLock;
-import org.redisson.api.RedissonClient;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.dao.OptimisticLockingFailureException;
+
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
+import lombok.experimental.FieldDefaults;
+
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.support.TransactionTemplate;
+import org.springframework.transaction.annotation.Transactional;
+import java.util.*;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.concurrent.TimeUnit;
-
-/**
- * Implementation của inventory service với distributed lock và optimistic
- * locking.
- */
 @Service
+@RequiredArgsConstructor
+@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class InventoryServiceImpl implements IInventoryService {
 
-    private static final Logger log = LoggerFactory.getLogger(InventoryServiceImpl.class);
-    private static final long LOCK_WAIT_SECONDS = 3;
-    private static final long LOCK_LEASE_SECONDS = 10;
-    private static final int OPTIMISTIC_RETRY = 3;
-
-    private final InventoryItemRepository itemRepository;
-    private final StockReservationRepository reservationRepository;
-    private final StockMovementRepository movementRepository;
-    private final RedissonClient redisson;
-    private final TransactionTemplate txTemplate;
-    private final InventoryMapper mapper;
-
-    public InventoryServiceImpl(InventoryItemRepository itemRepository,
-            StockReservationRepository reservationRepository,
-            StockMovementRepository movementRepository,
-            RedissonClient redisson,
-            TransactionTemplate txTemplate,
-            InventoryMapper mapper) {
-        this.itemRepository = itemRepository;
-        this.reservationRepository = reservationRepository;
-        this.movementRepository = movementRepository;
-        this.redisson = redisson;
-        this.txTemplate = txTemplate;
-        this.mapper = mapper;
-    }
+    InventoryItemRepository itemRepository;
+    StockReservationRepository reservationRepository;
+    StockMovementRepository movementRepository;
+    InventoryMapper mapper;
+    IdempotencyExecutor idempotency;
+    JdbcTemplate jdbc;
 
     @Override
     public List<InventoryItemDto> list() {
-        return itemRepository.findAllByOrderByProductIdAsc().stream()
-                .map(mapper::toDto)
-                .toList();
+        return itemRepository.findAllByOrderByProductIdAsc().stream().map(mapper::toDto).toList();
     }
 
     @Override
     public InventoryItemDto getByProductId(Long productId) {
-        return itemRepository.findByProductId(productId)
-                .map(mapper::toDto)
-                .orElseThrow(() -> new ResourceNotFoundException("Tồn kho", productId));
+        return mapper.toDto(itemRepository.findByProductId(productId)
+                .orElseThrow(() -> new ResourceNotFoundException("Tồn kho", productId)));
     }
 
     @Override
+    @Transactional
     public InventoryItemDto createItem(CreateInventoryItemRequest req) {
         if (itemRepository.existsByProductId(req.productId())) {
-            throw new ConflictException("Đã tồn tại dòng kho cho sản phẩm " + req.productId());
+            throw new ConflictException("Sản phẩm đã có tồn kho");
         }
-        InventoryItem item = mapper.toEntity(req);
+        return mapper.toDto(itemRepository.save(mapper.toEntity(req)));
+    }
+
+    @Override
+    @Transactional
+    public InventoryItemDto addStock(Long productId, int delta) {
+        InventoryItem item = lockItem(productId);
+        item.setAvailableQty(Math.addExact(item.getAvailableQty(), delta));
+        if (item.getAvailableQty() < 0) {
+            throw new ConflictException("Tồn kho không được âm");
+        }
         return mapper.toDto(itemRepository.save(item));
     }
 
     @Override
-    public InventoryItemDto addStock(Long productId, int delta) {
-        return executeWithLock(productId, () -> {
-            InventoryItem item = itemRepository.findByProductId(productId)
-                    .orElseThrow(() -> new ResourceNotFoundException("Tồn kho", productId));
-            item.setAvailableQty(item.getAvailableQty() + delta);
-            return mapper.toDto(itemRepository.save(item));
-        });
-    }
-
-    @Override
     public ReserveResult reserve(ReserveRequest request) {
-        String orderId = request.orderId();
-        List<ReserveItem> insufficient = new ArrayList<>();
-
+        if (request.orderId() == null || request.orderId().isBlank() || request.items() == null || request.items().isEmpty()) {
+            throw new ConflictException("Yêu cầu giữ hàng không hợp lệ");
+        }
+        Set<Long> ids = new HashSet<>();
         for (ReserveItem item : request.items()) {
-            boolean ok = reserveOne(orderId, item);
-            if (!ok) {
-                insufficient.add(item);
+            if (item.productId() == null || item.quantity() <= 0 || !ids.add(item.productId())) {
+                throw new ConflictException("Sản phẩm hoặc số lượng giữ hàng không hợp lệ");
             }
         }
-
-        if (!insufficient.isEmpty()) {
-            rollbackReserve(orderId);
-            return new ReserveResult(false,
-                    "Không đủ hàng cho " + insufficient.size() + " dòng",
-                    insufficient);
-        }
-        log.info("Đặt giữ hàng thành công cho đơn {}", orderId);
-        return new ReserveResult(true, "OK", List.of());
-    }
-
-    private boolean reserveOne(String orderId, ReserveItem item) {
-        return executeWithLock(item.productId(), () -> {
-            for (int attempt = 1; attempt <= OPTIMISTIC_RETRY; attempt++) {
-                try {
-                    return txTemplate.execute(status -> doReserve(orderId, item));
-                } catch (OptimisticLockingFailureException e) {
-                    log.warn("Optimistic lock conflict khi reserve {} (lần {})", item.productId(), attempt);
-                    if (attempt == OPTIMISTIC_RETRY) {
-                        throw new ConflictException("Xung đột tồn kho, vui lòng thử lại");
-                    }
+        List<ReserveItem> items = request.items().stream().sorted(Comparator.comparing(ReserveItem::productId)).toList();
+        return idempotency.execute("inventory-reserve", request.orderId(), items, ReserveResult.class, () -> {
+            lockOperation(request.orderId());
+            // Import an existing reservation safely when resuming a pre-upgrade workflow.
+            List<StockReservation> old = reservationRepository.findByOrderId(request.orderId());
+            if (!old.isEmpty()) {
+                Map<Long, Integer> quantities = new TreeMap<>();
+                old.forEach(r -> quantities.merge(r.getProductId(), r.getQuantity(), Integer::sum));
+                Map<Long, Integer> expected = new TreeMap<>();
+                items.forEach(i -> expected.put(i.productId(), i.quantity()));
+                if (!quantities.equals(expected)) {
+                    throw new ConflictException("Reservation cũ không khớp yêu cầu");
+                }
+                boolean active = old.stream().noneMatch(r -> r.getStatus() == ReservationStatus.RELEASED);
+                return new ReserveResult(active, active ? "OK" : "Reservation đã hoàn", List.of());
+            }
+            // All products are locked in one deterministic order and one transaction.
+            Map<Long, InventoryItem> inventory = new LinkedHashMap<>();
+            List<ReserveItem> insufficient = new ArrayList<>();
+            for (ReserveItem item : items) {
+                InventoryItem inv = lockItem(item.productId());
+                inventory.put(item.productId(), inv);
+                if (inv.getAvailableQty() < item.quantity()) {
+                    insufficient.add(item);
                 }
             }
-            return false;
+            if (!insufficient.isEmpty()) {
+                return new ReserveResult(false, "Không đủ hàng", insufficient);
+            }
+            for (ReserveItem item : items) {
+                InventoryItem inv = inventory.get(item.productId());
+                inv.setAvailableQty(inv.getAvailableQty() - item.quantity());
+                inv.setReservedQty(Math.addExact(inv.getReservedQty(), item.quantity()));
+                itemRepository.save(inv);
+                reservationRepository.save(mapper.toReservation(request.orderId(), item));
+                movementRepository.save(mapper.toStockMovement(item.productId(), request.orderId(), item.quantity(), StockMovementType.RESERVE));
+            }
+            return new ReserveResult(true, "OK", List.of());
         });
-    }
-
-    private Boolean doReserve(String orderId, ReserveItem item) {
-        InventoryItem inv = itemRepository.findByProductId(item.productId())
-                .orElseThrow(() -> new ConflictException("Chưa khai báo tồn kho cho sản phẩm " + item.productId()));
-        if (inv.getAvailableQty() < item.quantity()) {
-            log.debug("Không đủ hàng product {}: cần {}, còn {}", item.productId(), item.quantity(), inv.getAvailableQty());
-            return false;
-        }
-        inv.setAvailableQty(inv.getAvailableQty() - item.quantity());
-        inv.setReservedQty(inv.getReservedQty() + item.quantity());
-        itemRepository.save(inv);
-
-        StockReservation reservation = mapper.toReservation(orderId, item);
-        reservationRepository.save(reservation);
-
-        movementRepository.save(mapper.toStockMovement(item.productId(), orderId, item.quantity(), StockMovementType.RESERVE));
-        return true;
-    }
-
-    private void rollbackReserve(String orderId) {
-        List<StockReservation> reserved = reservationRepository.findByOrderIdAndStatus(orderId, ReservationStatus.RESERVED);
-        for (StockReservation r : reserved) {
-            executeWithLock(r.getProductId(), () -> {
-                txTemplate.executeWithoutResult(status -> {
-                    InventoryItem inv = itemRepository.findByProductId(r.getProductId())
-                            .orElseThrow(() -> new ConflictException("Tồn kho thiếu cho " + r.getProductId()));
-                    inv.setAvailableQty(inv.getAvailableQty() + r.getQuantity());
-                    inv.setReservedQty(inv.getReservedQty() - r.getQuantity());
-                    itemRepository.save(inv);
-                    r.setStatus(ReservationStatus.RELEASED);
-                    reservationRepository.save(r);
-                    movementRepository.save(mapper.toStockMovement(r.getProductId(), orderId, r.getQuantity(), StockMovementType.RELEASE));
-                });
-                return null;
-            });
-        }
-        log.info("Đã hoàn {} reservation của đơn {}", reserved.size(), orderId);
     }
 
     @Override
     public StockActionResult commit(StockActionRequest request) {
-        String orderId = request.orderId();
-        List<StockReservation> reserved = reservationRepository.findByOrderIdAndStatus(orderId, ReservationStatus.RESERVED);
-        if (reserved.isEmpty()) {
-            return new StockActionResult(true, "Không có reservation RESERVED (idempotent)");
-        }
-        for (StockReservation r : reserved) {
-            executeWithLock(r.getProductId(), () -> {
-                txTemplate.executeWithoutResult(status -> {
-                    InventoryItem inv = itemRepository.findByProductId(r.getProductId())
-                            .orElseThrow(() -> new ConflictException("Tồn kho thiếu cho " + r.getProductId()));
-                    inv.setReservedQty(inv.getReservedQty() - r.getQuantity());
-                    itemRepository.save(inv);
-                    r.setStatus(ReservationStatus.COMMITTED);
-                    reservationRepository.save(r);
-                    movementRepository.save(mapper.toStockMovement(r.getProductId(), orderId, r.getQuantity(), StockMovementType.COMMIT));
-                });
-                return null;
-            });
-        }
-        log.info("Commit kho thành công cho đơn {} ({} dòng)", orderId, reserved.size());
-        return new StockActionResult(true, "Đã trừ kho " + reserved.size() + " dòng");
+        return finish(request, ReservationStatus.COMMITTED);
     }
 
     @Override
     public StockActionResult release(StockActionRequest request) {
-        String orderId = request.orderId();
-        List<StockReservation> reserved = reservationRepository.findByOrderIdAndStatus(orderId, ReservationStatus.RESERVED);
-        if (reserved.isEmpty()) {
-            return new StockActionResult(true, "Không có reservation RESERVED để hoàn (idempotent)");
-        }
-        for (StockReservation r : reserved) {
-            executeWithLock(r.getProductId(), () -> {
-                txTemplate.executeWithoutResult(status -> {
-                    InventoryItem inv = itemRepository.findByProductId(r.getProductId())
-                            .orElseThrow(() -> new ConflictException("Tồn kho thiếu cho " + r.getProductId()));
-                    inv.setAvailableQty(inv.getAvailableQty() + r.getQuantity());
-                    inv.setReservedQty(inv.getReservedQty() - r.getQuantity());
-                    itemRepository.save(inv);
-                    r.setStatus(ReservationStatus.RELEASED);
-                    reservationRepository.save(r);
-                    movementRepository.save(mapper.toStockMovement(r.getProductId(), orderId, r.getQuantity(), StockMovementType.RELEASE));
-                });
-                return null;
-            });
-        }
-        log.info("Hoàn kho thành công cho đơn {} ({} dòng)", orderId, reserved.size());
-        return new StockActionResult(true, "Đã hoàn " + reserved.size() + " dòng");
+        return finish(request, ReservationStatus.RELEASED);
     }
 
-    private <T> T executeWithLock(Long productId, java.util.function.Supplier<T> action) {
-        RLock lock = redisson.getLock("inventory:lock:product:" + productId);
-        boolean locked = false;
-        try {
-            locked = lock.tryLock(LOCK_WAIT_SECONDS, LOCK_LEASE_SECONDS, TimeUnit.SECONDS);
-            if (!locked) {
-                throw new ConflictException("Không khoá được tồn kho cho sản phẩm " + productId + ", thử lại sau");
+    private StockActionResult finish(StockActionRequest request, ReservationStatus target) {
+        return idempotency.execute("inventory-" + target.name(), request.orderId(), request, StockActionResult.class, () -> {
+            // Shared lifecycle mutex: reserve, commit and release serialize before reading any rows.
+            lockOperation(request.orderId());
+            List<StockReservation> rows = reservationRepository.findByOrderId(request.orderId()).stream()
+                    .sorted(Comparator.comparing(StockReservation::getProductId)).toList();
+            if (rows.isEmpty()) {
+                throw new ConflictException("Chưa có reservation cho yêu cầu này");
             }
-            return action.get();
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            throw new ConflictException("Bị gián đoạn khi khoá tồn kho sản phẩm " + productId);
-        } finally {
-            if (locked && lock.isHeldByCurrentThread()) {
-                lock.unlock();
+            for (StockReservation row : rows) {
+                if (row.getStatus() == target) {
+                    continue;
+                }
+                if (row.getStatus() != ReservationStatus.RESERVED) {
+                    throw new ConflictException("Reservation đã kết thúc theo trạng thái khác");
+                }
+                InventoryItem inv = lockItem(row.getProductId());
+                if (inv.getReservedQty() < row.getQuantity()) {
+                    throw new ConflictException("Dữ liệu giữ hàng không nhất quán");
+                }
+                inv.setReservedQty(inv.getReservedQty() - row.getQuantity());
+                if (target == ReservationStatus.RELEASED) {
+                    inv.setAvailableQty(Math.addExact(inv.getAvailableQty(), row.getQuantity()));
+                }
+                itemRepository.save(inv);
+                row.setStatus(target);
+                reservationRepository.save(row);
+                movementRepository.save(mapper.toStockMovement(row.getProductId(), request.orderId(), row.getQuantity(),
+                        target == ReservationStatus.COMMITTED ? StockMovementType.COMMIT : StockMovementType.RELEASE));
             }
-        }
+            return new StockActionResult(true, target.name());
+        });
+    }
+
+    private void lockOperation(String operationId) {
+        jdbc.queryForObject("select 1 from (select pg_advisory_xact_lock(hashtextextended(?, 0))) l",
+                Integer.class, "inventory:" + operationId);
+    }
+
+    private InventoryItem lockItem(Long productId) {
+        return itemRepository.findLockedByProductId(productId)
+                .orElseThrow(() -> new ResourceNotFoundException("Tồn kho", productId));
     }
 }

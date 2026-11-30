@@ -1,4 +1,4 @@
-﻿# Report Service Dockerfile
+# Report Service Dockerfile
 FROM maven:3.9-eclipse-temurin-21-alpine AS build
 
 WORKDIR /build
@@ -34,7 +34,7 @@ FROM eclipse-temurin:21-jre-alpine
 
 WORKDIR /app
 
-RUN apk add --no-cache curl && \
+RUN apk add --no-cache curl fontconfig ttf-dejavu && \
     addgroup -S spring && adduser -S spring -G spring
 
 COPY --from=build /build/report-service/target/*.jar app.jar

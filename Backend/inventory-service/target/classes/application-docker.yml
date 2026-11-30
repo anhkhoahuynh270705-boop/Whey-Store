@@ -1,9 +1,8 @@
-# Inventory Service - Docker Configuration
 spring:
   datasource:
     url: ${DB_URL:jdbc:postgresql://${DB_HOST:postgres}:${DB_PORT:5432}/inventory_db}
     username: "${DB_USERNAME:postgres}"
-    password: "${DB_PASSWORD:change-me}"
+    password: "${DB_PASSWORD:Khoa123}"
 
   data:
     redis:

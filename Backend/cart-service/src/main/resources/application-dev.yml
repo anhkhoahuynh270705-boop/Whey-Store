@@ -1,10 +1,5 @@
 # Cart Service - Development Configuration (Redis-based, no PostgreSQL)
 spring:
-  config:
-    import:
-      - optional:file:../../config/infrastructure-config.yml
-      - optional:file:../../config/service-urls.yml
-
   # Cart service uses Redis only, no database
   autoconfigure:
     exclude:

@@ -2,12 +2,14 @@ package com.gymstore.gateway.service.impl;
 
 import com.gymstore.gateway.dto.internal.UserAccountData;
 import com.gymstore.gateway.dto.request.AdminCreateUserRequest;
+import com.gymstore.gateway.dto.request.AdminUpdateUserRequest;
 import com.gymstore.gateway.dto.request.RegisterRequest;
+import com.gymstore.gateway.dto.request.UpdateProfileRequest;
 import com.gymstore.gateway.dto.response.UserAccountDto;
 import com.gymstore.gateway.enums.UserRole;
 import com.gymstore.gateway.helper.StringHelper;
 import com.gymstore.gateway.mapper.UserMapper;
-import com.gymstore.gateway.repository.AppUserRepository;
+import com.gymstore.gateway.dao.AppUserDao;
 import com.gymstore.gateway.service.KeycloakUserService;
 import com.gymstore.gateway.service.UserService;
 
@@ -16,9 +18,11 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
 
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Map;
 
 @Slf4j
 @Service
@@ -27,17 +31,17 @@ import java.util.List;
 public class UserServiceImpl implements UserService {
 
     KeycloakUserService keycloakService;
-    AppUserRepository userRepository;
+    AppUserDao userDao;
     UserMapper userMapper;
 
     @Override
     public UserAccountDto register(RegisterRequest request) {
-        String email = StringHelper.normalize(request.getEmail());
-        String username = StringHelper.normalize(request.getUsername()).isBlank() ? email
-                : StringHelper.normalize(request.getUsername());
-        String password = request.getPassword();
-        String fullName = StringHelper.normalize(request.getFullName());
-        String phone = StringHelper.normalize(request.getPhone());
+        String email = StringHelper.normalize(request.email());
+        String username = StringHelper.normalize(request.username()).isBlank() ? email
+                : StringHelper.normalize(request.username());
+        String password = request.password();
+        String fullName = StringHelper.normalize(request.fullName());
+        String phone = StringHelper.normalize(request.phone());
 
         if (email.isBlank() || password == null || password.isBlank()) {
             throw new IllegalArgumentException("Email và mật khẩu không được để trống");
@@ -47,21 +51,141 @@ public class UserServiceImpl implements UserService {
 
         UserAccountDto dto = userMapper.toDto(
                 new UserAccountData(userId, username, email, fullName, phone, UserRole.CUSTOMER, "ACTIVE"));
-        userRepository.save(dto);
+        userDao.save(dto);
 
         log.info("Đã đăng ký tài khoản '{}'", username);
         return dto;
     }
 
     @Override
+    public UserAccountDto getProfile(String userId, Map<String, Object> claims) {
+        return userDao.findById(userId)
+                .map(u -> backfillUsernameIfMissing(u, claims))
+                .orElseGet(() -> buildDtoFromClaims(userId, claims));
+    }
+
+    @Override
+    public UserAccountDto updateProfile(String userId, Map<String, Object> claims, UpdateProfileRequest request) {
+        UserAccountDto existing = userDao.findById(userId)
+                .map(u -> backfillUsernameIfMissing(u, claims))
+                .orElseGet(() -> {
+                    UserAccountDto created = buildDtoFromClaims(userId, claims);
+                    userDao.save(created);
+                    return created;
+                });
+
+        String fullName = request.fullName() != null ? StringHelper.normalize(request.fullName()) : existing.fullName();
+        String email = request.email() != null && !request.email().isBlank()
+                ? StringHelper.normalize(request.email())
+                : existing.email();
+        String phone = request.phone() != null ? StringHelper.normalize(request.phone()) : existing.phone();
+        String address = request.address() != null ? request.address().trim() : existing.address();
+        String avatarUrl = request.avatarUrl() != null
+                ? (request.avatarUrl().isBlank() ? null : request.avatarUrl().trim())
+                : existing.avatarUrl();
+        UserRole role = existing.role() != null ? existing.role() : UserRole.CUSTOMER;
+
+        ensureEmailAvailable(email, userId);
+        if (!userDao.update(userId, fullName, email, phone, role.name(), address, avatarUrl)) {
+            throw new IllegalStateException("Không thể cập nhật thông tin tài khoản");
+        }
+        keycloakService.updateUser(userId, email, fullName, phone, role);
+
+        log.info("Khách hàng '{}' đã cập nhật profile", existing.username());
+        return new UserAccountDto(
+                existing.id(),
+                existing.username(),
+                email,
+                fullName,
+                phone,
+                role,
+                existing.status(),
+                existing.createdAt(),
+                address,
+                avatarUrl);
+    }
+
+    private UserAccountDto backfillUsernameIfMissing(UserAccountDto user, Map<String, Object> claims) {
+        if (user.username() != null && !user.username().isBlank()) {
+            return user;
+        }
+        String resolved = resolveUsername(user.id(), claims, user.email());
+        if (resolved == null || resolved.isBlank()) {
+            return user;
+        }
+        userDao.updateUsername(user.id(), resolved);
+        return new UserAccountDto(
+                user.id(),
+                resolved,
+                user.email(),
+                user.fullName(),
+                user.phone(),
+                user.role(),
+                user.status(),
+                user.createdAt(),
+                user.address(),
+                user.avatarUrl());
+    }
+
+    private String resolveUsername(String userId, Map<String, Object> claims, String fallbackEmail) {
+        String fromClaims = StringHelper.normalize(claimStr(claims, "preferred_username"));
+        if (!fromClaims.isBlank()) {
+            return fromClaims;
+        }
+        String fromKeycloak = StringHelper.normalize(keycloakService.getUsernameById(userId));
+        if (!fromKeycloak.isBlank()) {
+            return fromKeycloak;
+        }
+        return StringHelper.normalize(fallbackEmail);
+    }
+
+    private void ensureEmailAvailable(String email, String userId) {
+        if (userDao.existsByEmailExcludingId(email, userId)) {
+            throw new IllegalStateException("Email '" + email + "' đã được sử dụng bởi tài khoản khác");
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    private UserAccountDto buildDtoFromClaims(String userId, Map<String, Object> claims) {
+        String email = StringHelper.normalize(claimStr(claims, "email"));
+        String username = resolveUsername(userId, claims, email);
+        String given = StringHelper.normalize(claimStr(claims, "given_name"));
+        String family = StringHelper.normalize(claimStr(claims, "family_name"));
+        String fullName = (given + " " + family).trim();
+        if (fullName.isBlank()) {
+            fullName = StringHelper.normalize(claimStr(claims, "name"));
+        }
+        String phone = StringHelper.normalize(claimStr(claims, "phone_number"));
+
+        UserRole role = UserRole.CUSTOMER;
+        Object realmAccess = claims != null ? claims.get("realm_access") : null;
+        if (realmAccess instanceof Map<?, ?> map && map.get("roles") instanceof List<?> roles) {
+            if (roles.contains("ADMIN")) {
+                role = UserRole.ADMIN;
+            } else if (roles.contains("STAFF")) {
+                role = UserRole.STAFF;
+            }
+        }
+        return new UserAccountDto(userId, username, email, fullName, phone, role, "ACTIVE", null, null, null);
+    }
+
+    private static String claimStr(Map<String, Object> claims, String key) {
+        if (claims == null) {
+            return "";
+        }
+        Object val = claims.get(key);
+        return val instanceof String s ? s : "";
+    }
+
+    @Override
     public UserAccountDto adminCreate(AdminCreateUserRequest request) {
-        String username = StringHelper.normalize(request.getUsername());
-        String email = StringHelper.normalize(request.getEmail());
-        String fullName = StringHelper.normalize(request.getFullName());
-        String password = (request.getPassword() != null && !request.getPassword().isBlank())
-                ? request.getPassword()
+        String username = StringHelper.normalize(request.username());
+        String email = StringHelper.normalize(request.email());
+        String fullName = StringHelper.normalize(request.fullName());
+        String password = (request.password() != null && !request.password().isBlank())
+                ? request.password()
                 : "123456";
-        UserRole role = request.getRole() != null ? request.getRole() : UserRole.STAFF;
+        UserRole role = request.role() != null ? request.role() : UserRole.STAFF;
 
         if (username.isBlank() || email.isBlank()) {
             throw new IllegalArgumentException("Username và Email không được để trống");
@@ -71,7 +195,7 @@ public class UserServiceImpl implements UserService {
 
         UserAccountDto dto = userMapper.toDto(
                 new UserAccountData(userId, username, email, fullName, null, role, "ACTIVE"));
-        userRepository.save(dto);
+        userDao.save(dto);
 
         log.info("Admin tạo tài khoản '{}' ({})", username, role.name());
         return dto;
@@ -79,25 +203,75 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public List<UserAccountDto> listAll() {
-        return userRepository.findAll();
+        return userDao.findAll().stream()
+                .map(u -> backfillUsernameIfMissing(u, null))
+                .toList();
     }
 
     @Override
     public UserAccountDto getById(String id) {
-        return userRepository.findById(id)
+        return userDao.findById(id)
+                .map(u -> backfillUsernameIfMissing(u, null))
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy tài khoản: " + id));
     }
 
     @Override
     public UserAccountDto toggleStatus(String id) {
         UserAccountDto user = getById(id);
-        String newStatus = "ACTIVE".equalsIgnoreCase(user.getStatus()) ? "DISABLED" : "ACTIVE";
+        String newStatus = "ACTIVE".equalsIgnoreCase(user.status()) ? "DISABLED" : "ACTIVE";
 
         keycloakService.setUserEnabled(id, "ACTIVE".equalsIgnoreCase(newStatus));
-        userRepository.updateStatus(id, newStatus);
-        user.setStatus(newStatus);
+        userDao.updateStatus(id, newStatus);
 
-        log.info("Đổi trạng thái '{}' → '{}'", user.getUsername(), newStatus);
-        return user;
+        log.info("Đổi trạng thái '{}' → '{}'", user.username(), newStatus);
+        return new UserAccountDto(
+                user.id(),
+                user.username(),
+                user.email(),
+                user.fullName(),
+                user.phone(),
+                user.role(),
+                newStatus,
+                user.createdAt(), user.address(), user.avatarUrl());
+    }
+
+    @Override
+    public UserAccountDto update(String id, AdminUpdateUserRequest request) {
+        UserAccountDto existing = getById(id);
+        String fullName = StringHelper.normalize(request.fullName());
+        String email = StringHelper.normalize(request.email());
+        String phone = StringHelper.normalize(request.phone());
+        UserRole role = request.role() != null ? request.role() : existing.role();
+
+        String address = request.address() == null ? existing.address() : request.address().trim();
+        ensureEmailAvailable(email, id);
+        if (!userDao.update(id, fullName, email, phone, role != null ? role.name() : "CUSTOMER", address, existing.avatarUrl())) {
+            throw new IllegalStateException("Không thể lưu thông tin tài khoản");
+        }
+        keycloakService.updateUser(id, email, fullName, phone, role);
+
+        log.info("Đã cập nhật tài khoản userId='{}'", id);
+        return new UserAccountDto(
+                existing.id(),
+                existing.username(),
+                email,
+                fullName,
+                phone,
+                role,
+                existing.status(),
+                existing.createdAt(), address, existing.avatarUrl());
+    }
+
+    @Override
+    public void delete(String id) {
+        keycloakService.deleteUser(id);
+        userDao.deleteById(id);
+        log.info("Đã xóa tài khoản userId='{}'", id);
+    }
+
+    @Override
+    public void changePassword(String id, String newPassword) {
+        keycloakService.resetPassword(id, newPassword);
+        log.info("Đã đổi mật khẩu cho userId='{}'", id);
     }
 }

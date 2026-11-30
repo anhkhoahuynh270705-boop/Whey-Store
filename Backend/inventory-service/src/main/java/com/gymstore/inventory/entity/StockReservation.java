@@ -17,10 +17,6 @@ import org.hibernate.annotations.UpdateTimestamp;
 
 import java.time.LocalDateTime;
 
-/**
- * Bản ghi giữ hàng theo orderId (mỗi dòng 1 row). Dùng để biết cần hoàn/khối lượng nào
- * khi commit hoặc release (compensation).
- */
 @Entity
 @Table(name = "stock_reservations",
         indexes = @Index(name = "idx_reservation_order", columnList = "order_id"))

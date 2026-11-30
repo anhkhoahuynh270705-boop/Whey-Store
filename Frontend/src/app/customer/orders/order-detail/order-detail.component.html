@@ -1,97 +1,518 @@
 @if (loading) {
-  <div class="container loading-row" style="padding: 60px 0">
-    <i class="fas fa-spinner fa-spin"></i> Đang tải đơn hàng...
+  <div class="od-page">
+    <div class="od-skeleton">
+      <div class="sk-block sk-header"></div>
+      <div class="od-grid">
+        <div class="od-col-left">
+          <div class="sk-block sk-progress"></div>
+          <div class="sk-block sk-items"></div>
+          <div class="sk-block sk-timeline"></div>
+        </div>
+        <div class="od-col-right">
+          <div class="sk-block sk-summary"></div>
+        </div>
+      </div>
+    </div>
   </div>
-}
 
-@if (order) {
-  <div class="container order-detail-page">
+} @else if (error || !order) {
+  <div class="od-page od-empty">
+    <div class="empty-card">
+      <i class="fas fa-box-open empty-icon"></i>
+      <h2>Không tìm thấy đơn hàng</h2>
+      <p>Đơn hàng không tồn tại hoặc bạn không có quyền xem.</p>
+      <a routerLink="/orders" class="btn-primary">
+        <i class="fas fa-arrow-left"></i> Quay lại danh sách
+      </a>
+    </div>
+  </div>
 
-    <!-- Header -->
-    <div class="order-header">
-      <div class="order-title-wrap">
-        <a routerLink="/orders" class="back-btn">
-          <i class="fas fa-arrow-left"></i>
-        </a>
-        <h1>
-          <i class="fas fa-box"></i>
-          Đơn hàng #{{ order.orderNumber }}
+} @else {
+  <div class="od-page">
+    <header class="od-header">
+      <a routerLink="/orders" class="back-btn" aria-label="Quay lại danh sách đơn hàng">
+        <i class="fas fa-arrow-left"></i>
+      </a>
+
+      <div class="od-title-wrap">
+        <h1 class="od-title">
+          Đơn hàng <span class="order-num">#{{ order.orderNumber }}</span>
         </h1>
-      </div>
-      @if (order.status === 'COMPLETED') {
-        <button class="btn btn-sm btn-ghost" (click)="downloadInvoice()">
-          <i class="fas fa-file-pdf"></i> Tải hóa đơn PDF
+        <button
+          class="copy-btn"
+          (click)="copyOrderNumber()"
+          aria-label="Sao chép mã đơn hàng"
+          title="Sao chép mã"
+        >
+          <i class="fas fa-copy"></i>
         </button>
-      }
-    </div>
+      </div>
 
-    <!-- Info Grid -->
-    <div class="card info-grid">
-      <div class="info-cell">
-        <span class="info-label"><i class="fas fa-info-circle"></i> Trạng thái</span>
-        <span>
-          <span [class]="statusBadge(order.status)">
-            <i [class]="statusIcon(order.status)"></i>
-            {{ order.status }}
-          </span>
-        </span>
-      </div>
-      <div class="info-cell">
-        <span class="info-label"><i class="fas fa-credit-card"></i> Thanh toán</span>
-        <span class="info-value">{{ order.paymentMethod }}</span>
-      </div>
-      <div class="info-cell">
-        <span class="info-label"><i class="fas fa-calendar-alt"></i> Ngày đặt</span>
-        <span class="info-value">{{ formatDate(order.createdAt) }}</span>
-      </div>
-      <div class="info-cell">
-        <span class="info-label"><i class="fas fa-map-marker-alt"></i> Địa chỉ</span>
-        <span class="info-value">{{ order.shippingAddress }}</span>
-      </div>
-    </div>
+      <span class="status-badge" [style.--badge-color]="statusColor(order.status)">
+        <i [class]="statusIcon(order.status)"></i>
+        {{ statusLabel(order.status) }}
+      </span>
+    </header>
 
-    <!-- Order Items -->
-    <div class="card items-card">
-      <h3><i class="fas fa-boxes"></i> Sản phẩm</h3>
-      <div class="items-list">
-        @for (item of order.items; track item.productId) {
-          <div class="order-item">
-            <div class="item-name-wrap">
-              <i class="fas fa-cube item-dot"></i>
-              <span>{{ item.productName }} <span class="text-muted small">× {{ item.quantity }}</span></span>
+    <div class="od-grid">
+      <div class="od-col-left">
+        @if (isCancelled) {
+          <div class="od-card cancelled-banner">
+            <i class="fas fa-times-circle banner-icon"></i>
+            <div class="banner-body">
+              <strong>Đơn hàng đã bị hủy</strong>
+              @if (order.cancelReason) {
+                <p class="cancel-reason">Lý do: {{ order.cancelReason }}</p>
+              }
+              @if (order.cancelledAt) {
+                <span class="cancel-time">{{ formatDate(order.cancelledAt) }}</span>
+              }
             </div>
-            <span class="price item-subtotal">{{ formatPrice(item.subtotal) }}</span>
+          </div>
+        } @else if (isPaymentFailed) {
+          <div class="od-card failed-banner">
+            <i class="fas fa-exclamation-triangle banner-icon"></i>
+            <div class="banner-body">
+              <strong>Thanh toán chưa thành công</strong>
+              <p>Giao dịch thanh toán VNPAY chưa hoàn tất. Đơn hàng sẽ tự động hủy nếu không thanh toán trong vòng 10 phút.</p>
+              @if (!isExpired) {
+                <div class="countdown-badge">
+                  <i class="fas fa-stopwatch"></i> Thời gian thanh toán còn lại: <strong>{{ countdownText }}</strong>
+                </div>
+              } @else {
+                <div class="countdown-badge expired">
+                  <i class="fas fa-times-circle"></i> Đã hết thời gian thanh toán. Đơn hàng đang được tự động hủy.
+                </div>
+              }
+            </div>
+            @if (canRetryPayment) {
+              <button
+                class="btn-primary retry-btn"
+                (click)="payWithVnpay()"
+                [disabled]="redirectingPayment"
+              >
+                <i class="fas fa-credit-card"></i>
+                {{ redirectingPayment ? 'Đang mở VNPAY...' : 'Thanh toán ngay' }}
+              </button>
+            }
+          </div>
+        } @else {
+          <div class="od-card progress-card">
+            <div class="progress-track">
+              @for (step of steps; track step.key; let i = $index) {
+                <div class="progress-step" [attr.data-state]="stepState(i)">
+                  <div
+                    class="step-line-before"
+                    [class.filled]="i > 0 && stepState(i) !== 'pending'"
+                  ></div>
+                  <div class="step-dot">
+                    @if (stepState(i) === 'done') {
+                      <i class="fas fa-check"></i>
+                    } @else {
+                      <i [class]="step.icon"></i>
+                    }
+                  </div>
+                  <div class="step-line-after" [class.filled]="stepState(i) === 'done'"></div>
+                  <span class="step-label">{{ step.label }}</span>
+                </div>
+              }
+            </div>
+          </div>
+        }
+
+        <div class="od-card items-card">
+          <h2 class="card-title">
+            <i class="fas fa-shopping-bag"></i>
+            Sản phẩm đã đặt
+            <span class="item-count">({{ order.items.length }})</span>
+          </h2>
+
+          <ul class="item-list">
+            @for (item of order.items; track item.productId; let last = $last) {
+              <li class="item-row" [class.last]="last">
+                <div class="item-img-wrap">
+                  @if (productImages[item.productId]; as imageUrl) {
+                    <img
+                      class="item-img"
+                      [src]="imageUrl"
+                      [alt]="item.productName"
+                      loading="lazy"
+                      (error)="productImages[item.productId] = null"
+                    />
+                  } @else {
+                    <div class="item-img-placeholder" [attr.aria-label]="item.productName">
+                      <i class="fas fa-box-open"></i>
+                    </div>
+                  }
+                </div>
+                <div class="item-info">
+                  <span class="item-name">{{ item.productName }}</span>
+                  <span class="item-unit"
+                    >{{ formatPrice(item.unitPrice) }} × {{ item.quantity }}</span
+                  >
+                </div>
+                <span class="item-subtotal">{{ formatPrice(item.subtotal) }}</span>
+              </li>
+            }
+          </ul>
+        </div>
+
+        @if (showBankTransfer) {
+          <div class="od-card bank-card">
+            <h2 class="card-title">
+              <i class="fas fa-university"></i>
+              Thông tin thanh toán
+            </h2>
+
+            @if (bankInfo) {
+              <div class="bank-row">
+                <span class="bank-label">Ngân hàng</span>
+                <span class="bank-value">{{ bankInfo.bankName }}</span>
+              </div>
+              <div class="bank-row">
+                <span class="bank-label">Số tài khoản</span>
+                <span class="bank-value mono">{{ bankInfo.accountNumber }}</span>
+                <button
+                  class="inline-copy"
+                  (click)="copyText(bankInfo.accountNumber, 'Đã sao chép số tài khoản')"
+                  aria-label="Sao chép số tài khoản"
+                >
+                  <i class="fas fa-copy"></i>
+                </button>
+              </div>
+              <div class="bank-row">
+                <span class="bank-label">Chủ tài khoản</span>
+                <span class="bank-value">{{ bankInfo.accountHolder }}</span>
+              </div>
+              <div class="bank-row">
+                <span class="bank-label">Số tiền</span>
+                <span class="bank-value accent">{{ formatPrice(bankInfo.amount) }}</span>
+                <button
+                  class="inline-copy"
+                  (click)="copyText(bankInfo.amount.toString(), 'Đã sao chép số tiền')"
+                  aria-label="Sao chép số tiền"
+                >
+                  <i class="fas fa-copy"></i>
+                </button>
+              </div>
+              <div class="bank-row">
+                <span class="bank-label">Nội dung CK</span>
+                <span class="bank-value mono">{{ bankInfo.transferContent }}</span>
+                <button
+                  class="inline-copy"
+                  (click)="copyText(bankInfo.transferContent, 'Đã sao chép nội dung')"
+                  aria-label="Sao chép nội dung chuyển khoản"
+                >
+                  <i class="fas fa-copy"></i>
+                </button>
+              </div>
+            } @else if (bankInfoError) {
+              <p role="alert">Không thể tải thông tin thanh toán.</p>
+              <button class="btn-outline" (click)="retryBankInfo()">Thử lại</button>
+            } @else {
+              <div class="bank-loading">
+                <i class="fas fa-spinner fa-spin"></i> Đang tải thông tin ngân hàng...
+              </div>
+            }
+
+            <div class="qr-wrap">
+              @if (bankInfo && qrUrl && !qrError) {
+                <img
+                  class="payment-qr"
+                  [src]="qrUrl"
+                  alt="Mã QR chuyển khoản cho đơn hàng"
+                  referrerpolicy="no-referrer"
+                  (error)="qrError = true"
+                />
+                <p>Quét mã bằng ứng dụng ngân hàng để chuyển khoản.</p>
+              } @else if (bankInfo) {
+                <p role="alert">
+                  Không tải được mã QR. Bạn có thể chuyển khoản theo thông tin bên trên.
+                </p>
+                <button class="btn-outline" (click)="retryBankInfo()">Tải lại mã QR</button>
+              }
+              <p class="qr-note">
+                <i class="fas fa-clock"></i>
+                Đơn sẽ tự hủy nếu không thanh toán trong <strong>24 giờ</strong>
+              </p>
+            </div>
+          </div>
+        }
+
+        @if (isCod) {
+          <div class="od-card cod-card">
+            <h2 class="card-title">
+              <i class="fas fa-money-bill-wave text-success"></i>
+              Thanh toán khi nhận hàng (COD)
+            </h2>
+            <div class="cod-body">
+              <div class="cod-status-row">
+                <span
+                  class="badge"
+                  [class.badge-warning]="!isCompleted"
+                  [class.badge-success]="isCompleted"
+                >
+                  {{ isCompleted ? 'Đã thanh toán cho shipper' : 'Thu tiền mặt khi nhận hàng' }}
+                </span>
+              </div>
+              <p class="cod-desc">
+                Quý khách đã chọn hình thức <strong>Thanh toán khi nhận hàng</strong>. Nhân viên
+                giao hàng sẽ liên hệ với bạn trước khi giao kiện hàng.
+              </p>
+              <div class="cod-amount-box">
+                <span class="cod-amount-label">Số tiền cần chuẩn bị thanh toán:</span>
+                <span class="cod-amount-val">{{ formatPrice(order.totalAmount) }}</span>
+              </div>
+              <p class="cod-tip">
+                <i class="fas fa-info-circle"></i>
+                Vui lòng kiểm tra bao bì sản phẩm trước khi thanh toán và nhận hàng từ nhân viên
+                giao hàng.
+              </p>
+            </div>
+          </div>
+        }
+
+        @if (isVnPay) {
+          <div class="od-card vnpay-info-card">
+            <h2 class="card-title">
+              <i class="fas fa-credit-card text-primary"></i>
+              Cổng thanh toán trực tuyến VNPAY
+            </h2>
+            <div class="vnpay-body">
+              @if (paymentStatus === 'UNVERIFIED') {
+                <div class="vnpay-pending-banner" role="status"><strong>Đơn cũ chưa được xác nhận thanh toán</strong></div>
+                <p>Đơn này được tạo bởi luồng thanh toán cũ. Để sử dụng VNPAY-QR, hãy đặt đơn mới từ giỏ hàng.</p>
+                <a routerLink="/cart" class="btn-primary">Về giỏ hàng để đặt đơn mới</a>
+              } @else if (isPaid) {
+                <div class="vnpay-paid-banner">
+                  <i class="fas fa-check-circle"></i>
+                  <div>
+                    <strong>Đã thanh toán thành công</strong>
+                    <p>
+                      Giao dịch trực tuyến đã được xác nhận thành công qua cổng thanh toán VNPAY /
+                      Thẻ ATM.
+                    </p>
+                  </div>
+                </div>
+              } @else if (isPaymentFailed || paymentStatus === 'FAILED') {
+                <div class="vnpay-failed-banner">
+                  <i class="fas fa-exclamation-circle text-danger"></i>
+                  <div>
+                    <strong>Chưa thanh toán thành công</strong>
+                    <p>
+                      Giao dịch VNPAY bị gián đoạn hoặc không thành công. Bạn có thể bấm "Thanh toán ngay" để tiếp tục thanh toán.
+                    </p>
+                    @if (!isExpired) {
+                      <p class="timer-text"><i class="fas fa-clock"></i> Thời gian giữ đơn còn lại: <strong>{{ countdownText }}</strong></p>
+                    } @else {
+                      <p class="text-danger">Đơn hàng đã hết thời gian thanh toán.</p>
+                    }
+                  </div>
+                </div>
+                @if (canRetryPayment) {
+                  <button
+                    class="btn-primary"
+                    (click)="payWithVnpay()"
+                    [disabled]="redirectingPayment"
+                  >
+                    <i class="fas fa-redo"></i>
+                    {{ redirectingPayment ? 'Đang mở VNPAY...' : 'Thanh toán ngay' }}
+                  </button>
+                }
+              } @else if (isCancelled) {
+                <p role="alert">
+                  Đơn hàng đã bị hủy.
+                </p>
+              } @else {
+                <div class="vnpay-pending-banner">
+                  <i class="fas fa-clock"></i>
+                  <div>
+                    <strong>Chờ thanh toán</strong>
+                    @if (!isExpired) {
+                      <p>Vui lòng hoàn tất thanh toán trước: <strong>{{ countdownText }}</strong></p>
+                    } @else {
+                      <p>Vui lòng đợi trong giây lát.</p>
+                    }
+                  </div>
+                </div>
+                @if (canRetryPayment) {
+                  <button
+                    class="btn-primary"
+                    (click)="payWithVnpay()"
+                    [disabled]="redirectingPayment"
+                  >
+                    <i class="fas fa-credit-card"></i>
+                    {{ redirectingPayment ? 'Đang mở VNPAY...' : 'Thanh toán ngay' }}
+                  </button>
+                }
+              }
+              @if (paymentError) {
+                <p role="alert">{{ paymentError }}</p>
+              }
+            </div>
+          </div>
+        }
+
+        @if (order.statusHistory?.length) {
+          <div class="od-card timeline-card">
+            <h2 class="card-title">
+              <i class="fas fa-history"></i>
+              Lịch sử trạng thái
+            </h2>
+
+            <ul class="timeline">
+              @for (
+                h of order.statusHistory;
+                track h.createdAt;
+                let first = $first;
+                let last = $last
+              ) {
+                <li class="tl-item" [class.tl-first]="first">
+                  <div class="tl-dot" [style.--dot-color]="statusColor(h.status)">
+                    <i [class]="statusIcon(h.status)"></i>
+                  </div>
+                  @if (!last) {
+                    <div class="tl-line"></div>
+                  }
+                  <div class="tl-body">
+                    <span class="tl-status" [style.color]="statusColor(h.status)">
+                      {{ statusLabel(h.status) }}
+                    </span>
+                    <span class="tl-time">{{ formatDate(h.createdAt) }}</span>
+                    @if (h.note) {
+                      <p class="tl-note">{{ h.note }}</p>
+                    }
+                  </div>
+                </li>
+              }
+            </ul>
           </div>
         }
       </div>
-      <div class="order-total">
-        <span><i class="fas fa-calculator"></i> Tổng cộng</span>
-        <span class="price grand-price">{{ formatPrice(order.totalAmount) }}</span>
-      </div>
-    </div>
 
-    <!-- Status History -->
-    @if (order.statusHistory.length > 0) {
-      <div class="card history-card">
-        <h3><i class="fas fa-history"></i> Lịch sử trạng thái</h3>
-        <div class="timeline">
-          @for (h of order.statusHistory; track h.createdAt; let i = $index) {
-            <div class="timeline-row" [class.first]="i === 0">
-              <div class="timeline-dot">
-                <i class="fas fa-circle-dot"></i>
-              </div>
-              <div class="timeline-content">
-                <span class="t-status">{{ h.status }}</span>
-                <span class="t-date text-muted small">{{ formatDate(h.createdAt) }}</span>
-                @if (h.note) {
-                  <span class="t-note text-muted small">{{ h.note }}</span>
+      <aside class="od-col-right">
+        <div class="od-card summary-card">
+          <div class="summary-status">
+            <span class="summary-status-dot" [style.background]="statusColor(order.status)"></span>
+            <span class="summary-status-label" [style.color]="statusColor(order.status)">
+              {{ statusLabel(order.status) }}
+            </span>
+          </div>
+
+          <ul class="meta-list">
+            <li>
+              <i class="fas fa-hashtag"></i>
+              <span class="meta-key">Mã đơn</span>
+              <span class="meta-val">{{ order.orderNumber }}</span>
+            </li>
+            <li>
+              <i class="fas fa-calendar-alt"></i>
+              <span class="meta-key">Ngày đặt</span>
+              <span class="meta-val">{{ formatDate(order.createdAt) }}</span>
+            </li>
+            <li>
+              <i class="fas fa-credit-card"></i>
+              <span class="meta-key">Thanh toán</span>
+              <span class="meta-val">{{ paymentLabel(order.paymentMethod) }}</span>
+            </li>
+            @if (order.completedAt) {
+              <li>
+                <i class="fas fa-check-double"></i>
+                <span class="meta-key">Hoàn tất</span>
+                <span class="meta-val">{{ formatDate(order.completedAt) }}</span>
+              </li>
+            }
+          </ul>
+
+          <div class="address-block">
+            <div class="address-title"><i class="fas fa-map-marker-alt"></i> Địa chỉ giao hàng</div>
+            @if (parsedAddress.fullName) {
+              <p class="addr-name">
+                {{ parsedAddress.fullName }}
+                @if (parsedAddress.phone) {
+                  <span class="addr-phone"> · {{ parsedAddress.phone }}</span>
                 }
-              </div>
-            </div>
-          }
-        </div>
-      </div>
-    }
+              </p>
+            }
+            <p class="addr-line">{{ parsedAddress.full }}</p>
+          </div>
 
+          <div class="divider"></div>
+
+          <div class="price-rows">
+            <div class="price-row">
+              <span>Tạm tính</span>
+              <span>{{ formatPrice(subtotal) }}</span>
+            </div>
+            <div class="price-row">
+              <span>Phí vận chuyển</span>
+              <span>{{ formatPrice(shippingFee) }}</span>
+            </div>
+            @if (discount > 0) {
+              <div class="price-row discount">
+                <span>Giảm giá</span>
+                <span>−{{ formatPrice(discount) }}</span>
+              </div>
+            }
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="price-total">
+            <span>Tổng cộng</span>
+            <span class="total-amount">{{ formatPrice(order.totalAmount) }}</span>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="action-buttons">
+            @if (canRetryPayment) {
+              <button
+                class="btn-primary"
+                (click)="payWithVnpay()"
+                [disabled]="redirectingPayment"
+                aria-label="Thanh toán ngay"
+              >
+                <i class="fas fa-credit-card"></i>
+                {{ redirectingPayment ? 'Đang mở VNPAY...' : 'Thanh toán ngay (' + countdownText + ')' }}
+              </button>
+            }
+            @if (isPending && !isVnPay) {
+              <button
+                class="btn-outline-danger"
+                (click)="cancelOrder()"
+                [disabled]="cancelling"
+                aria-label="Hủy đơn hàng"
+              >
+                @if (cancelling) {
+                  <i class="fas fa-spinner fa-spin"></i>
+                } @else {
+                  <i class="fas fa-times"></i>
+                }
+                Hủy đơn
+              </button>
+              <a href="mailto:support@gainova.vn" class="btn-outline" aria-label="Liên hệ hỗ trợ">
+                <i class="fas fa-headset"></i> Liên hệ hỗ trợ
+              </a>
+            }
+
+            @if (isShipping) {
+              <button class="btn-primary" aria-label="Theo dõi vận chuyển">
+                <i class="fas fa-truck"></i> Theo dõi vận chuyển
+              </button>
+            }
+
+            @if (isCompleted) {
+              <button class="btn-primary" (click)="reorder()" aria-label="Mua lại sản phẩm">
+                <i class="fas fa-redo"></i> Mua lại
+              </button>
+              <button class="btn-outline" (click)="downloadInvoice()" aria-label="Tải hóa đơn">
+                <i class="fas fa-file-invoice"></i> Tải hóa đơn
+              </button>
+            }
+          </div>
+        </div>
+      </aside>
+    </div>
   </div>
 }

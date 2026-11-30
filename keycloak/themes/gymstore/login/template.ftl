@@ -34,13 +34,13 @@
 
   <div class="gs-card">
 
-    <!-- ── Brand header ── -->
+    <!-- - Brand header - -->
     <div class="gs-brand">
       <span class="gs-brand__icon"><i class="fas fa-dumbbell"></i></span>
       <span class="gs-brand__name">GYM<span class="gs-brand__accent">STORE</span></span>
     </div>
 
-    <!-- ── Page title ── -->
+    <!-- - Page title - -->
     <#if !(auth?has_content && auth.showUsername() && !auth.showResetCredentials())>
       <h1 class="gs-title"><#nested "header"></h1>
     <#else>
@@ -53,7 +53,7 @@
       </div>
     </#if>
 
-    <!-- ── Flash message ── -->
+    <!-- - Flash message - -->
     <#if displayMessage && message?has_content && (message.type != 'warning' || !isAppInitiatedAction??)>
       <div class="gs-alert gs-alert--${message.type}">
         <#if message.type = 'error'><i class="fas fa-circle-exclamation"></i></#if>
@@ -64,10 +64,10 @@
       </div>
     </#if>
 
-    <!-- ── Main form slot ── -->
+    <!-- - Main form slot - -->
     <#nested "form">
 
-    <!-- ── Try another way ── -->
+    <!-- - Try another way - -->
     <#if auth?has_content && auth.showTryAnotherWayLink()>
       <form id="kc-select-try-another-way-form" action="${url.loginAction}" method="post" class="gs-try-another">
         <input type="hidden" name="tryAnotherWay" value="on"/>
@@ -77,10 +77,10 @@
       </form>
     </#if>
 
-    <!-- ── Social providers slot ── -->
+    <!-- - Social providers slot - -->
     <#nested "socialProviders">
 
-    <!-- ── Info / register link slot ── -->
+    <!-- - Info / register link slot - -->
     <#if displayInfo>
       <div class="gs-info">
         <#nested "info">

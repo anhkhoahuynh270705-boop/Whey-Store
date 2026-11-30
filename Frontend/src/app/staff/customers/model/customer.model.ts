@@ -1,5 +1,3 @@
-// Staff — Customer & related models
-
 export interface ShippingAddress {
   fullName: string;
   phone: string;
@@ -10,7 +8,6 @@ export interface ShippingAddress {
   note?: string;
 }
 
-// Order (subset dùng để build customer list)
 export interface Order {
   id: number;
   orderNumber: string;
@@ -18,6 +15,9 @@ export interface Order {
   status: string;
   totalAmount: number;
   shippingAddress: string;
+  shippingDetails?: string | null;
+  userFullName?: string | null;
+  userEmail?: string | null;
   paymentMethod: string;
   createdAt: string;
   updatedAt: string;
@@ -32,12 +32,13 @@ export interface PageResponse<T> {
   last: boolean;
 }
 
-// Derived model — built from orders on the client side
 export interface CustomerSummary {
+  email: string;
   userId: string;
   fullName: string;
   phone: string;
   address: string;
+  avatarUrl?: string | null;
   orderCount: number;
   totalSpent: number;
   lastOrderAt: string;

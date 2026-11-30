@@ -8,28 +8,63 @@ keycloak:
   admin-realm: master
   admin-client-id: admin-cli
   admin-username: admin
-  admin-password: "${KEYCLOAK_ADMIN_PASSWORD:change-me}"
+  admin-password: "${KEYCLOAK_ADMIN_PASSWORD:admin}"
 
 app:
+  internal-api-key: ${INTERNAL_API_KEY:}
   datasource:
     url: ${DB_URL:jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5432}/keycloak_db}
     username: "${DB_USERNAME:postgres}"
-    password: "${DB_PASSWORD:change-me}"
+    password: "${DB_PASSWORD:Khoa123}"
 
 spring:
   application:
     name: api-gateway
+
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5432}/keycloak_db}
+    username: "${DB_USERNAME:postgres}"
+    password: "${DB_PASSWORD:Khoa123}"
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      pool-name: GatewayHikariCP
+      maximum-pool-size: 10
+      minimum-idle: 2
+      idle-timeout: 30000
+      connection-timeout: 20000
 
   security:
     oauth2:
       resourceserver:
         jwt:
           issuer-uri: ${KEYCLOAK_URL:http://localhost:8090}/realms/gymstore
+      client:
+        registration:
+          keycloak:
+            client-id: ${KEYCLOAK_BFF_CLIENT_ID:gymstore-bff}
+            client-secret: ${KEYCLOAK_BFF_SECRET:gymstore-bff-secret}
+            authorization-grant-type: authorization_code
+            scope: openid,profile,email,roles
+            redirect-uri: "${BFF_BASE_URL:http://localhost:8080}/login/oauth2/code/keycloak"
+        provider:
+          keycloak:
+            authorization-uri: ${KEYCLOAK_PUBLIC_URL:http://localhost:8090}/realms/gymstore/protocol/openid-connect/auth
+            token-uri: ${KEYCLOAK_URL:http://localhost:8090}/realms/gymstore/protocol/openid-connect/token
+            user-info-uri: ${KEYCLOAK_URL:http://localhost:8090}/realms/gymstore/protocol/openid-connect/userinfo
+            jwk-set-uri: ${KEYCLOAK_URL:http://localhost:8090}/realms/gymstore/protocol/openid-connect/certs
+            user-name-attribute: sub
+
+  session:
+    redis:
+      namespace: gymstore:bff:session
 
   data:
     redis:
       host: ${REDIS_HOST:localhost}
       port: ${REDIS_PORT:6379}
+
+services:
+  notification: ${NOTIFICATION_SERVICE_URL:http://localhost:8087}
 
   cloud:
     gateway:
@@ -112,6 +147,16 @@ spring:
                 redis-rate-limiter.burstCapacity: 40
                 key-resolver: "#{@userOrIpKeyResolver}"
 
+        - id: notification-service
+          uri: ${NOTIFICATION_SERVICE_URL:http://localhost:8087}
+          predicates:
+            - Path=/api/notifications/**
+
+        - id: notification-ws
+          uri: ${NOTIFICATION_WS_URL:ws://${NOTIFICATION_WS_HOST:localhost}:8087}
+          predicates:
+            - Path=/ws/**
+
 management:
   endpoints:
     web:
@@ -134,3 +179,12 @@ logging:
     org.springframework.cloud.gateway: INFO
   pattern:
     level: "%5p [${traceId:-}]"
+
+bff:
+  public-keycloak-url: ${KEYCLOAK_PUBLIC_URL:http://localhost:8090}
+  default-redirect-uri: ${BFF_DEFAULT_REDIRECT_URI:http://localhost:4200/home}
+  allowed-redirect-origins:
+    - http://localhost:4200
+    - http://localhost:4201
+    - http://localhost:4202
+    - http://localhost:8080

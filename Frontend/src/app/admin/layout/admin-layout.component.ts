@@ -1,3 +1,4 @@
+import { IdVisibilityToggleComponent } from '../../shared/sensitive/id-visibility/id-visibility-toggle.component';
 import { Component, ChangeDetectorRef, inject, signal } from '@angular/core';
 import { RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
 import { CommonModule } from '@angular/common';
@@ -8,7 +9,15 @@ import { ConfirmDialogComponent } from '../../shared/confirm/confirm-dialog/conf
 @Component({
   selector: 'app-admin-layout',
   standalone: true,
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, CommonModule, ToastComponent, ConfirmDialogComponent],
+  imports: [
+    IdVisibilityToggleComponent,
+    RouterOutlet,
+    RouterLink,
+    RouterLinkActive,
+    CommonModule,
+    ToastComponent,
+    ConfirmDialogComponent,
+  ],
   templateUrl: './admin-layout.component.html',
   styleUrl: './admin-layout.component.scss',
 })

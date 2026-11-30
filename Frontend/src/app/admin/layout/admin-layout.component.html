@@ -1,3 +1,4 @@
+@if (auth.isLoggedIn && auth.hasRole('ADMIN')) {
 <div class="admin-shell" [class.sidebar-collapsed]="!sidebarOpen()">
   <aside class="sidebar">
     <div class="sidebar-header">
@@ -21,7 +22,13 @@
 
     <div class="sidebar-footer">
       <div class="user-info">
-        <span class="user-avatar">{{ userInitial }}</span>
+        <span class="user-avatar">
+          @if (auth.avatarUrl) {
+            <img [src]="auth.avatarUrl" [alt]="auth.fullName ?? auth.username ?? 'Admin'" />
+          } @else {
+            {{ userInitial }}
+          }
+        </span>
         <div class="user-meta">
           <span class="user-name">{{ auth.fullName ?? auth.username }}</span>
           <span class="user-role">Administrator</span>
@@ -44,6 +51,7 @@
         <span class="topbar-sub">Quản trị hệ thống</span>
       </div>
       <div class="topbar-actions">
+        <app-id-visibility-toggle />
         <a
           href="http://localhost:4200"
           target="_blank"
@@ -62,3 +70,7 @@
   <app-toast />
   <app-confirm-dialog />
 </div>
+} @else {
+  <router-outlet />
+  <app-toast />
+}

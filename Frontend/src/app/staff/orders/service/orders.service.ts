@@ -1,4 +1,4 @@
-﻿import { Injectable, inject } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
@@ -8,7 +8,7 @@ import { Order } from '../model/order.model';
 @Injectable({ providedIn: 'root' })
 export class StaffOrdersService {
   private readonly http = inject(HttpClient);
-  private readonly api = environment .apiUrl;
+  private readonly api = environment.apiUrl;
 
   getAllOrders(page = 0, size = 100): Observable<PageResponse<Order>> {
     const params = new HttpParams().set('page', page).set('size', size).set('all', true);
@@ -19,7 +19,7 @@ export class StaffOrdersService {
     return this.http.get<Order>(`${this.api}/orders/${id}`);
   }
 
-  cancelOrder(id: number): Observable<Order> {
-    return this.http.post<Order>(`${this.api}/orders/${id}/cancel`, null);
+  updateStatus(id: number, status: string, note?: string): Observable<Order> {
+    return this.http.put<Order>(`${this.api}/orders/${id}/status`, { status, note });
   }
 }

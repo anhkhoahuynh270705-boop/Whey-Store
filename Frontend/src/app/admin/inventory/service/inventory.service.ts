@@ -18,7 +18,7 @@ export class AdminInventoryService {
   }
 
   addStock(productId: number, delta: number): Observable<InventoryItem> {
-    return this.http.put<InventoryItem>(`${this.api}/inventory/${productId}/add`, null, {
+    return this.http.post<InventoryItem>(`${this.api}/inventory/${productId}/add`, null, {
       params: { delta },
     });
   }

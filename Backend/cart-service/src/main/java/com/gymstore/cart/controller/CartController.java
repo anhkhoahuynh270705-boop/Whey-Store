@@ -45,7 +45,7 @@ public class CartController {
         return cartService.addItem(id.cartKey(), request);
     }
 
-    @PutMapping("/items/{productId}")
+    @PostMapping("/items/{productId}")
     public CartDto updateItem(@RequestHeader(value = "X-Cart-Id", required = false) String guestId,
                               @PathVariable Long productId,
                               @RequestParam @jakarta.validation.constraints.Min(1) int quantity,
@@ -57,7 +57,7 @@ public class CartController {
         return cartService.updateItem(id.cartKey(), productId, quantity);
     }
 
-    @DeleteMapping("/items/{productId}")
+    @PostMapping("/items/{productId}/remove")
     public CartDto removeItem(@RequestHeader(value = "X-Cart-Id", required = false) String guestId,
                                @PathVariable Long productId,
                                HttpServletResponse response) {
@@ -68,7 +68,7 @@ public class CartController {
         return cartService.removeItem(id.cartKey(), productId);
     }
 
-    @DeleteMapping
+    @PostMapping("/clear")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void clearCart(@RequestHeader(value = "X-Cart-Id", required = false) String guestId) {
         CartIdentity id = cartService.resolveIdentity(guestId);

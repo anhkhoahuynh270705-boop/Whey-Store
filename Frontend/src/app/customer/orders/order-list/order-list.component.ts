@@ -1,8 +1,9 @@
-﻿import { Component, ChangeDetectorRef, inject, OnInit } from '@angular/core';
+import { Component, ChangeDetectorRef, inject, OnInit } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { Order, PageResponse } from '../model/order.model';
 import { OrdersService } from '../service/orders.service';
+import { formatDate, formatPrice } from '../../../shared/helper/format.helper';
 
 @Component({
   selector: 'app-order-list',
@@ -12,6 +13,12 @@ import { OrdersService } from '../service/orders.service';
   styleUrl: './order-list.component.scss',
 })
 export class OrderListComponent implements OnInit {
+  readonly formatPrice = formatPrice;
+  readonly formatDate = formatDate;
+  statusLabel(status: string): string {
+    return status === 'AWAITING_DELIVERY' ? 'Chờ nhận hàng' : status;
+  }
+
   data: PageResponse<Order> | null = null;
   loading = true;
 
@@ -28,15 +35,16 @@ export class OrderListComponent implements OnInit {
       error: () => {
         this.loading = false;
         this.cdr.markForCheck();
-      }
+      },
     });
   }
 
   statusBadge(status: string): string {
     const map: Record<string, string> = {
-      PENDING:   'badge badge-warning',
-      RESERVED:  'badge badge-warning',
-      PAID:      'badge badge-primary',
+      PENDING: 'badge badge-warning',
+      RESERVED: 'badge badge-warning',
+      PAID: 'badge badge-primary',
+      AWAITING_DELIVERY: 'badge badge-primary',
       COMPLETED: 'badge badge-success',
       CANCELLED: 'badge badge-error',
     };
@@ -45,22 +53,13 @@ export class OrderListComponent implements OnInit {
 
   statusIcon(status: string): string {
     const map: Record<string, string> = {
-      PENDING:   'fas fa-clock',
-      RESERVED:  'fas fa-hourglass-half',
-      PAID:      'fas fa-check',
+      PENDING: 'fas fa-clock',
+      RESERVED: 'fas fa-hourglass-half',
+      PAID: 'fas fa-check',
+      AWAITING_DELIVERY: 'fas fa-truck',
       COMPLETED: 'fas fa-check-double',
       CANCELLED: 'fas fa-times',
     };
     return map[status] ?? 'fas fa-question-circle';
-  }
-
-  formatPrice(p: number): string {
-    return new Intl.NumberFormat('vi-VN').format(p) + ' ₫';
-  }
-
-  formatDate(d: string): string {
-    return new Date(d).toLocaleDateString('vi-VN', {
-      day: '2-digit', month: '2-digit', year: 'numeric'
-    });
   }
 }

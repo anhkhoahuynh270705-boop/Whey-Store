@@ -7,7 +7,6 @@ import com.gymstore.common.exception.ResourceNotFoundException;
 import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.security.access.AccessDeniedException;
@@ -17,7 +16,6 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import java.util.List;
 
-/** Xử lý lỗi chuẩn cho inventory-service. */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
@@ -36,12 +34,6 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(BusinessException.class)
     public ResponseEntity<ErrorResponse> business(BusinessException ex, HttpServletRequest req) {
-        String errorName = ex.getErrorCode() != null ? ex.getErrorCode().getCode() : "Business Error";
-        return build(ex.getStatus(), errorName, ex.getMessage(), req);
-    }
-
-    @ExceptionHandler(com.gymstore.common.exception.BusinessException.class)
-    public ResponseEntity<ErrorResponse> commonBusiness(com.gymstore.common.exception.BusinessException ex, HttpServletRequest req) {
         String errorName = ex.getErrorCode() != null ? ex.getErrorCode().getCode() : "Business Error";
         return build(ex.getStatus(), errorName, ex.getMessage(), req);
     }

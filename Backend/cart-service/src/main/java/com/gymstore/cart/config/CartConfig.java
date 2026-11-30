@@ -1,6 +1,7 @@
 package com.gymstore.cart.config;
 
 import com.gymstore.cart.dto.response.CartItem;
+import com.gymstore.common.http.InternalRestClient;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -28,6 +29,11 @@ public class CartConfig {
 
     @Bean
     public RestClient productRestClient(@Value("${product-service.url:http://localhost:8081}") String baseUrl) {
-        return RestClient.builder().baseUrl(baseUrl).build();
+        return InternalRestClient.create(baseUrl);
+    }
+
+    @Bean
+    public RestClient inventoryRestClient(@Value("${inventory-service.url:http://localhost:8082}") String baseUrl) {
+        return InternalRestClient.create(baseUrl);
     }
 }

@@ -1,3 +1,4 @@
+import { TechnicalIdDirective } from '../../../shared/sensitive/id-visibility/technical-id.directive';
 ﻿import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -5,15 +6,18 @@ import { Product } from '../model/product.model';
 import { AdminProductsService } from '../service/products.service';
 import { ConfirmDialogService } from '../../../shared/confirm/service/confirm-dialog.service';
 import { ToastService } from '../../../shared/toast/service/toast.service';
+import { formatDate, formatPrice } from '../../../shared/helper/format.helper';
 
 @Component({
   selector: 'app-admin-product-detail',
   standalone: true,
-  imports: [CommonModule],
+  imports: [TechnicalIdDirective, CommonModule],
   templateUrl: './admin-product-detail.component.html',
   styleUrl: './admin-product-detail.component.scss',
 })
 export class AdminProductDetailComponent implements OnInit {
+  readonly formatPrice = formatPrice;
+  readonly formatDate = formatDate;
   product: Product | null = null;
   loading = true;
   selectedImage = '';
@@ -71,13 +75,5 @@ export class AdminProductDetailComponent implements OnInit {
         alert('Xoá thất bại');
       },
     });
-  }
-
-  formatPrice(p: number): string {
-    return new Intl.NumberFormat('vi-VN').format(p) + ' ₫';
-  }
-
-  formatDate(d: string): string {
-    return new Date(d).toLocaleString('vi-VN');
   }
 }

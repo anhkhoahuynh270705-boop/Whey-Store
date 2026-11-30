@@ -7,11 +7,11 @@
       <span>Thực phẩm bổ sung cao cấp</span>
     </div>
     <h1 class="hero-title">
-      NÂNG CẤP <span class="text-primary">HIỆU SUẤT</span><br>
+      NÂNG CẤP <span class="text-primary">HIỆU SUẤT</span><br />
       TẬP LUYỆN
     </h1>
     <p class="hero-desc">
-      Protein, BCAA, Pre-workout và hơn 500+ sản phẩm chất lượng<br>
+      Protein, BCAA, Pre-workout và hơn 500+ sản phẩm chất lượng<br />
       dành cho người tập gym chuyên nghiệp
     </p>
     <div class="hero-cta">
@@ -24,31 +24,32 @@
         Khám phá
       </a>
     </div>
-    <div class="hero-stats">
-      <div class="stat">
-        <span class="stat-num">500+</span>
-        <span class="stat-label">Sản phẩm</span>
-      </div>
-      <div class="stat-divider"></div>
-      <div class="stat">
-        <span class="stat-num">50+</span>
-        <span class="stat-label">Thương hiệu</span>
-      </div>
-      <div class="stat-divider"></div>
-      <div class="stat">
-        <span class="stat-num">10K+</span>
-        <span class="stat-label">Khách hàng</span>
-      </div>
-    </div>
   </div>
 
-  <!-- Scroll hint -->
   <div class="scroll-hint">
     <i class="fas fa-chevron-down"></i>
   </div>
 </section>
 
-<!-- ===== WHY US ===== -->
+<section #statsSection class="store-stats" aria-label="GAINOVA qua những con số">
+  <div class="hero-stats container">
+    <div class="stat" role="img" aria-label="Hơn 500 sản phẩm">
+      <span class="stat-num" aria-hidden="true">{{ productCount }}+</span>
+      <span class="stat-label">Sản phẩm</span>
+    </div>
+    <div class="stat-divider" aria-hidden="true"></div>
+    <div class="stat" role="img" aria-label="Hơn 50 thương hiệu">
+      <span class="stat-num" aria-hidden="true">{{ brandCount }}+</span>
+      <span class="stat-label">Thương hiệu</span>
+    </div>
+    <div class="stat-divider" aria-hidden="true"></div>
+    <div class="stat" role="img" aria-label="Hơn 10 nghìn khách hàng">
+      <span class="stat-num" aria-hidden="true">{{ customerCount }}K+</span>
+      <span class="stat-label">Khách hàng</span>
+    </div>
+  </div>
+</section>
+
 <section class="why-us container">
   <div class="why-grid">
     <div class="why-card">
@@ -74,7 +75,6 @@
   </div>
 </section>
 
-<!-- ===== CATEGORIES ===== -->
 <section class="categories container">
   <div class="section-title">
     <i class="fas fa-th-large title-icon"></i>
@@ -82,18 +82,25 @@
   </div>
   <div class="cat-grid">
     @for (cat of categories; track cat.slug) {
-      <a class="cat-card" [routerLink]="['/products']" [queryParams]="{category: cat.slug}">
-        <div class="cat-icon-wrap">
-          <i [class]="cat.icon"></i>
+      <a class="cat-card" [routerLink]="['/products']" [queryParams]="{ category: cat.slug }">
+        <div class="cat-image-wrap">
+          <img
+            [src]="cat.image"
+            alt=""
+            loading="lazy"
+            decoding="async"
+            width="240"
+            height="180"
+            (error)="onCategoryImageError($event)"
+          />
         </div>
         <span class="cat-name">{{ cat.name }}</span>
-        <span class="cat-arrow"><i class="fas fa-arrow-right"></i></span>
+        <span class="cat-arrow" aria-hidden="true"><i class="fas fa-arrow-right"></i></span>
       </a>
     }
   </div>
 </section>
 
-<!-- FEATURED PRODUCTS  -->
 <section class="featured container">
   <div class="section-header">
     <div class="section-title">
@@ -109,8 +116,11 @@
     @for (p of featured; track p.id) {
       <div class="card product-card">
         <a [routerLink]="['/products', p.slug]" class="img-wrap">
-          <img [src]="p.primaryImage || 'https://placehold.co/300x300/111820/ff6b1a?text=GymStore'"
-               [alt]="p.name" loading="lazy" />
+          <img
+            [src]="p.primaryImage || 'https://placehold.co/300x300/111820/ff6b1a?text=GAINOVA'"
+            [alt]="p.name"
+            loading="lazy"
+          />
           @if (p.salePrice) {
             <div class="product-badges">
               <span class="badge badge-primary"><i class="fas fa-tag"></i> Sale</span>
@@ -118,9 +128,7 @@
           }
         </a>
         <div class="product-info">
-          <div class="product-brand">
-            <i class="fas fa-shield-alt"></i> {{ p.brandName }}
-          </div>
+          <div class="product-brand"><i class="fas fa-shield-alt"></i> {{ p.brandName }}</div>
           <a class="product-name" [routerLink]="['/products', p.slug]">{{ p.name }}</a>
           <div class="product-price">
             @if (p.salePrice) {
@@ -147,7 +155,6 @@
   </div>
 </section>
 
-<!-- ===== BANNER CTA ===== -->
 <section class="cta-banner">
   <div class="container cta-content">
     <div class="cta-text">

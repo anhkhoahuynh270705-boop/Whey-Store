@@ -1,11 +1,5 @@
-# Report Service - Development Configuration (Read-only access to multiple DBs)
+# Report Service - Development Configuration
 spring:
-  config:
-    import:
-      - optional:file:../../config/infrastructure-config.yml
-      - optional:file:../../config/service-urls.yml
-
-  # Primary datasource (can be configured as read-replica in production)
   datasource:
     url: jdbc:postgresql://localhost:5432/order_db
     username: "${DB_USERNAME:postgres}"
