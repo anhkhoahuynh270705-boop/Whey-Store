@@ -20,9 +20,8 @@ order-service:
 notification-service:
   url: ${NOTIFICATION_SERVICE_URL:http://localhost:8087}
 
-# Thông tin tài khoản ngân hàng nhận chuyển khoản
 bank:
-  name: Techcombank
-  account-number: "1221868856"
-  account-holder: HUYNH ANH KHOA
-  transfer-note-prefix: GYMSTORE
+  name: ${BANK_NAME:Techcombank}
+  account-number: "${BANK_ACCOUNT_NUMBER:1221868856}"
+  account-holder: ${BANK_ACCOUNT_HOLDER:HUYNH ANH KHOA}
+  transfer-note-prefix: ${BANK_TRANSFER_NOTE_PREFIX:GAINOVA}

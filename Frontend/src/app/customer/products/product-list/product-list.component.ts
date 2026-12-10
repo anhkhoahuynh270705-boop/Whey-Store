@@ -1,7 +1,7 @@
 import { Component, ChangeDetectorRef, DestroyRef, inject, OnInit } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subject, timer, switchMap, catchError, of, distinctUntilChanged } from 'rxjs';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup } from '@angular/forms';
 import {
@@ -42,18 +42,21 @@ export class ProductListComponent implements OnInit {
   ];
 
   private productsService = inject(ProductsService);
+  private route = inject(ActivatedRoute);
   private cart = inject(CartService);
   private toast = inject(ToastService);
   private fb = inject(FormBuilder);
   private destroyRef = inject(DestroyRef);
   private requests = new Subject<{ filter: ProductFilter; delay: number }>();
+  private categorySlugFromUrl: string | null = null;
+  private categoryFilterInitialized = false;
   protected cdr = inject(ChangeDetectorRef);
 
   constructor() {
     this.filterForm = this.fb.group({
       search: [''],
-      categoryId: [undefined],
-      brandId: [undefined],
+      categoryId: [null],
+      brandId: [null],
       minPrice: [undefined],
       maxPrice: [undefined],
       sort: [''],
@@ -64,6 +67,7 @@ export class ProductListComponent implements OnInit {
     this.productsService.getCategories().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (c) => {
         this.categories = c;
+        this.syncCategoryFilter(this.categorySlugFromUrl);
         this.cdr.markForCheck();
       },
     });
@@ -85,11 +89,31 @@ export class ProductListComponent implements OnInit {
       this.loading = false;
       this.cdr.markForCheck();
     });
-    this.loadProducts();
     this.filterForm.valueChanges.pipe(
       distinctUntilChanged((a, b) => JSON.stringify(a) === JSON.stringify(b)),
       takeUntilDestroyed(this.destroyRef),
     ).subscribe(() => this.loadProducts(0, 300));
+    this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
+      this.categorySlugFromUrl = params.get('category');
+      this.syncCategoryFilter(this.categorySlugFromUrl);
+    });
+  }
+
+  private syncCategoryFilter(categorySlug: string | null): void {
+    if (categorySlug && this.categories.length === 0) return;
+
+    const selectedCategory = categorySlug
+      ? this.categories.find((category) => category.slug === categorySlug)
+      : undefined;
+    const categoryId = selectedCategory?.id ?? null;
+    const categoryControl = this.filterForm.get('categoryId');
+    const categoryChanged = categoryControl?.value !== categoryId;
+
+    if (categoryChanged) categoryControl?.setValue(categoryId, { emitEvent: false });
+    if (categoryChanged || !this.categoryFilterInitialized) {
+      this.categoryFilterInitialized = true;
+      this.loadProducts(0);
+    }
   }
 
   loadProducts(page: number = 0, delay = 0): void {

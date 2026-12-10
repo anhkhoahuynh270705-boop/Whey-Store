@@ -10,26 +10,36 @@
     </div>
   </div>
 
-  <div class="filters-card" [formGroup]="filterForm">
+  <div class="filters-card advanced-filters" [formGroup]="filterForm">
     <div class="search-box">
       <i class="fas fa-search search-icon"></i>
       <input
         type="text"
         formControlName="search"
-        placeholder="Tìm theo username, họ tên, email..."
+        placeholder="Tìm theo tên, username, email, số điện thoại, mã tài khoản..."
         class="form-control"
       />
     </div>
 
-    <div class="role-filter">
+    <label class="role-filter advanced-filter-field"><span>Vai trò</span>
       <select formControlName="roleFilter" class="form-control">
         <option value="">Tất cả vai trò</option>
         <option value="ADMIN">Quản trị viên (ADMIN)</option>
         <option value="STAFF">Nhân viên (STAFF)</option>
         <option value="CUSTOMER">Khách hàng (CUSTOMER)</option>
       </select>
-    </div>
+    </label>
+    <label class="role-filter advanced-filter-field"><span>Trạng thái</span>
+      <select formControlName="statusFilter" class="form-control">
+        <option value="">Tất cả trạng thái</option>
+        <option value="ACTIVE">Đang hoạt động</option>
+        <option value="DISABLED">Đã bị khóa</option>
+      </select>
+    </label>
+    <button class="filter-reset" type="button" (click)="resetFilters()"><i class="fas fa-rotate-left"></i> Xóa bộ lọc</button>
   </div>
+
+  <div class="result-count">{{ filteredUsers.length }} / {{ users.length }} tài khoản phù hợp</div>
 
   <div class="table-card">
     <div class="table-responsive">

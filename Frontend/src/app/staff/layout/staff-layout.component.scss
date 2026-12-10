@@ -17,6 +17,17 @@ $warning: #f59e0b;
 $danger: #ef4444;
 $transition: 200ms ease;
 
+.staff-shell .sidebar { background: linear-gradient(180deg, #151c25, #111720 76%); border-right-color: #273340; }
+.staff-shell .sidebar-header,
+.staff-shell .sidebar-footer { border-color: #273340; }
+.staff-shell .sidebar-header .logo-text,
+.staff-shell .sidebar-header .logo-icon { color: #75dfbd; }
+.staff-shell .nav-item { color: #9aa8b6; }
+.staff-shell .nav-item:hover { color: #edf3f7; background: rgba(255, 255, 255, .045); }
+.staff-shell .nav-item.active { color: #87e3c4; background: linear-gradient(90deg, rgba(63, 190, 148, .16), rgba(63, 190, 148, .055)); }
+.staff-shell .nav-item.active .nav-icon { color: #75dfbd; }
+.staff-shell .topbar { background: rgba(20, 27, 36, .96); border-bottom-color: #273340; }
+
 /* ===== SHELL ===== */
 .staff-shell {
   display: grid;

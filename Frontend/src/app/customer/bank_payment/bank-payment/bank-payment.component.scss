@@ -1,0 +1,115 @@
+:host {
+  display: block;
+  --line: #dedee5;
+  --accent: #4338ca;
+  color: #20202b;
+  background: #f8f9fc;
+}
+.payment {
+  max-width: 1040px;
+  margin: auto;
+  padding: 40px 24px 64px;
+  min-height: 70vh;
+}
+header {
+  margin: 32px 0;
+}
+h1 {
+  font-size: clamp(26px, 4vw, 36px);
+  margin: 8px 0;
+}
+h2 {
+  font-size: 22px;
+}
+.eyebrow {
+  color: var(--accent);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  font-weight: 700;
+}
+.card {
+  display: grid;
+  grid-template-columns: minmax(260px, 1fr) 1.3fr;
+  gap: 32px;
+  padding: 32px;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+.qr {
+  text-align: center;
+}
+img {
+  width: 100%;
+  max-width: 340px;
+  height: auto;
+  background: white;
+}
+.pending {
+  display: block;
+  margin-top: 16px;
+  color: #854d0e;
+  background: #fef9c3;
+  padding: 12px;
+  border-radius: 12px;
+}
+.payment-note {
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #eff6ff;
+  color: #1e40af;
+}
+dt {
+  color: #575766;
+  font-size: 14px;
+  margin-top: 16px;
+}
+dd {
+  margin: 6px 0 0;
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}
+.amount {
+  font-size: 28px;
+  font-variant-numeric: tabular-nums;
+}
+p {
+  line-height: 1.6;
+}
+button {
+  cursor: pointer;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: white;
+  color: var(--accent);
+  font: inherit;
+}
+dd button {
+  font-size: 12px;
+  margin-left: 8px;
+}
+a {
+  color: var(--accent);
+}
+.details > a {
+  display: block;
+  margin-top: 20px;
+}
+button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+:is(a, button):focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 4px;
+}
+@media (max-width: 700px) {
+  .card {
+    grid-template-columns: 1fr;
+    padding: 20px;
+  }
+  .payment {
+    padding: 24px 16px;
+  }
+}

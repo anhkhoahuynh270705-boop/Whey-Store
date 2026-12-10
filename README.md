@@ -11,7 +11,7 @@ Discover products, place orders, and track purchases through the online store. A
   <img alt="Spring Boot" src="https://img.shields.io/badge/Spring%20Boot-3.2-6DB33F?logo=springboot&logoColor=white">
   <img alt="Java" src="https://img.shields.io/badge/Java-17-ED8B00?logo=openjdk&logoColor=white">
   <img alt="PostgreSQL" src="https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white">
-  <img alt="Docker Compose" src="https://img.shields.io/badge/Docker%20Compose-ready-2496ED?logo=docker&logoColor=white">
+  <img alt="Docker" src="https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white">
 </p>
 
 </div>
@@ -20,7 +20,7 @@ Discover products, place orders, and track purchases through the online store. A
 
 ## ✨ Overview
 
-Whey Store is an online shop for whey and sports nutrition products. It provides three separate Angular applications for customers, administrators, and staff. The backend uses Spring Boot services organized by business domain and exposes them through an API Gateway.
+Whey Store is an online shop for whey and sports nutrition products. It provides three separate Angular applications for customers, administrators, and staff. A browser-facing BFF owns login sessions and forwards API requests through an internal API Gateway to the business services.
 
 ## 🚀 Features
 
@@ -49,7 +49,10 @@ Whey Store is an online shop for whey and sports nutrition products. It provides
 └-----------┬--------------┘
                        │ REST API
                  ┌--─▼--─┐
-                 │ API Gateway│ -─ Keycloak
+                 │ BFF :8080  │ -─ Keycloak · Redis sessions
+                 └───┬────────┘
+                 ┌───▼────────┐
+                 │ Gateway :8091 │
                  └--─┬--─┘
                        │
     ┌-----┬----┼----─┬-----─┐
@@ -62,7 +65,7 @@ Whey Store is an online shop for whey and sports nutrition products. It provides
        PostgreSQL · Redis · Kafka · Elasticsearch
 ```
 
-**Backend services:** API Gateway, Product, Inventory, Cart, Order, Payment, Workflow, Notification, and Report. PostgreSQL stores business data; Redis supports cart storage and request rate limiting; Kafka carries events between services. Keycloak handles authentication and authorization.
+**Backend services:** BFF, API Gateway, AI Chat, Product, Inventory, Cart, Order, Payment, Workflow, Notification, and Report. PostgreSQL stores business data; Redis supports BFF sessions, cart storage and request rate limiting; Kafka carries events between services. Keycloak handles authentication and authorization.
 
 ## 🛠️ Technology stack
 
@@ -74,17 +77,18 @@ Whey Store is an online shop for whey and sports nutrition products. It provides
 | Storage and cache  | PostgreSQL 16, Redis 7                         |
 | Authentication     | Keycloak                                       |
 | Reporting          | JasperReports                                  |
-| Runtime and build  | Docker Compose, Maven, npm                     |
+| Runtime and build  | Docker, Docker Compose, Maven, npm             |
 
 ## ⚙️ Getting started
 
 Configuration is kept in the service that owns it:
 
-- Backend: each service uses `src/main/resources/application.yml`, plus `application-dev.yml` for local runs or `application-docker.yml` for Docker. The obsolete `Backend/config` files and relative imports have been removed.
-- Docker: copy `Backend/.env.example` to `Backend/.env` and supply local credentials. Compose reads this file; Java processes launched directly from an IDE require environment variables in the run configuration.
+- Backend: each service uses `src/main/resources/application.yml`, plus `application-dev.yml` for local runs or `application-docker.yml` for containerized runs.
+- Containers: Dockerfiles define the images; `Backend/docker-compose.yml` builds and runs the backend services and infrastructure. Use `Backend/docker-compose.example.yml` as the template when creating a local Compose configuration.
+- AI chat: the standalone AI Chat Service stores anonymous chat sessions in `ai_chat_db`. Set `AI_CHAT_DB_PASSWORD` and `GROQ_API_KEY` in `Backend/.env`; `GROQ_MODEL` is optional and defaults to `openai/gpt-oss-20b`. If Postgres was initialized before this service was added, create its `ai_chat_user` and `ai_chat_db` once before starting the service.
 - Frontend: copy `Frontend/.env.example` to `Frontend/.env`. Use `API_URL` for development and `API_URL_PROD` for production. Only these public URLs are emitted into the browser bundle; shell/CI variables override the file.
-- `npm start`, `npm run start:admin`, `npm run start:staff` and the corresponding build scripts generate frontend environment files automatically. Production builds of all three portals use `environment.prod.ts`; `/api` must be routed to the gateway by the production reverse proxy.
-- Keep `Dockerfile.dev` and `docker-compose.dev.example.yml` for container debugging. They are separate from the normal service Dockerfiles.
+- `npm start`, `npm run start:admin`, `npm run start:staff` and the corresponding build scripts generate frontend environment files automatically. Production builds of all three portals use `environment.prod.ts`; the production reverse proxy must send `/api`, `/oauth2`, `/login/oauth2` and `/ws` to the BFF.
+- Use `Dockerfile.dev` and `docker-compose.dev.example.yml` for local container debugging.
 
 Run `npm run test:config` in `Frontend` to check environment generation.
 
@@ -92,7 +96,7 @@ Run `npm run test:config` in `Frontend` to check environment generation.
 
 - Node.js and npm compatible with Angular CLI 22.
 - Java 17 and Maven (when running the backend outside Docker).
-- Docker Engine and the Docker Compose plugin.
+- Docker Engine with the Docker Compose plugin, or Docker Desktop.
 
 ### 1. Configure the frontend
 
@@ -106,7 +110,9 @@ npm install
 
 By default, the frontend connects to the API at `http://localhost:8080/api` and Keycloak at `http://localhost:8090`. Update `Frontend/.env` if your environment uses different addresses.
 
-### 2. Start the backend
+### 2. Start the backend with Docker Compose
+
+For a fresh checkout, copy `Backend/.env.example` to `Backend/.env` and `Backend/docker-compose.example.yml` to `Backend/docker-compose.yml`, then fill in your local configuration. Preserve existing local files if they are already configured.
 
 From the project root:
 
@@ -117,7 +123,7 @@ docker compose up --build
 
 Compose starts the backend services along with PostgreSQL, Redis, Kafka, Elasticsearch, Keycloak, and MailHog. Elasticsearch indexes product search fields and rebuilds the index from PostgreSQL when Product Service starts. The first startup may take longer while Docker downloads images and builds the services.
 
-### 3. Run the frontend applications
+### 3. Run the frontend applications locally
 
 Open a new terminal:
 
@@ -146,12 +152,35 @@ npm run start:all
 | Customer store | `http://localhost:4200` |
 | Admin portal   | `http://localhost:4201` |
 | Staff portal   | `http://localhost:4202` |
-| API Gateway    | `http://localhost:8080` |
+| BFF (frontend API and login) | `http://localhost:8080` |
+| API Gateway (internal/debug) | `http://localhost:8091` |
 | Elasticsearch  | `http://localhost:9200` |
 | Keycloak       | `http://localhost:8090` |
 | MailHog UI     | `http://localhost:8025` |
 
 ## 🧑‍💻 Development
+
+### Mobile and tablet layouts
+
+All three portals share responsive rules in `Frontend/src/styles/_responsive.scss`. At widths up to 1024px, admin/staff navigation becomes a drawer with a backdrop, Escape-to-close and keyboard focus management. Tables scroll within their own region; forms, filters and action buttons adapt to narrow screens. The customer menu, profile drawer, order/payment pages and Keycloak forms also support small viewports.
+
+After development builds of all three Angular apps, run `node scripts/check-responsive.mjs` from `Frontend` for a browser smoke audit of 28 routes at 360, 390, 768, 820, 1024 and 1440 pixels. The script uses mocked APIs, requires Chrome (or set `BROWSER_PATH` to Chrome/Edge), and writes its report/screenshots to a temporary directory. Use `AUDIT_WIDTHS` to select widths. This checks layout overflow and runtime errors in Chromium; testing on physical iOS/iPadOS devices is still useful for Safari-specific behavior.
+
+### BFF and API Gateway
+
+- `bff-service` owns OAuth2 authorization-code login with PKCE S256, the HttpOnly `GYMSTORE_SESSION` cookie, token refresh/logout, and account/profile/email verification APIs. It uses the existing `app_users` data; no database migration is required for this split.
+- `api-gateway` is stateless: it validates bearer JWTs and applies routing/rate limits. It has no OAuth2 client, browser session, account controllers or database credentials. Docker exposes its debug port only on `127.0.0.1:8091`.
+- BFF forwards `/api/**` and `/ws/**` to the gateway and strips cookies before forwarding. Tokens remain on the server. Frontend URLs and Keycloak/VNPAY callbacks continue to use port `8080`.
+- Configure `BFF_BASE_URL`, `KEYCLOAK_PUBLIC_URL`, `KEYCLOAK_BFF_CLIENT_ID` and `KEYCLOAK_BFF_SECRET` in `Backend/.env`. When running without Docker, the BFF defaults to gateway port `8091`; `API_GATEWAY_URL` and `API_GATEWAY_WS_URL` can override it.
+- Existing sessions must sign in again after the split: the new Java package uses Redis namespace `gymstore:bff:v2:session` to avoid deserializing old session objects. Existing Redis and database volumes are preserved.
+
+Apply the split from `Backend` after configuring `.env`:
+
+```bash
+docker compose up -d --build --no-deps api-gateway bff-service
+```
+
+For a fresh environment, use `docker compose up -d --build` to start dependencies as well.
 
 ### Product search with Elasticsearch
 
@@ -185,7 +214,7 @@ mvn clean package
 
 ### Environment configuration
 
-- `Frontend/.env.example`: API Gateway, Keycloak, frontend ports, and sample payment integration variables.
+- `Frontend/.env.example`: public BFF API URLs for development and production.
 - `Backend/.env.example`: reference variables for backend services running outside the Docker Compose configuration.
 - `Backend/docker-compose.yml`: infrastructure and backend services for the Docker environment.
 
@@ -215,6 +244,7 @@ Use the SMTP host, port, credentials, and verified sender supplied by your email
 .
 ├- Backend/
 │   ├- api-gateway/
+│   ├- bff-service/
 │   ├- product-service/
 │   ├- inventory-service/
 │   ├- cart-service/
@@ -238,7 +268,7 @@ Use the SMTP host, port, credentials, and verified sender supplied by your email
 
 ## 🧭 Troubleshooting
 
-- **The frontend cannot reach the API:** check `API_URL` in `Frontend/.env` and confirm the API Gateway is running at the configured address.
+- **The frontend cannot reach the API:** check `API_URL` in `Frontend/.env` and confirm the BFF is running at the configured address and can reach the API Gateway.
 - **Sign-in or authorization fails:** make sure Keycloak is available at `KEYCLOAK_URL` and the `gymstore` realm has been imported.
 - **A backend service does not start:** check service health and logs from the `Backend` directory:
 

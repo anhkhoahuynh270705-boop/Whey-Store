@@ -1,4 +1,4 @@
-﻿# Notification Service Dockerfile
+# Notification Service Dockerfile
 FROM maven:3.9-eclipse-temurin-21-alpine AS build
 
 WORKDIR /build
@@ -12,8 +12,11 @@ COPY gymstore-common/src ./gymstore-common/src
 
 # Copy all service pom.xml files (Maven needs to know about all modules)
 COPY api-gateway/pom.xml ./api-gateway/
+COPY bff-service/pom.xml ./bff-service/
+COPY ai-chat-service/pom.xml ./ai-chat-service/
 COPY product-service/pom.xml ./product-service/
 COPY inventory-service/pom.xml ./inventory-service/
+COPY branch-service/pom.xml ./branch-service/
 COPY cart-service/pom.xml ./cart-service/
 COPY order-service/pom.xml ./order-service/
 COPY payment-service/pom.xml ./payment-service/

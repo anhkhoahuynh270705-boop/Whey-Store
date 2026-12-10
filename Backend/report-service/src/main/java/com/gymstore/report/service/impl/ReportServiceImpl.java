@@ -105,7 +105,7 @@ public class ReportServiceImpl implements IReportService {
             exporter.setExporterInput(new SimpleExporterInput(jasperPrint));
             exporter.setExporterOutput(new SimpleOutputStreamExporterOutput(out));
             SimplePdfExporterConfiguration cfg = new SimplePdfExporterConfiguration();
-            cfg.setMetadataTitle("GymStore Report");
+            cfg.setMetadataTitle("GAINOVA Report");
             exporter.setConfiguration(cfg);
             exporter.exportReport();
         }

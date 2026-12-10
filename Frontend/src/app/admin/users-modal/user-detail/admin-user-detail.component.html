@@ -70,9 +70,9 @@
       <div class="info-card">
         <div class="card-title"><i class="fas fa-info-circle"></i> Thông tin tài khoản</div>
         <div class="info-grid">
-          <div appTechnicalId class="info-row">
+          <div class="info-row">
             <span class="info-label"><i class="fas fa-fingerprint"></i> User ID</span>
-            <span class="info-value mono">{{ user.userId || user.id }}</span>
+            <span appTechnicalId class="info-value mono">{{ user.userId || user.id }}</span>
           </div>
           <div class="info-row">
             <span class="info-label"><i class="fas fa-at"></i> Username</span>

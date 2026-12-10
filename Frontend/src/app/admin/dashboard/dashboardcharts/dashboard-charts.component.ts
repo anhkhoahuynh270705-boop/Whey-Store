@@ -1,7 +1,7 @@
-import { Component, input, ChangeDetectionStrategy } from '@angular/core';
+import { Component, input, output, ChangeDetectionStrategy } from '@angular/core';
 import { ChartCardComponent } from '../chartcard/chart-card.component';
 import { money } from '../helper/dashboard-metrics';
-import { RevenuePoint, StatusSlice } from '../model/dashboard.model';
+import { DashboardFilterSelection, RevenuePoint, StatusSlice } from '../model/dashboard.model';
 
 @Component({
   selector: 'app-dashboard-charts',
@@ -20,9 +20,15 @@ export class DashboardChartsComponent {
   slices = input<StatusSlice[]>([]);
   total = input(0);
   count = input(0);
+  selectedDate = input<string | null>(null);
+  selectedStatus = input<string | null>(null);
+  filterRevision = input(0);
+  selectionChange = output<DashboardFilterSelection>();
   loading = input(false);
   error = input(false);
-  format(value: number) { return this.currency() ? money(value) : value.toLocaleString('vi-VN') + ' đơn'; }
+  format(value: number) {
+    return this.currency() ? money(value) : value.toLocaleString('vi-VN') + ' đơn';
+  }
   get max() {
     return Math.max(this.currency() ? 1000 : 2, ...this.days().map((day) => day.value));
   }
@@ -33,6 +39,33 @@ export class DashboardChartsComponent {
   }
   percent(value: number) {
     return value.toLocaleString('vi-VN', { maximumFractionDigits: 1 });
+  }
+  choose(type: DashboardFilterSelection['type'], value: string) {
+    this.selectionChange.emit({ type, value });
+  }
+  activate(event: KeyboardEvent, type: DashboardFilterSelection['type'], value: string) {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      this.choose(type, value);
+    }
+  }
+  chooseDonutSlice(event: MouseEvent) {
+    const element = event.currentTarget as HTMLElement;
+    const bounds = element.getBoundingClientRect();
+    const x = event.clientX - bounds.left - bounds.width / 2;
+    const y = event.clientY - bounds.top - bounds.height / 2;
+    const radius = Math.hypot(x, y);
+    if (radius < bounds.width * 0.34) return;
+    const rotationOffset = this.selectedDate() || this.selectedStatus() ? 8 : 0;
+    const angle = ((Math.atan2(y, x) * 180) / Math.PI + 450 + rotationOffset) % 360;
+    let end = 0;
+    for (const slice of this.slices()) {
+      end += slice.percent * 3.6;
+      if (angle <= end) {
+        this.choose('status', slice.status);
+        return;
+      }
+    }
   }
   get gradient() {
     let offset = 0;

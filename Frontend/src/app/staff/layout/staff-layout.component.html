@@ -1,9 +1,14 @@
 @if (auth.isLoggedIn && (auth.hasRole('STAFF') || auth.hasRole('ADMIN'))) {
   <div class="staff-shell" [class.sidebar-collapsed]="!sidebarOpen()">
-    <aside class="sidebar">
+    @if (navigation.compact() && sidebarOpen()) {
+      <button class="sidebar-backdrop" tabindex="-1" aria-label="Đóng menu" (click)="navigation.close()"></button>
+    }
+    <aside class="sidebar" id="portal-navigation" [inert]="navigation.compact() && !sidebarOpen()"
+      [attr.role]="navigation.compact() ? 'dialog' : null" [attr.aria-modal]="navigation.compact() && sidebarOpen() ? 'true' : null" aria-label="Menu nhân viên">
       <div class="sidebar-header">
         <span class="logo-icon"><i class="fas fa-shield-alt"></i></span>
         <span class="logo-text">STAFF</span>
+        <button class="sidebar-close" aria-label="Đóng menu" (click)="navigation.close()">✕</button>
       </div>
 
       <nav class="sidebar-nav">
@@ -34,15 +39,15 @@
             <span class="user-role">Staff</span>
           </div>
         </div>
-        <button class="btn-logout" (click)="auth.logout()" title="Đăng xuất">
+        <button class="btn-logout" (click)="logout()" title="Đăng xuất">
           <i class="fas fa-power-off"></i>
         </button>
       </div>
     </aside>
 
-    <div class="staff-main">
+    <div class="staff-main" [inert]="navigation.compact() && sidebarOpen()">
       <header class="topbar">
-        <button class="toggle-btn" (click)="sidebarOpen.set(!sidebarOpen())" title="Toggle sidebar">
+        <button class="toggle-btn" data-sidebar-toggle (click)="navigation.toggle()" aria-label="Mở hoặc thu gọn menu" aria-controls="portal-navigation" [attr.aria-expanded]="sidebarOpen()">
           <span></span><span></span><span></span>
         </button>
         <div class="topbar-title">
@@ -55,14 +60,14 @@
       </header>
 
       <main class="staff-content">
-        <router-outlet />
+        <router-outlet pageTransition />
       </main>
     </div>
     <app-toast />
     <app-confirm-dialog />
   </div>
 } @else {
-  <router-outlet />
+  <router-outlet pageTransition />
   <app-toast />
   <app-confirm-dialog />
 }

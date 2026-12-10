@@ -132,6 +132,13 @@
   }
 }
 
+.advanced-filters .search-box { flex: 2 1 300px; }
+.advanced-filter-field { display: flex; flex-direction: column; gap: 5px; color: #969eaf; font-size: 11px; font-weight: 600; }
+.advanced-filter-field .form-control { min-width: 170px; padding: 8px 10px; }
+.filter-reset { align-self: end; min-height: 36px; padding: 7px 10px; border: 1px solid #30364a; border-radius: 7px; background: transparent; color: #b0b3ff; cursor: pointer; font: inherit; font-size: 12px; }
+.result-count { margin: -4px 0 12px; color: #969eaf; font-size: 12px; text-align: right; }
+@media (max-width: 600px) { .advanced-filters { align-items: stretch; } .advanced-filter-field, .advanced-filter-field .form-control { width: 100%; } .filter-reset { align-self: stretch; } }
+
 .table-card {
   background: #13161d;
   border: 1px solid #22263a;

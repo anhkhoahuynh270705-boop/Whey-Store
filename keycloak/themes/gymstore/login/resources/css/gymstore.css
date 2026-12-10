@@ -227,8 +227,7 @@
   color: var(--gs-text);
   font-size: 14px;
   font-family: inherit;
-  transition:
-    border-color var(--t);
+  transition: border-color var(--t);
   outline: none;
   -webkit-appearance: none;
   appearance: none;
@@ -244,7 +243,6 @@
   border-color: var(--gs-danger) !important;
 }
 .gs-input:is(:autofill, :-webkit-autofill) {
-  /* Browser autofill paints its own background; cover it without changing the value. */
   -webkit-box-shadow: 0 0 0 1000px var(--gs-surface-2) inset !important;
   box-shadow: 0 0 0 1000px var(--gs-surface-2) inset !important;
   -webkit-text-fill-color: var(--gs-text) !important;
@@ -252,7 +250,6 @@
   caret-color: var(--gs-text);
 }
 
-/* - Input group (password + eye) - */
 .gs-input-group {
   display: flex;
   align-items: stretch;
@@ -548,6 +545,29 @@
 }
 
 /* - Responsive - */
+@media (max-width: 1024px) {
+  .gs-body {
+    min-height: 100dvh;
+  }
+  .gs-page {
+    min-width: 0;
+    padding: 24px 16px;
+  }
+  .gs-card {
+    max-width: 100%;
+  }
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+    min-width: 0;
+    max-width: 100%;
+  }
+  button,
+  input[type="submit"] {
+    min-height: 44px;
+  }
+}
 @media (max-width: 540px) {
   .gs-card {
     padding: 32px 22px 28px;

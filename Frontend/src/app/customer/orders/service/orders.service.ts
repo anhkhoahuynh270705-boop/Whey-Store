@@ -9,8 +9,9 @@ export class OrdersService {
   private readonly http = inject(HttpClient);
   private readonly api = environment.apiUrl;
 
-  getOrders(page = 0, size = 10): Observable<PageResponse<Order>> {
-    const params = new HttpParams().set('page', page).set('size', size);
+  getOrders(page = 0, size = 10, sort?: string): Observable<PageResponse<Order>> {
+    let params = new HttpParams().set('page', page).set('size', size);
+    if (sort) params = params.set('sort', sort);
     return this.http.get<PageResponse<Order>>(`${this.api}/orders`, { params });
   }
 
@@ -22,11 +23,13 @@ export class OrdersService {
     return this.http.post<Order>(`${this.api}/orders/${id}/cancel`, null);
   }
 
-  getBankInfo(orderNumber: string, amount: number): Observable<BankInfo> {
-    const params = new HttpParams()
-      .set('orderNumber', orderNumber)
-      .set('amount', amount);
+  getBankInfo(orderId: number): Observable<BankInfo> {
+    const params = new HttpParams().set('orderId', orderId);
     return this.http.get<BankInfo>(`${this.api}/payments/bank-info`, { params });
+  }
+
+  retryBankTransfer(orderId: number): Observable<unknown> {
+    return this.http.post(`${this.api}/payments/${orderId}/bank-transfer/retry`, {});
   }
 
   downloadInvoice(orderId: number): Observable<Blob> {

@@ -1,9 +1,11 @@
 @use 'styles/variables';
 @use 'styles/reset';
 @use 'styles/layout';
+@use 'styles/page-transitions';
 @use 'styles/card';
 @use 'styles/button';
 @use 'styles/badge';
+@use 'styles/status-colors';
 @use 'styles/typography';
 @use 'styles/table';
 @use 'styles/form';
@@ -12,3 +14,4 @@
 @use 'styles/animations';
 @use 'styles/scrollbar';
 @use 'styles/toast';
+@use 'styles/responsive';

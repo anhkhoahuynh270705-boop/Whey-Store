@@ -20,8 +20,11 @@
     <modules>
         <module>gymstore-common</module>
         <module>api-gateway</module>
+        <module>bff-service</module>
+        <module>ai-chat-service</module>
         <module>product-service</module>
         <module>inventory-service</module>
+        <module>branch-service</module>
         <module>cart-service</module>
         <module>order-service</module>
         <module>payment-service</module>
@@ -59,13 +62,13 @@
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>
-            <!-- Module chung nội bộ -->
+            <!-- Module chung ná»™i bá»™ -->
             <dependency>
                 <groupId>com.gymstore</groupId>
                 <artifactId>gymstore-common</artifactId>
                 <version>${project.version}</version>
             </dependency>
-            <!-- Redisson (lock phân tán + cache) -->
+            <!-- Redisson (lock phÃ¢n tÃ¡n + cache) -->
             <dependency>
                 <groupId>org.redisson</groupId>
                 <artifactId>redisson-spring-boot-starter</artifactId>
@@ -82,7 +85,7 @@
                 <artifactId>mapstruct-processor</artifactId>
                 <version>${mapstruct.version}</version>
             </dependency>
-            <!-- Camunda 7 (cho workflow-service ở Phase 4) -->
+            <!-- Camunda 7 (cho workflow-service á»Ÿ Phase 4) -->
             <dependency>
                 <groupId>org.camunda.bpm.springboot</groupId>
                 <artifactId>camunda-bpm-spring-boot-starter-rest</artifactId>
@@ -113,7 +116,7 @@
     <build>
         <pluginManagement>
             <plugins>
-                <!-- Cấu hình annotation processor chung cho Lombok + MapStruct -->
+                <!-- Cáº¥u hÃ¬nh annotation processor chung cho Lombok + MapStruct -->
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-compiler-plugin</artifactId>

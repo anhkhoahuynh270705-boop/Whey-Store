@@ -83,7 +83,7 @@ public class OrderServiceImpl implements IOrderService {
                 authentication != null ? authentication.getAuthorities() : "NULL");
 
         boolean canViewAnyOrder = JwtUser.isStaffOrAdmin();
-        if (!canViewAnyOrder && userId != null && !userId.equals(order.getUserId())) {
+        if (!canViewAnyOrder && (userId == null || !userId.equals(order.getUserId()))) {
             log.warn("getOrder({}) - DENIED: userId={} không có ROLE_STAFF/ROLE_ADMIN và không phải chủ đơn (ownerId={}). Authorities={}",
                     id, userId, order.getUserId(),
                     authentication != null ? authentication.getAuthorities() : "NULL");
@@ -97,6 +97,10 @@ public class OrderServiceImpl implements IOrderService {
     public OrderDto cancelOrder(Long id) {
         Order order = orderRepository.findLockedById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Đơn hàng", id));
+        String userId = JwtUser.userId();
+        if (!JwtUser.isStaffOrAdmin() && (userId == null || !userId.equals(order.getUserId()))) {
+            throw new ForbiddenException("Bạn không có quyền huỷ đơn hàng này");
+        }
         if ("VNPAY".equals(order.getPaymentMethod())) {
             throw new ConflictException("Đơn VNPAY cần đối soát kết quả thanh toán trước khi hủy. Vui lòng liên hệ hỗ trợ.");
         }

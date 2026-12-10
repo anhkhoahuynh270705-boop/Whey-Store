@@ -23,9 +23,9 @@
       <div class="select-wrap">
         <i class="fas fa-th-list select-icon"></i>
         <select formControlName="categoryId">
-          <option [ngValue]="undefined">Tất cả danh mục</option>
+          <option [ngValue]="null">Tất cả danh mục</option>
           @for (cat of categories; track cat.id) {
-            <option [value]="cat.id">{{ cat.name }}</option>
+            <option [ngValue]="cat.id">{{ cat.name }}</option>
           }
         </select>
       </div>
@@ -33,9 +33,9 @@
       <div class="select-wrap">
         <i class="fas fa-trademark select-icon"></i>
         <select formControlName="brandId">
-          <option [ngValue]="undefined">Tất cả thương hiệu</option>
+          <option [ngValue]="null">Tất cả thương hiệu</option>
           @for (b of brands; track b.id) {
-            <option [value]="b.id">{{ b.name }}</option>
+            <option [ngValue]="b.id">{{ b.name }}</option>
           }
         </select>
       </div>

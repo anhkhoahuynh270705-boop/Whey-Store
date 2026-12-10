@@ -1,0 +1,2 @@
+app:
+  internal-api-key: ${INTERNAL_API_KEY:gymstore-email-internal-dev-key}

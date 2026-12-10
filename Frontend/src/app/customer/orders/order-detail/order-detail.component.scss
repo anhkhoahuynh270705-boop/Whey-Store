@@ -1,4 +1,3 @@
-
 :host {
   --bg: #070b10;
   --card: #101820;
@@ -25,7 +24,6 @@
   margin: 0 auto;
   padding: 28px 20px 60px;
 }
-
 
 .od-header {
   display: flex;
@@ -116,8 +114,8 @@
   white-space: nowrap;
 }
 
- // 2-col grid
- .od-grid {
+// 2-col grid
+.od-grid {
   display: grid;
   grid-template-columns: 1fr 360px;
   gap: 24px;
@@ -125,11 +123,13 @@
 }
 
 .od-col-left {
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 20px;
 }
 .od-col-right {
+  min-width: 0;
   position: sticky;
   top: 24px;
 }
@@ -170,8 +170,8 @@
   margin: 16px 0;
 }
 
- // Progress bar
- .progress-card {
+// Progress bar
+.progress-card {
   padding: 24px;
 }
 
@@ -390,8 +390,8 @@
   }
 }
 
- // Product list
- .item-list {
+// Product list
+.item-list {
   list-style: none;
   margin: 0;
   padding: 0;
@@ -466,8 +466,8 @@
   white-space: nowrap;
 }
 
- // Bank transfer
- .bank-loading {
+// Bank transfer
+.bank-loading {
   padding: 20px 0;
   text-align: center;
   color: var(--text-muted);
@@ -479,6 +479,35 @@
 }
 
 .bank-card {
+}
+.bank-payment-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 280px) minmax(0, 1fr);
+  align-items: start;
+  gap: 24px;
+  @media (max-width: 1100px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.bank-details {
+  min-width: 0;
+}
+.qr-title {
+  margin: 0;
+  font-size: 15px;
+  text-align: center;
+  color: var(--text);
+}
+.qr-loading {
+  display: grid;
+  place-content: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 240px;
+  text-align: center;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  color: var(--text-muted);
 }
 
 .bank-row {
@@ -501,6 +530,8 @@
 }
 
 .bank-value {
+  min-width: 0;
+  overflow-wrap: anywhere;
   flex: 1;
   color: var(--text);
   font-size: 14px;
@@ -543,7 +574,7 @@
 }
 
 .qr-wrap {
-  margin-top: 20px;
+  margin-top: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -699,8 +730,8 @@
   }
 }
 
- // Timeline
- .timeline {
+// Timeline
+.timeline {
   list-style: none;
   margin: 0;
   padding: 0;
@@ -908,7 +939,7 @@
   background-clip: text;
 }
 
- // Action buttons
+// Action buttons
 // ══════���════════════════════════════════════════════════════
 .action-buttons {
   display: flex;
@@ -977,8 +1008,8 @@
   }
 }
 
- // Empty / Error state
- .od-empty {
+// Empty / Error state
+.od-empty {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1018,8 +1049,8 @@
   }
 }
 
- // Skeleton loading
- .od-skeleton .od-grid {
+// Skeleton loading
+.od-skeleton .od-grid {
   display: grid;
   grid-template-columns: 1fr 360px;
   gap: 24px;
@@ -1063,9 +1094,10 @@
   }
 }
 
- // Responsive
- @media (max-width: 900px) {
-  .od-grid {
+// Responsive
+@media (max-width: 900px) {
+  .od-grid,
+  .od-skeleton .od-grid {
     grid-template-columns: 1fr;
   }
 
@@ -1089,6 +1121,30 @@
 }
 
 @media (max-width: 600px) {
+  .bank-row {
+    flex-wrap: wrap;
+  }
+  .bank-label {
+    width: 100%;
+  }
+  .item-row {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .item-info {
+    flex-basis: calc(100% - 80px);
+  }
+  .item-name {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .item-subtotal {
+    margin-left: auto;
+  }
+  .failed-banner .banner-body {
+    min-width: 0;
+    flex-basis: 100%;
+  }
   .od-page {
     padding: 16px 12px 48px;
   }
@@ -1162,4 +1218,23 @@
     font-size: 13px;
     padding-top: 8px;
   }
+}
+.continue-bank-payment {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 16px;
+  color: #b4c2ff;
+  font-size: 12px;
+  font-weight: 650;
+}
+.continue-bank-payment:hover {
+  color: #d2d8ff;
+}
+.bank-paid-banner {
+  border-color: rgba(34, 197, 94, 0.26);
+  background: rgba(34, 197, 94, 0.08);
+}
+.bank-paid-banner .banner-icon {
+  color: #4ade80;
 }

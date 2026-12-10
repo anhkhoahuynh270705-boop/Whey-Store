@@ -15,11 +15,20 @@ export class AuthComponent implements OnInit {
   private route = inject(ActivatedRoute);
 
   readonly portalName: string | undefined = this.route.snapshot.data['portalName'];
-  private readonly homePath: string = this.route.snapshot.data['homePath'] ?? '/home';
+  private readonly homePath: string = this.getHomePath();
   readonly authError = this.route.snapshot.queryParamMap.get('authError') === 'true';
+
+  private getHomePath(): string {
+    const requestedPath = this.route.snapshot.queryParamMap.get('returnUrl');
+    const safeRequestedPath = requestedPath?.startsWith('/') && !requestedPath.startsWith('//')
+      ? requestedPath
+      : null;
+    return safeRequestedPath ?? this.route.snapshot.data['homePath'] ?? '/home';
+  }
 
   get loginFailedRole(): boolean {
     const roles: string[] = this.route.snapshot.data['roles'] ?? [];
+    if (roles.includes('CUSTOMER')) return !this.auth.isCustomer();
     return (
       this.auth.isLoggedIn && roles.length > 0 && !roles.some((role) => this.auth.hasRole(role))
     );

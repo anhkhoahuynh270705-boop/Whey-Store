@@ -2,6 +2,7 @@ import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
 import { AuthService } from '../services/auth.service';
 
+/** UI-only role guard: controls route rendering/navigation. Backend APIs remain authoritative. */
 export function roleGuard(...roles: string[]): CanActivateFn {
   return async (route) => {
     const auth = inject(AuthService);

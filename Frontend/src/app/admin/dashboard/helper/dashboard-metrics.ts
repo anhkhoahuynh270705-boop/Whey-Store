@@ -1,17 +1,19 @@
+import { orderStatusTone } from '../../../shared/helper/status-presentation';
 import { Order } from '../../orders/model/order.model';
 import { RevenuePoint, StatusSlice } from '../model/dashboard.model';
 
 export const STATUS_META: Record<string, { label: string; tone: string }> = {
-  PENDING: { label: 'Chờ thanh toán', tone: 'warning' },
-  COMPLETED: { label: 'Hoàn tất', tone: 'success' },
-  CANCELLED: { label: 'Đã hủy', tone: 'danger' },
-  PROCESSING: { label: 'Đang xử lý', tone: 'info' },
-  RESERVED: { label: 'Đã giữ hàng', tone: 'info' },
-  PAID: { label: 'Đã thanh toán', tone: 'accent' },
-  AWAITING_DELIVERY: { label: 'Chờ nhận hàng', tone: 'info' },
-  CONFIRMED: { label: 'Đã xác nhận', tone: 'info' },
-  PACKING: { label: 'Đang đóng gói', tone: 'accent' },
-  SHIPPING: { label: 'Đang giao hàng', tone: 'info' },
+  PAYMENT_FAILED: { label: 'Thanh toán thất bại', tone: orderStatusTone('PAYMENT_FAILED') },
+  PENDING: { label: 'Chờ thanh toán', tone: orderStatusTone('PENDING') },
+  COMPLETED: { label: 'Hoàn tất', tone: orderStatusTone('COMPLETED') },
+  CANCELLED: { label: 'Đã hủy', tone: orderStatusTone('CANCELLED') },
+  PROCESSING: { label: 'Đang xử lý', tone: orderStatusTone('PROCESSING') },
+  RESERVED: { label: 'Đã giữ hàng', tone: orderStatusTone('RESERVED') },
+  PAID: { label: 'Đã thanh toán', tone: orderStatusTone('PAID') },
+  AWAITING_DELIVERY: { label: 'Chờ nhận hàng', tone: orderStatusTone('AWAITING_DELIVERY') },
+  CONFIRMED: { label: 'Đã xác nhận', tone: orderStatusTone('CONFIRMED') },
+  PACKING: { label: 'Đang đóng gói', tone: orderStatusTone('PACKING') },
+  SHIPPING: { label: 'Đang giao hàng', tone: orderStatusTone('SHIPPING') },
 };
 
 export const money = (value: number) =>

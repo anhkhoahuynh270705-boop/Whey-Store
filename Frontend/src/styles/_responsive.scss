@@ -1,0 +1,281 @@
+:is(app-root, app-admin-layout, app-staff-layout) {
+  router-outlet + * {
+    min-width: 0;
+    max-width: 100%;
+  }
+  :is(.table-scroll, .table-responsive, .table-wrap) {
+    max-width: 100%;
+    min-width: 0;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+  }
+  :is(.admin-content, .staff-content, .main-content) {
+    min-width: 0;
+    :is(.form-group, .form-col, .main-col, .side-col, .header-left) {
+      min-width: 0;
+    }
+    :is(input, select, textarea) {
+      max-width: 100%;
+    }
+    :is(h1, h2, .breadcrumb, .info-value, .meta-val) {
+      overflow-wrap: anywhere;
+    }
+  }
+  :is(.admin-shell, .staff-shell) {
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+    .sidebar {
+      height: 100dvh;
+      min-height: 0;
+    }
+    :is(.admin-main, .staff-main) {
+      min-height: 0;
+      height: 100dvh;
+    }
+    :is(.admin-content, .staff-content) {
+      min-height: 0;
+      overflow: auto;
+      overscroll-behavior-y: contain;
+    }
+    .sidebar-close {
+      display: none;
+    }
+  }
+  .sidebar-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 190;
+    border: 0;
+    background: rgb(0 0 0 / 55%);
+  }
+
+  @media (max-width: 1024px) {
+    :is(.admin-shell, .staff-shell),
+    :is(.admin-shell, .staff-shell).sidebar-collapsed {
+      display: flex;
+    }
+    :is(.admin-shell, .staff-shell) {
+      .sidebar {
+        position: fixed;
+        inset: 0 auto 0 0;
+        z-index: 200;
+        width: min(280px, 85vw);
+        transform: translateX(0);
+        transition:
+          transform 200ms ease,
+          visibility 200ms;
+        padding-bottom: env(safe-area-inset-bottom);
+      }
+      &.sidebar-collapsed .sidebar {
+        width: min(280px, 85vw);
+        transform: translateX(-100%);
+        visibility: hidden;
+      }
+      .sidebar-close {
+        display: grid;
+        place-items: center;
+        margin-left: auto;
+        width: 44px;
+        height: 44px;
+        background: transparent;
+        color: inherit;
+        border: 0;
+        cursor: pointer;
+      }
+      .sidebar-header {
+        color: #e2e6f3;
+      }
+      .nav-item {
+        min-height: 44px;
+      }
+      .topbar {
+        padding: 0 16px;
+        gap: 8px;
+      }
+      .toggle-btn {
+        width: 44px;
+        height: 44px;
+        flex-shrink: 0;
+      }
+      .topbar-title {
+        min-width: 0;
+      }
+      .topbar-sub {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+    }
+    :is(.admin-content, .staff-content) {
+      :is(.admin-page, .staff-page) {
+        padding: 20px;
+      }
+      :is(.form-layout, .detail-layout, .detail-grid, .order-grid) {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      :is(.page-header, .header-actions, .table-toolbar, .toolbar, .filters, .pagination) {
+        flex-wrap: wrap;
+      }
+      :is(.table-card, .items-card, .form-card) {
+        min-width: 0;
+        max-width: 100%;
+      }
+      .data-table {
+        min-width: 600px;
+      }
+      :is(.stats-grid, .kpi-grid, .dashboard-grid) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      :is(.chart-grid, .reports-grid, .user-detail-grid) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    .staff-content {
+      padding: 20px;
+    }
+    .main-content {
+      min-width: 0;
+      .container {
+        padding-inline: 24px;
+      }
+      :is(.page-products, .page-cart, .product-detail, .order-list-page, .od-page) {
+        padding-top: 28px;
+      }
+      :is(.product-top, .cart-layout, .checkout-layout, .od-grid) {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .product-top {
+        padding: 22px;
+      }
+      .gallery-col,
+      .cart-summary {
+        position: static;
+      }
+      :is(.filter-controls, .checkout-form-grid) {
+        min-width: 0;
+      }
+    }
+  }
+
+  @media (max-width: 600px) {
+    :is(.admin-content, .staff-content, .main-content) {
+      :is(input, select, textarea) {
+        font-size: 16px;
+      } // Avoid automatic iOS input zoom.
+      :is(button, .btn, .page-btn) {
+        min-height: 44px;
+      }
+      :is(
+        .page-header,
+        .header-actions,
+        .table-toolbar,
+        .toolbar,
+        .filters,
+        .pagination,
+        .form-actions
+      ) {
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      :is(.search-box, .search-wrap, .filter-select) {
+        min-width: 0;
+        max-width: 100%;
+        flex: 1 1 100%;
+      }
+      :is(.form-row, .form-row-3, .variant-row, .variant-row-sm) {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      :is(.form-grid-2, .form-grid-3, .form-row-2, .form-row-3, .form-grid) {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      :is(.page-header, .table-toolbar, .toolbar) > :is(button, .btn, a) {
+        max-width: 100%;
+      }
+    }
+    :is(.admin-content, .staff-content) {
+      :is(.admin-page, .staff-page) {
+        padding: 16px 12px;
+      }
+      .info-row {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 6px;
+      }
+      :is(.header-left, .header-right) {
+        flex-wrap: wrap;
+      }
+      :is(.form-card, .info-card, .history-card) {
+        padding: 16px;
+      }
+      :is(.stats-grid, .kpi-grid, .dashboard-grid, .chart-grid, .reports-grid, .user-detail-grid) {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .table-card {
+        border-radius: 12px;
+      }
+      .data-table {
+        min-width: 560px;
+      }
+    }
+    .staff-shell .staff-content {
+      padding: 16px 12px;
+    }
+    :is(.admin-shell, .staff-shell) {
+      .topbar-sub,
+      .topbar-sep,
+      .topbar-badge {
+        display: none;
+      }
+      .topbar-actions {
+        gap: 4px;
+      }
+    }
+    .main-content .container {
+      padding-inline: 16px;
+    }
+    .main-content {
+      :is(.page-products, .page-cart, .product-detail, .order-list-page, .od-page) {
+        padding-top: 20px;
+      }
+      :is(.product-top, .filter-bar, .payment .card, .od-card, .checkout-card) {
+        padding: 16px;
+      }
+      :is(.checkout-layout, .checkout-grid, .payment .card, .spec-row) {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      :is(.page-header, .header-actions, .filter-controls, .cta-row) {
+        width: 100%;
+      }
+      .page-header > :is(button, .btn, a) {
+        max-width: 100%;
+      }
+    }
+    .main-content .grid-products {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .main-content .product-card .product-info {
+      padding: 12px;
+    }
+    :is(.modal-overlay, .modal-backdrop) {
+      padding: 16px;
+      overflow-y: auto;
+    }
+    :is(.modal, .modal-box, .modal-content, .modal-card, .cdialog-card) {
+      max-width: 100%;
+      max-height: calc(100dvh - 32px);
+      overflow-y: auto;
+    }
+  }
+
+  @media (max-width: 359px) {
+    .main-content .grid-products {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :is(.admin-shell, .staff-shell) .sidebar {
+      transition: none;
+    }
+  }
+}

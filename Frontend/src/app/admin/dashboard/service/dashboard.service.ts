@@ -12,10 +12,12 @@ export class AdminDashboardService {
   private readonly api = environment.apiUrl;
 
   getDashboardOrders(): Observable<Order[]> {
-    // Existing paginated API; totals must not be inferred from the five recent rows.
     return this.getRecentOrders(0, 100).pipe(
-      expand(page => !page.last && page.page + 1 < page.totalPages
-        ? this.getRecentOrders(page.page + 1, 100) : EMPTY),
+      expand((page) =>
+        !page.last && page.page + 1 < page.totalPages
+          ? this.getRecentOrders(page.page + 1, 100)
+          : EMPTY,
+      ),
       reduce((orders, page) => orders.concat(page.content), [] as Order[]),
     );
   }

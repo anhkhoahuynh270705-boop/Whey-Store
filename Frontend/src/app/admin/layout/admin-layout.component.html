@@ -1,76 +1,91 @@
 @if (auth.isLoggedIn && auth.hasRole('ADMIN')) {
-<div class="admin-shell" [class.sidebar-collapsed]="!sidebarOpen()">
-  <aside class="sidebar">
-    <div class="sidebar-header">
-      <span class="logo-icon"><i class="fas fa-bolt"></i></span>
-      <span class="logo-text">ADMIN</span>
-    </div>
+  <div class="admin-shell" [class.sidebar-collapsed]="!sidebarOpen()">
+    @if (navigation.compact() && sidebarOpen()) {
+      <button
+        class="sidebar-backdrop"
+        tabindex="-1"
+        aria-label="Đóng menu"
+        (click)="navigation.close()"
+      ></button>
+    }
+    <aside
+      class="sidebar"
+      id="portal-navigation"
+      [inert]="navigation.compact() && !sidebarOpen()"
+      [attr.role]="navigation.compact() ? 'dialog' : null"
+      [attr.aria-modal]="navigation.compact() && sidebarOpen() ? 'true' : null"
+      aria-label="Menu quản trị"
+    >
+      <div class="sidebar-header">
+        <span class="logo-icon"><i class="fas fa-bolt"></i></span>
+        <span class="logo-text">ADMIN</span>
+        <button class="sidebar-close" aria-label="Đóng menu" (click)="navigation.close()">✕</button>
+      </div>
 
-    <nav class="sidebar-nav">
-      @for (item of nav; track item.path) {
-        <a
-          class="nav-item"
-          [routerLink]="item.path"
-          routerLinkActive="active"
-          [routerLinkActiveOptions]="{ exact: item.path === '/dashboard' }"
-        >
-          <i [class]="item.icon + ' nav-icon'"></i>
-          <span class="nav-label">{{ item.label }}</span>
-        </a>
-      }
-    </nav>
+      <nav class="sidebar-nav">
+        @for (item of nav; track item.path) {
+          <a
+            class="nav-item"
+            [routerLink]="item.path"
+            routerLinkActive="active"
+            [routerLinkActiveOptions]="{ exact: item.path === '/dashboard' }"
+          >
+            <i [class]="item.icon + ' nav-icon'"></i>
+            <span class="nav-label">{{ item.label }}</span>
+          </a>
+        }
+      </nav>
 
-    <div class="sidebar-footer">
-      <div class="user-info">
-        <span class="user-avatar">
-          @if (auth.avatarUrl) {
-            <img [src]="auth.avatarUrl" [alt]="auth.fullName ?? auth.username ?? 'Admin'" />
-          } @else {
-            {{ userInitial }}
-          }
-        </span>
-        <div class="user-meta">
-          <span class="user-name">{{ auth.fullName ?? auth.username }}</span>
-          <span class="user-role">Administrator</span>
+      <div class="sidebar-footer">
+        <div class="user-info">
+          <span class="user-avatar">
+            @if (auth.avatarUrl) {
+              <img [src]="auth.avatarUrl" [alt]="auth.fullName ?? auth.username ?? 'Admin'" />
+            } @else {
+              {{ userInitial }}
+            }
+          </span>
+          <div class="user-meta">
+            <span class="user-name">{{ auth.fullName ?? auth.username }}</span>
+            <span class="user-role">Administrator</span>
+          </div>
         </div>
+        <button class="btn-logout" (click)="logout()" title="Đăng xuất">
+          <i class="fas fa-power-off"></i>
+        </button>
       </div>
-      <button class="btn-logout" (click)="auth.logout()" title="Đăng xuất">
-        <i class="fas fa-power-off"></i>
-      </button>
-    </div>
-  </aside>
+    </aside>
 
-  <div class="admin-main">
-    <header class="topbar">
-      <button class="toggle-btn" (click)="sidebarOpen.set(!sidebarOpen())" title="Toggle sidebar">
-        <span></span><span></span><span></span>
-      </button>
-      <div class="topbar-title">
-        <span>Gainova</span>
-        <span class="topbar-sep">/</span>
-        <span class="topbar-sub">Quản trị hệ thống</span>
-      </div>
-      <div class="topbar-actions">
-        <app-id-visibility-toggle />
-        <a
-          href="http://localhost:4200"
-          target="_blank"
-          class="topbar-link"
-          title="Xem trang khách hàng"
+    <div class="admin-main" [inert]="navigation.compact() && sidebarOpen()">
+      <header class="topbar">
+        <button
+          class="toggle-btn"
+          data-sidebar-toggle
+          (click)="navigation.toggle()"
+          aria-label="Mở hoặc thu gọn menu"
+          aria-controls="portal-navigation"
+          [attr.aria-expanded]="sidebarOpen()"
         >
-          <i class="fas fa-store"></i> Storefront
-        </a>
-      </div>
-    </header>
+          <span></span><span></span><span></span>
+        </button>
+        <div class="topbar-title">
+          <span>Gainova</span>
+          <span class="topbar-sep">/</span>
+          <span class="topbar-sub">Quản trị hệ thống</span>
+        </div>
+        <div class="topbar-actions">
+          <app-id-visibility-toggle />
+        </div>
+      </header>
 
-    <main class="admin-content">
-      <router-outlet />
-    </main>
+      <main class="admin-content">
+        <router-outlet pageTransition />
+      </main>
+    </div>
+    <app-toast />
+    <app-confirm-dialog />
   </div>
-  <app-toast />
-  <app-confirm-dialog />
-</div>
 } @else {
-  <router-outlet />
+  <router-outlet pageTransition />
   <app-toast />
 }

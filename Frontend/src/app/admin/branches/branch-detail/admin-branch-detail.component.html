@@ -1,0 +1,43 @@
+<div class="admin-page">
+  <header class="page-header">
+    <div class="header-left">
+      <a class="back-btn" routerLink="/branches" aria-label="Quay lại danh sách chi nhánh"><i class="fas fa-arrow-left" aria-hidden="true"></i></a>
+      <div><h1><i class="fas fa-store" aria-hidden="true"></i> Chi tiết chi nhánh</h1>
+        <nav class="breadcrumb" aria-label="Đường dẫn"><a class="crumb-link" routerLink="/branches">Chi nhánh</a> / {{ branch()?.name ?? 'Chi tiết' }}</nav>
+      </div>
+    </div>
+    @if (branch(); as b) {
+      <div class="header-actions">
+        <a class="btn-edit" [routerLink]="['/branches', b.id, 'edit']"><i class="fas fa-edit" aria-hidden="true"></i> Chỉnh sửa</a>
+        <button class="btn-delete" type="button" [disabled]="deleting()" (click)="deleteBranch()"><i class="fas fa-trash-alt" aria-hidden="true"></i> {{ deleting() ? 'Đang xử lý...' : 'Xóa' }}</button>
+      </div>
+    }
+  </header>
+  @if (loading()) {
+    <div class="page-loading" role="status"><i class="fas fa-spinner fa-spin" aria-hidden="true"></i> Đang tải chi nhánh...</div>
+  } @else if (branch(); as b) {
+    <div class="detail-layout">
+      <aside class="detail-col">
+        <section class="form-card branch-summary">
+          <div class="branch-emblem"><i class="fas fa-store" aria-hidden="true"></i></div>
+          <h2>{{ b.name }}</h2><p class="branch-code">{{ b.code }}</p>
+          <span class="status-badge" [class.active]="b.active" [class.inactive]="!b.active">{{ b.active ? 'Đang hoạt động' : 'Tạm ngừng' }}</span>
+        </section>
+        <section class="form-card"><h2 class="card-title"><i class="fas fa-user-tie" aria-hidden="true"></i> Người phụ trách</h2><p class="branch-value">{{ b.managerName || 'Chưa phân công' }}</p></section>
+      </aside>
+      <div class="detail-col">
+        <section class="form-card"><h2 class="card-title"><i class="fas fa-info-circle" aria-hidden="true"></i> Thông tin cơ bản</h2>
+          <dl class="branch-info"><div><dt>Mã chi nhánh</dt><dd>{{ b.code }}</dd></div><div><dt>Tên chi nhánh</dt><dd>{{ b.name }}</dd></div><div><dt>Địa chỉ</dt><dd>{{ b.address }}</dd></div></dl>
+        </section>
+        <section class="form-card"><h2 class="card-title"><i class="fas fa-address-book" aria-hidden="true"></i> Thông tin liên hệ</h2>
+          <dl class="branch-info"><div><dt>Số điện thoại</dt><dd>{{ b.phone }}</dd></div><div><dt>Email</dt><dd>{{ b.email || 'Chưa cập nhật' }}</dd></div></dl>
+        </section>
+        <section class="form-card"><h2 class="card-title"><i class="fas fa-history" aria-hidden="true"></i> Lịch sử cập nhật</h2>
+          <dl class="branch-info"><div><dt>Ngày tạo</dt><dd>{{ b.createdAt | date:'dd/MM/yyyy HH:mm' }}</dd></div><div><dt>Cập nhật lần cuối</dt><dd>{{ b.updatedAt | date:'dd/MM/yyyy HH:mm' }}</dd></div></dl>
+        </section>
+      </div>
+    </div>
+  } @else {
+    <div class="form-card" role="alert"><p>Không thể tải chi nhánh hoặc chi nhánh không còn tồn tại.</p><button class="btn-edit" (click)="load()">Thử lại</button></div>
+  }
+</div>

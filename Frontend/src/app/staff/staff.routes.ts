@@ -25,6 +25,10 @@ export const staffRoutes: Routes = [
         loadComponent: () => import('./orders/order-detail/staff-order-detail.component').then(m => m.StaffOrderDetailComponent),
       },
       {
+        path: 'payments',
+        loadComponent: () => import('./payments/payment-review/staff-payment-review.component').then(m => m.StaffPaymentReviewComponent),
+      },
+      {
         path: 'inventory',
         loadComponent: () => import('./inventory/inventory-list/staff-inventory-list.component').then(m => m.StaffInventoryListComponent),
       },

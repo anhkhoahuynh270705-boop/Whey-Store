@@ -14,7 +14,6 @@
       </div>
     </div>
   </div>
-
 } @else if (error || !order) {
   <div class="od-page od-empty">
     <div class="empty-card">
@@ -26,7 +25,6 @@
       </a>
     </div>
   </div>
-
 } @else {
   <div class="od-page">
     <header class="od-header">
@@ -74,27 +72,47 @@
             <i class="fas fa-exclamation-triangle banner-icon"></i>
             <div class="banner-body">
               <strong>Thanh toán chưa thành công</strong>
-              <p>Giao dịch thanh toán VNPAY chưa hoàn tất. Đơn hàng sẽ tự động hủy nếu không thanh toán trong vòng 10 phút.</p>
-              @if (!isExpired) {
-                <div class="countdown-badge">
-                  <i class="fas fa-stopwatch"></i> Thời gian thanh toán còn lại: <strong>{{ countdownText }}</strong>
-                </div>
+              @if (order.paymentMethod === 'BANK_TRANSFER') {
+                <p>Staff chưa xác nhận được giao dịch VietQR. Xem lý do trong lịch sử đơn hàng hoặc thử thanh toán lại.</p>
+                @if (paymentFailureReason) {
+                  <p class="cancel-reason">Lý do: {{ paymentFailureReason }}</p>
+                }
+                <button class="btn-primary retry-btn" (click)="retryBankTransfer()" [disabled]="!canRetryBankTransfer">
+                  <i class="fas" [class.fa-spinner]="retryingBankTransfer" [class.fa-spin]="retryingBankTransfer" [class.fa-redo]="!retryingBankTransfer"></i>
+                  {{ retryingBankTransfer ? 'Đang mở lại thanh toán...' : 'Thử thanh toán VietQR lại' }}
+                </button>
               } @else {
-                <div class="countdown-badge expired">
-                  <i class="fas fa-times-circle"></i> Đã hết thời gian thanh toán. Đơn hàng đang được tự động hủy.
-                </div>
+                <p>Giao dịch thanh toán VNPAY chưa hoàn tất. Bạn có thể thanh toán lại trong thời gian giữ đơn.</p>
+                @if (!isExpired) {
+                  <div class="countdown-badge">
+                    <i class="fas fa-stopwatch"></i> Thời gian thanh toán còn lại:
+                    <strong>{{ countdownText }}</strong>
+                  </div>
+                } @else {
+                  <div class="countdown-badge expired">
+                    <i class="fas fa-times-circle"></i> Đã hết thời gian thanh toán. Đơn hàng đang
+                    được tự động hủy.
+                  </div>
+                }
+                @if (canRetryPayment) {
+                  <button
+                    class="btn-primary retry-btn"
+                    (click)="payWithVnpay()"
+                    [disabled]="redirectingPayment"
+                  >
+                    <i class="fas fa-credit-card"></i>
+                    {{ redirectingPayment ? 'Đang mở VNPAY...' : 'Thanh toán ngay' }}
+                  </button>
+                }
               }
             </div>
-            @if (canRetryPayment) {
-              <button
-                class="btn-primary retry-btn"
-                (click)="payWithVnpay()"
-                [disabled]="redirectingPayment"
-              >
-                <i class="fas fa-credit-card"></i>
-                {{ redirectingPayment ? 'Đang mở VNPAY...' : 'Thanh toán ngay' }}
-              </button>
-            }
+          </div>
+        } @else if (order.paymentMethod === 'BANK_TRANSFER' && isPaid) {
+          <div class="od-card bank-paid-banner">
+            <i class="fas fa-circle-check banner-icon"></i>
+            <div class="banner-body">
+              <strong>Đã xác nhận thanh toán thành công</strong>
+            </div>
           </div>
         } @else {
           <div class="od-card progress-card">
@@ -163,78 +181,91 @@
               <i class="fas fa-university"></i>
               Thông tin thanh toán
             </h2>
+            <a class="continue-bank-payment" [routerLink]="['/orders', order.id, 'payment']">
+              Mở thông tin thanh toán <i class="fas fa-arrow-right"></i>
+            </a>
 
-            @if (bankInfo) {
-              <div class="bank-row">
-                <span class="bank-label">Ngân hàng</span>
-                <span class="bank-value">{{ bankInfo.bankName }}</span>
-              </div>
-              <div class="bank-row">
-                <span class="bank-label">Số tài khoản</span>
-                <span class="bank-value mono">{{ bankInfo.accountNumber }}</span>
-                <button
-                  class="inline-copy"
-                  (click)="copyText(bankInfo.accountNumber, 'Đã sao chép số tài khoản')"
-                  aria-label="Sao chép số tài khoản"
-                >
-                  <i class="fas fa-copy"></i>
-                </button>
-              </div>
-              <div class="bank-row">
-                <span class="bank-label">Chủ tài khoản</span>
-                <span class="bank-value">{{ bankInfo.accountHolder }}</span>
-              </div>
-              <div class="bank-row">
-                <span class="bank-label">Số tiền</span>
-                <span class="bank-value accent">{{ formatPrice(bankInfo.amount) }}</span>
-                <button
-                  class="inline-copy"
-                  (click)="copyText(bankInfo.amount.toString(), 'Đã sao chép số tiền')"
-                  aria-label="Sao chép số tiền"
-                >
-                  <i class="fas fa-copy"></i>
-                </button>
-              </div>
-              <div class="bank-row">
-                <span class="bank-label">Nội dung CK</span>
-                <span class="bank-value mono">{{ bankInfo.transferContent }}</span>
-                <button
-                  class="inline-copy"
-                  (click)="copyText(bankInfo.transferContent, 'Đã sao chép nội dung')"
-                  aria-label="Sao chép nội dung chuyển khoản"
-                >
-                  <i class="fas fa-copy"></i>
-                </button>
-              </div>
-            } @else if (bankInfoError) {
-              <p role="alert">Không thể tải thông tin thanh toán.</p>
-              <button class="btn-outline" (click)="retryBankInfo()">Thử lại</button>
-            } @else {
-              <div class="bank-loading">
-                <i class="fas fa-spinner fa-spin"></i> Đang tải thông tin ngân hàng...
-              </div>
-            }
-
-            <div class="qr-wrap">
-              @if (bankInfo && qrUrl && !qrError) {
-                <img
-                  class="payment-qr"
-                  [src]="qrUrl"
-                  alt="Mã QR chuyển khoản cho đơn hàng"
-                  referrerpolicy="no-referrer"
-                  (error)="qrError = true"
-                />
-                <p>Quét mã bằng ứng dụng ngân hàng để chuyển khoản.</p>
-              } @else if (bankInfo) {
-                <p role="alert">
-                  Không tải được mã QR. Bạn có thể chuyển khoản theo thông tin bên trên.
+            <div class="bank-payment-layout">
+              <div class="qr-wrap">
+                <h3 class="qr-title">Quét mã VietQR để thanh toán</h3>
+                @if (bankInfo && qrUrl && !qrError) {
+                  <img
+                    class="payment-qr"
+                    [src]="qrUrl"
+                    alt="Mã QR chuyển khoản cho đơn hàng"
+                    loading="eager"
+                    referrerpolicy="no-referrer"
+                    (error)="qrError = true"
+                  />
+                } @else if (!bankInfo && !bankInfoError) {
+                  <div class="qr-loading" role="status">
+                    <i class="fas fa-spinner fa-spin" aria-hidden="true"></i> Đang tải mã VietQR...
+                  </div>
+                } @else if (bankInfo) {
+                  <p role="alert">
+                    Không tải được mã QR. Bạn có thể chuyển khoản theo thông tin ngân hàng trong mục
+                    này.
+                  </p>
+                  <button class="btn-outline" (click)="retryBankInfo()">Tải lại mã QR</button>
+                }
+                <p class="qr-note">
+                  <i class="fas fa-clock"></i>
+                  Sau khi chuyển khoản, bạn không cần bấm xác nhận. Nhân viên sẽ kiểm tra tiền vào
+                  tài khoản và cập nhật trạng thái đơn hàng.
                 </p>
-                <button class="btn-outline" (click)="retryBankInfo()">Tải lại mã QR</button>
-              }
-              <p class="qr-note">
-                <i class="fas fa-clock"></i>
-                Đơn sẽ tự hủy nếu không thanh toán trong <strong>24 giờ</strong>
-              </p>
+              </div>
+              <div class="bank-details">
+                @if (bankInfo) {
+                  <div class="bank-row">
+                    <span class="bank-label">Ngân hàng</span>
+                    <span class="bank-value">{{ bankInfo.bankName }}</span>
+                  </div>
+                  <div class="bank-row">
+                    <span class="bank-label">Số tài khoản</span>
+                    <span class="bank-value mono">{{ bankInfo.accountNumber }}</span>
+                    <button
+                      class="inline-copy"
+                      (click)="copyText(bankInfo.accountNumber, 'Đã sao chép số tài khoản')"
+                      aria-label="Sao chép số tài khoản"
+                    >
+                      <i class="fas fa-copy"></i>
+                    </button>
+                  </div>
+                  <div class="bank-row">
+                    <span class="bank-label">Chủ tài khoản</span>
+                    <span class="bank-value">{{ bankInfo.accountHolder }}</span>
+                  </div>
+                  <div class="bank-row">
+                    <span class="bank-label">Số tiền</span>
+                    <span class="bank-value accent">{{ formatPrice(bankInfo.amount) }}</span>
+                    <button
+                      class="inline-copy"
+                      (click)="copyText(bankInfo.amount.toString(), 'Đã sao chép số tiền')"
+                      aria-label="Sao chép số tiền"
+                    >
+                      <i class="fas fa-copy"></i>
+                    </button>
+                  </div>
+                  <div class="bank-row">
+                    <span class="bank-label">Nội dung CK</span>
+                    <span class="bank-value mono">{{ bankInfo.transferContent }}</span>
+                    <button
+                      class="inline-copy"
+                      (click)="copyText(bankInfo.transferContent, 'Đã sao chép nội dung')"
+                      aria-label="Sao chép nội dung chuyển khoản"
+                    >
+                      <i class="fas fa-copy"></i>
+                    </button>
+                  </div>
+                } @else if (bankInfoError) {
+                  <p role="alert">Không thể tải thông tin thanh toán.</p>
+                  <button class="btn-outline" (click)="retryBankInfo()">Thử lại</button>
+                } @else {
+                  <div class="bank-loading">
+                    <i class="fas fa-spinner fa-spin"></i> Đang tải thông tin ngân hàng...
+                  </div>
+                }
+              </div>
             </div>
           </div>
         }
@@ -280,8 +311,13 @@
             </h2>
             <div class="vnpay-body">
               @if (paymentStatus === 'UNVERIFIED') {
-                <div class="vnpay-pending-banner" role="status"><strong>Đơn cũ chưa được xác nhận thanh toán</strong></div>
-                <p>Đơn này được tạo bởi luồng thanh toán cũ. Để sử dụng VNPAY-QR, hãy đặt đơn mới từ giỏ hàng.</p>
+                <div class="vnpay-pending-banner" role="status">
+                  <strong>Đơn cũ chưa được xác nhận thanh toán</strong>
+                </div>
+                <p>
+                  Đơn này được tạo bởi luồng thanh toán cũ. Để sử dụng VNPAY-QR, hãy đặt đơn mới từ
+                  giỏ hàng.
+                </p>
                 <a routerLink="/cart" class="btn-primary">Về giỏ hàng để đặt đơn mới</a>
               } @else if (isPaid) {
                 <div class="vnpay-paid-banner">
@@ -300,10 +336,14 @@
                   <div>
                     <strong>Chưa thanh toán thành công</strong>
                     <p>
-                      Giao dịch VNPAY bị gián đoạn hoặc không thành công. Bạn có thể bấm "Thanh toán ngay" để tiếp tục thanh toán.
+                      Giao dịch VNPAY bị gián đoạn hoặc không thành công. Bạn có thể bấm "Thanh toán
+                      ngay" để tiếp tục thanh toán.
                     </p>
                     @if (!isExpired) {
-                      <p class="timer-text"><i class="fas fa-clock"></i> Thời gian giữ đơn còn lại: <strong>{{ countdownText }}</strong></p>
+                      <p class="timer-text">
+                        <i class="fas fa-clock"></i> Thời gian giữ đơn còn lại:
+                        <strong>{{ countdownText }}</strong>
+                      </p>
                     } @else {
                       <p class="text-danger">Đơn hàng đã hết thời gian thanh toán.</p>
                     }
@@ -320,16 +360,16 @@
                   </button>
                 }
               } @else if (isCancelled) {
-                <p role="alert">
-                  Đơn hàng đã bị hủy.
-                </p>
+                <p role="alert">Đơn hàng đã bị hủy.</p>
               } @else {
                 <div class="vnpay-pending-banner">
                   <i class="fas fa-clock"></i>
                   <div>
                     <strong>Chờ thanh toán</strong>
                     @if (!isExpired) {
-                      <p>Vui lòng hoàn tất thanh toán trước: <strong>{{ countdownText }}</strong></p>
+                      <p>
+                        Vui lòng hoàn tất thanh toán trước: <strong>{{ countdownText }}</strong>
+                      </p>
                     } @else {
                       <p>Vui lòng đợi trong giây lát.</p>
                     }
@@ -474,10 +514,14 @@
                 aria-label="Thanh toán ngay"
               >
                 <i class="fas fa-credit-card"></i>
-                {{ redirectingPayment ? 'Đang mở VNPAY...' : 'Thanh toán ngay (' + countdownText + ')' }}
+                {{
+                  redirectingPayment
+                    ? 'Đang mở VNPAY...'
+                    : 'Thanh toán ngay (' + countdownText + ')'
+                }}
               </button>
             }
-            @if (isPending && !isVnPay) {
+            @if ((isPending || isPaymentFailed) && !isVnPay) {
               <button
                 class="btn-outline-danger"
                 (click)="cancelOrder()"
@@ -491,7 +535,11 @@
                 }
                 Hủy đơn
               </button>
-              <a href="mailto:support@gainova.vn" class="btn-outline" aria-label="Liên hệ hỗ trợ">
+              <a
+                href="mailto:huynhanhkhoa2707@gmail.com"
+                class="btn-outline"
+                aria-label="Liên hệ hỗ trợ"
+              >
                 <i class="fas fa-headset"></i> Liên hệ hỗ trợ
               </a>
             }

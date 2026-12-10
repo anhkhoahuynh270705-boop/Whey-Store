@@ -8,14 +8,13 @@ public record ShippingAddressRequest(
         @NotBlank String addressLine,
         String ward,
         String district,
-        @NotBlank String city,
+        String city,
         String note
 ) {
     /** Nối thành chuỗi địa chỉ để lưu DB. */
     public String toOneLine() {
-        return String.join(", ", addressLine,
-                ward != null ? ward : "",
-                district != null ? district : "",
-                city).replaceAll(", ,", ",");
+        return java.util.stream.Stream.of(addressLine, ward, district, city)
+                .filter(value -> value != null && !value.isBlank())
+                .collect(java.util.stream.Collectors.joining(", "));
     }
 }

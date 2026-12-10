@@ -4,7 +4,12 @@ import { CommonModule } from '@angular/common';
 import { Order } from '../model/order.model';
 import { StaffOrdersService } from '../service/orders.service';
 import { ToastService } from '../../../shared/toast/service/toast.service';
-import { statusClass, statusLabel } from '../../../shared/helper/order-list.helper';
+import {
+  statusClass,
+  statusColor,
+  statusIcon,
+  statusLabel,
+} from '../../../shared/helper/order-list.helper';
 import { formatDate, formatPrice } from '../../../shared/helper/format.helper';
 
 @Component({
@@ -17,6 +22,8 @@ import { formatDate, formatPrice } from '../../../shared/helper/format.helper';
 export class StaffOrderDetailComponent implements OnInit {
   readonly statusLabel = statusLabel;
   readonly statusClass = statusClass;
+  readonly statusColor = statusColor;
+  readonly statusIcon = statusIcon;
   readonly formatPrice = formatPrice;
   readonly formatDate = formatDate;
 

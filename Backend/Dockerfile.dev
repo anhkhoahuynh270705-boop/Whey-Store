@@ -10,9 +10,21 @@ COPY pom.xml .
 COPY gymstore-common ./gymstore-common
 
 # Pre-download dependencies for better caching
+COPY api-gateway/pom.xml ./api-gateway/
+COPY bff-service/pom.xml ./bff-service/
+COPY ai-chat-service/pom.xml ./ai-chat-service/
+COPY product-service/pom.xml ./product-service/
+COPY inventory-service/pom.xml ./inventory-service/
+COPY branch-service/pom.xml ./branch-service/
+COPY cart-service/pom.xml ./cart-service/
+COPY order-service/pom.xml ./order-service/
+COPY payment-service/pom.xml ./payment-service/
+COPY workflow-service/pom.xml ./workflow-service/
+COPY notification-service/pom.xml ./notification-service/
+COPY report-service/pom.xml ./report-service/
 ARG SERVICE_NAME
 COPY ${SERVICE_NAME}/pom.xml ./${SERVICE_NAME}/
-RUN mvn dependency:go-offline -pl ${SERVICE_NAME} -am || true
+RUN mvn install -pl gymstore-common -am -DskipTests
 
 # Copy service source (will be volume-mounted in dev)
 COPY ${SERVICE_NAME} ./${SERVICE_NAME}

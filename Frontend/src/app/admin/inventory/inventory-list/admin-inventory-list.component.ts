@@ -34,6 +34,10 @@ export class AdminInventoryListComponent implements OnInit {
   private fb = inject(FormBuilder);
 
   deltas = new FormArray<FormControl<number>>([]);
+  searchControl = new FormControl('', { nonNullable: true });
+  stockStatusControl = new FormControl('', { nonNullable: true });
+  minQtyControl = new FormControl<number | null>(null);
+  maxQtyControl = new FormControl<number | null>(null);
 
   load(): void {
     this.loading = true;
@@ -95,8 +99,42 @@ export class AdminInventoryListComponent implements OnInit {
         next: () => {
           control.setValue(1);
           this.toast.success(`Đã nhập thêm +${delta} vào kho thành công!`);
-          this.load(); // tải lại, đồng thời đặt lại ô nhập về 1
+          this.load();
         },
       });
+  }
+
+  get filteredItems(): InventoryItem[] {
+    const q = this.searchControl.value.trim().toLowerCase();
+    const status = this.stockStatusControl.value;
+    const min = this.minQtyControl.value;
+    const max = this.maxQtyControl.value;
+    return this.items.filter((item) => {
+      const matchesText = !q || `${item.sku} ${item.productId}`.toLowerCase().includes(q);
+      const matchesStatus =
+        !status ||
+        (status === 'OUT'
+          ? item.availableQty === 0
+          : status === 'LOW'
+            ? item.availableQty > 0 && item.availableQty < 10
+            : item.availableQty >= 10);
+      return (
+        matchesText &&
+        matchesStatus &&
+        (min == null || item.availableQty >= min) &&
+        (max == null || item.availableQty <= max)
+      );
+    });
+  }
+
+  stockIndex(item: InventoryItem): number {
+    return this.items.findIndex((candidate) => candidate.productId === item.productId);
+  }
+
+  resetFilters(): void {
+    this.searchControl.setValue('');
+    this.stockStatusControl.setValue('');
+    this.minQtyControl.setValue(null);
+    this.maxQtyControl.setValue(null);
   }
 }

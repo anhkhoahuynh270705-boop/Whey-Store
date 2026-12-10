@@ -180,6 +180,51 @@ time {
   font-size: 12px;
   line-height: 1.6;
 }
+.selection-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border: 1px solid var(--dash-accent-border);
+  border-radius: 10px;
+  background: var(--dash-accent-soft);
+  color: var(--dash-secondary);
+  font-size: 12px;
+  animation: selection-enter 280ms ease both;
+}
+.selection-banner i {
+  color: var(--dash-accent-text);
+  margin-right: 6px;
+}
+.selection-banner strong {
+  color: var(--dash-text);
+}
+.selection-banner button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 10px;
+  border: 1px solid var(--dash-accent-border);
+  border-radius: 7px;
+  background: transparent;
+  color: var(--dash-accent-text);
+  font: inherit;
+  cursor: pointer;
+}
+.selection-banner button:hover {
+  background: var(--dash-accent-soft);
+}
+@keyframes selection-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
 .kpi-grid,
 app-dashboard-charts,
 app-recent-orders-table {
@@ -234,6 +279,10 @@ app-recent-orders-table {
   }
   .section-heading h2 {
     font-size: 12px;
+  }
+  .selection-banner {
+    align-items: flex-start;
+    flex-direction: column;
   }
 }
 @media (prefers-reduced-motion: reduce) {

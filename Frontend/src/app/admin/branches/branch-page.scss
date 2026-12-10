@@ -1,0 +1,23 @@
+:host { display: block; min-width: 0; color: #e2e6f3; }
+a { text-decoration: none; }
+.header-left, .detail-col, .form-col { min-width: 0; }
+.breadcrumb, .branch-value, .branch-info dd, .branch-summary h2 { overflow-wrap: anywhere; }
+.branch-summary { text-align: center; }
+.branch-summary h2 { font-size: 20px; margin: 20px 0 8px; }
+.branch-emblem { display: grid; place-items: center; height: 160px; border-radius: 8px; background: rgba(99, 102, 241, .08); color: #818cf8; font-size: 56px; }
+.branch-code { color: #a5b4fc; font-family: monospace; margin-bottom: 20px; }
+.branch-value { margin: 0; font-size: 14px; }
+.branch-info { margin: 0; }
+.branch-info > div { display: grid; grid-template-columns: minmax(120px, 1fr) minmax(0, 2fr); gap: 16px; padding: 14px 0; border-bottom: 1px solid #22263a; font-size: 13px; }
+.branch-info > div:last-child { border-bottom: 0; padding-bottom: 0; }
+.branch-info dt, .card-title, .form-group label, .breadcrumb { color: #a1a9bb; }
+.branch-info dd { margin: 0; line-height: 1.6; }
+:is(a, button, input, textarea, select):focus-visible { outline: 2px solid #818cf8; outline-offset: 3px; }
+button:disabled { opacity: .6; cursor: wait; }
+@media (max-width: 1024px) { .detail-layout, .form-layout { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 600px) {
+  .admin-page { padding: 20px 16px; }
+  .branch-info > div, .form-row { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .back-btn { width: 44px; height: 44px; }
+  .form-group input, .form-group textarea, .form-group select { font-size: 16px; }
+}

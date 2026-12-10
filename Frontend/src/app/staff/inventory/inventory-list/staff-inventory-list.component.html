@@ -10,15 +10,14 @@
 
   <div class="table-card">
     <div class="table-toolbar">
-      <span class="toolbar-title">Danh sách tồn kho</span>
-      <div class="toolbar-filter">
-        <input
-          type="text"
-          placeholder="Tìm SKU..."
-          [formControl]="searchControl"
-          style="max-width: 200px"
-        />
-      </div>
+      <span class="toolbar-title">Danh sách tồn kho <small>{{ filtered.length }} kết quả</small></span>
+      <button class="filter-reset" type="button" (click)="resetFilters()"><i class="fas fa-rotate-left"></i> Xóa bộ lọc</button>
+    </div>
+    <div class="advanced-filters">
+      <label class="filter-search"><span>Từ khóa</span><input type="search" placeholder="SKU hoặc mã sản phẩm..." [formControl]="searchControl" /></label>
+      <label><span>Tình trạng</span><select [formControl]="stockStatusControl"><option value="">Tất cả</option><option value="OUT">Hết hàng</option><option value="LOW">Sắp hết (dưới 10)</option><option value="AVAILABLE">Còn hàng</option></select></label>
+      <label><span>Tồn kho từ</span><input type="number" min="0" placeholder="0" [formControl]="minQtyControl" /></label>
+      <label><span>Đến tồn kho</span><input type="number" min="0" placeholder="Không giới hạn" [formControl]="maxQtyControl" /></label>
     </div>
     @if (loading) {
       <div class="loading-state">Đang tải...</div>
@@ -27,7 +26,7 @@
         <table class="data-table">
           <thead>
             <tr>
-              <th appTechnicalId>Product ID</th>
+              <th>Product ID</th>
               <th>SKU</th>
               <th class="td-center">Có thể bán</th>
               <th class="td-center">Đang giữ</th>
@@ -59,6 +58,8 @@
                   }
                 </td>
               </tr>
+            } @empty {
+              <tr><td colspan="5" class="text-center py-4 text-muted">Không tìm thấy mặt hàng phù hợp với bộ lọc.</td></tr>
             }
           </tbody>
         </table>

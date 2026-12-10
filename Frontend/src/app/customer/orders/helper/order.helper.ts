@@ -1,3 +1,4 @@
+import { ORDER_STATUS_TONES, orderStatusColor } from '../../../shared/helper/status-presentation';
 export const STATUS_LABEL: Record<string, string> = {
   AWAITING_DELIVERY: 'Chờ nhận hàng',
   PENDING: 'Chờ xác nhận',
@@ -11,18 +12,7 @@ export const STATUS_LABEL: Record<string, string> = {
   PAYMENT_FAILED: 'Thanh toán thất bại',
 };
 
-export const STATUS_COLOR: Record<string, string> = {
-  AWAITING_DELIVERY: '#3B82F6',
-  PENDING: '#F5A524',
-  CONFIRMED: '#3B82F6',
-  PACKING: '#8B5CF6',
-  SHIPPING: '#FF6A00',
-  COMPLETED: '#22C55E',
-  CANCELLED: '#EF4444',
-  RESERVED: '#F5A524',
-  PAID: '#3B82F6',
-  PAYMENT_FAILED: '#EF4444',
-};
+export const STATUS_COLOR: Record<string, string> = Object.fromEntries(Object.keys(ORDER_STATUS_TONES).map(status => [status, orderStatusColor(status)]));
 
 export const STATUS_ICON: Record<string, string> = {
   AWAITING_DELIVERY: 'fas fa-truck',

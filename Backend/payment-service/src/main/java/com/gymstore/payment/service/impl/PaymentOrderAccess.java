@@ -61,6 +61,11 @@ public class PaymentOrderAccess {
         }
     }
 
+    public OrderDto getOrderInternalOrThrow(Long id) {
+        return orders.get().uri("/internal/orders/{id}", id)
+                .retrieve().body(OrderDto.class);
+    }
+
     public void updateOrderStatus(Long orderId, String status, String note) {
         try {
             orders.post().uri("/internal/orders/{id}/status", orderId)
@@ -72,8 +77,19 @@ public class PaymentOrderAccess {
         }
     }
 
+    public void updateOrderStatusOrThrow(Long orderId, String status, String note) {
+        orders.post().uri("/internal/orders/{id}/status", orderId)
+                .body(new UpdateStatusRequest(status, note))
+                .retrieve().toBodilessEntity();
+    }
+
     public void sendPaymentSuccessNotification(String userId, Long orderId,
             String orderNumber, BigDecimal amount) {
+        sendPaymentSuccessNotification(userId, orderId, orderNumber, amount, "VNPAY");
+    }
+
+    public void sendPaymentSuccessNotification(String userId, Long orderId,
+            String orderNumber, BigDecimal amount, String paymentMethod) {
         if (userId == null || userId.isBlank()) {
             return;
         }
@@ -86,7 +102,7 @@ public class PaymentOrderAccess {
             body.put("orderNumber", displayNumber);
             body.put("title", "Thanh toán thành công #" + displayNumber);
             body.put("message", "Đơn hàng #" + displayNumber + " đã thanh toán thành công "
-                    + (amount != null ? amount : 0) + "đ qua VNPAY.");
+                    + (amount != null ? amount : 0) + "đ qua " + paymentMethod + ".");
             body.put("type", "PAYMENT_SUCCESS");
 
             notifications.post().uri("/internal/notifications")
@@ -95,6 +111,30 @@ public class PaymentOrderAccess {
             log.info("Sent payment success notification to userId={} for orderId={}", userId, orderId);
         } catch (Exception ex) {
             log.error("Failed to send notification for orderId={}: {}", orderId, ex.getMessage());
+        }
+    }
+
+    public void sendBankTransferRejectedNotification(String userId, Long orderId,
+            String orderNumber, String reason) {
+        if (userId == null || userId.isBlank()) {
+            return;
+        }
+        try {
+            String displayNumber = orderNumber != null ? orderNumber : String.valueOf(orderId);
+            Map<String, Object> body = new HashMap<>();
+            body.put("userId", userId);
+            body.put("orderId", orderId);
+            body.put("orderNumber", displayNumber);
+            body.put("title", "Thanh toán đơn hàng cần kiểm tra #" + displayNumber);
+            body.put("message", "Thanh toán VietQR cho đơn hàng #" + displayNumber
+                    + " chưa được xác nhận. Lý do: " + reason);
+            body.put("type", "PAYMENT_FAILED");
+            notifications.post().uri("/internal/notifications")
+                    .body(body)
+                    .retrieve().toBodilessEntity();
+        } catch (Exception ex) {
+            log.error("Failed to send bank transfer rejection notification for orderId={}: {}",
+                    orderId, ex.getMessage());
         }
     }
 }

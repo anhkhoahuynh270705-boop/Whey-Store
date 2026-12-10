@@ -19,6 +19,7 @@ export interface Order {
   status: string;
   totalAmount: number;
   shippingAddress: string;
+  shippingDetails?: string | null;
   paymentMethod: string;
   processInstanceId: string | null;
   cancelReason: string | null;

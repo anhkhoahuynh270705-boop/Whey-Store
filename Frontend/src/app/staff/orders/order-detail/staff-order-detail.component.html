@@ -53,7 +53,10 @@
         </div>
         <div class="info-row">
           <span class="label">Trạng thái:</span>
-          <span [class]="statusClass(order.status)">{{ statusLabel(order.status) }}</span>
+          <span [class]="statusClass(order.status)">
+            <i [class]="statusIcon(order.status)"></i>
+            {{ statusLabel(order.status) }}
+          </span>
         </div>
         <div class="info-row">
           <span class="label">Thanh toán:</span>
@@ -86,6 +89,7 @@
         <div class="card-title">
           <i class="fas fa-boxes"></i> Sản phẩm trong đơn ({{ order.items.length }})
         </div>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Sản phẩm trong đơn hàng, cuộn ngang để xem thêm">
         <table class="data-table">
           <thead>
             <tr>
@@ -112,29 +116,35 @@
             </tr>
           </tfoot>
         </table>
+        </div>
       </div>
     </div>
 
     <!-- History Card -->
     @if (order.statusHistory && order.statusHistory.length > 0) {
       <div class="history-card">
-        <div class="card-title"><i class="fas fa-history"></i> Lịch sử xử lý đơn hàng</div>
-        <div class="timeline">
+        <div class="card-title"><i class="fas fa-history"></i> Lịch sử trạng thái</div>
+        <ul class="timeline">
           @for (h of order.statusHistory; track $index) {
-            <div class="timeline-item">
-              <div class="timeline-dot" [class]="statusClass(h.status)"></div>
+            <li class="timeline-item" [style.--status-color]="statusColor(h.status)">
+              <div class="timeline-icon"><i [class]="statusIcon(h.status)"></i></div>
+              @if (!$last) {
+                <div class="timeline-line"></div>
+              }
               <div class="timeline-content">
                 <div class="timeline-header">
-                  <span class="timeline-status" [class]="statusClass(h.status)">{{ statusLabel(h.status) }}</span>
-                  <span class="timeline-time">{{ formatDate(h.createdAt) }}</span>
+                  <span class="timeline-status">{{ statusLabel(h.status) }}</span>
+                  <span class="timeline-time">
+                    <i class="far fa-clock"></i> {{ formatDate(h.createdAt) }}
+                  </span>
                 </div>
                 @if (h.note) {
                   <div class="timeline-note">{{ h.note }}</div>
                 }
               </div>
-            </div>
+            </li>
           }
-        </div>
+        </ul>
       </div>
     }
   }

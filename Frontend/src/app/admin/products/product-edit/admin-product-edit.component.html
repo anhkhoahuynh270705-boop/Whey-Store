@@ -239,7 +239,7 @@
           </div>
 
           <div class="form-card action-card">
-            <div appTechnicalId class="edit-id">ID: #{{ product?.id }}</div>
+            <div class="edit-id">ID: #<span appTechnicalId>{{ product?.id }}</span></div>
             <button type="submit" class="btn-submit" [disabled]="saving">
               @if (saving) {
                 <i class="fas fa-spinner fa-spin"></i> Đang lưu...

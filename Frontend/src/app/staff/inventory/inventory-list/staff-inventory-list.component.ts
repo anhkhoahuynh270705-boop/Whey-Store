@@ -21,6 +21,9 @@ export class StaffInventoryListComponent implements OnInit {
   private destroyRef = inject(DestroyRef);
   private refresh = new Subject<void>();
   searchControl = new FormControl('', { nonNullable: true });
+  stockStatusControl = new FormControl('', { nonNullable: true });
+  minQtyControl = new FormControl<number | null>(null);
+  maxQtyControl = new FormControl<number | null>(null);
   private inventoryService = inject(StaffInventoryService);
   protected cdr = inject(ChangeDetectorRef);
 
@@ -55,7 +58,21 @@ export class StaffInventoryListComponent implements OnInit {
 
   get filtered(): InventoryItem[] {
     const q = this.searchControl.value.toLowerCase().trim();
-    return !q ? this.items : this.items.filter((i) => i.sku.toLowerCase().includes(q));
+    const stockStatus = this.stockStatusControl.value;
+    const min = this.minQtyControl.value;
+    const max = this.maxQtyControl.value;
+    return this.items.filter((i) => {
+      const matchesText = !q || `${i.sku} ${i.productId}`.toLowerCase().includes(q);
+      const matchesStatus = !stockStatus || (stockStatus === 'OUT' ? i.availableQty === 0 : stockStatus === 'LOW' ? i.availableQty > 0 && i.availableQty < 10 : i.availableQty >= 10);
+      return matchesText && matchesStatus && (min == null || i.availableQty >= min) && (max == null || i.availableQty <= max);
+    });
+  }
+
+  resetFilters(): void {
+    this.searchControl.setValue('');
+    this.stockStatusControl.setValue('');
+    this.minQtyControl.setValue(null);
+    this.maxQtyControl.setValue(null);
   }
 
   get lowStock(): number {

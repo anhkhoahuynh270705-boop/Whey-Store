@@ -28,6 +28,17 @@
         <span>Làm mới</span>
       </button>
     </div>
+    @if (hasSelection) {
+      <div class="selection-banner" role="status">
+        <span
+          ><i class="fas fa-filter" aria-hidden="true"></i> Đang lọc theo
+          <strong>{{ selectionLabel }}</strong></span
+        >
+        <button type="button" (click)="clearDashboardSelection()">
+          Xóa lựa chọn <i class="fas fa-xmark" aria-hidden="true"></i>
+        </button>
+      </div>
+    }
     @if (hasErrors) {
       <div class="error-notice" role="status">
         <i class="fas fa-circle-exclamation" aria-hidden="true"></i>Một số dữ liệu chưa tải được.
@@ -38,48 +49,77 @@
       <app-stat-card
         label="Tổng đơn hàng"
         icon="fas fa-bag-shopping"
-        [value]="stats.orders"
-        description="Đơn hàng trên toàn hệ thống"
+        [value]="filteredOrders.length"
+        [description]="hasSelection ? 'Đơn hàng khớp với lựa chọn' : 'Đơn hàng trên toàn hệ thống'"
         [loading]="loading.orders"
         [error]="errors.orders"
       />
       <app-stat-card
         label="Sản phẩm"
         icon="fas fa-cube"
-        [value]="stats.products"
-        description="Sản phẩm trong danh mục"
+        [value]="visibleProductCount"
+        [description]="hasSelection ? 'Sản phẩm trong các đơn đã lọc' : 'Sản phẩm trong danh mục'"
         [loading]="loading.products"
         [error]="errors.products"
       />
       <app-stat-card
         label="Mặt hàng tồn kho"
         icon="fas fa-layer-group"
-        [value]="stats.inventory"
-        description="Mặt hàng được quản lý trong kho"
+        [value]="visibleInventoryCount"
+        [description]="
+          hasSelection
+            ? 'Mặt hàng tồn kho liên quan đến đơn đã lọc'
+            : 'Mặt hàng được quản lý trong kho'
+        "
         [loading]="loading.inventory"
         [error]="errors.inventory"
       />
       <app-stat-card
         label="Doanh thu"
         icon="fas fa-wallet"
-        [value]="stats.revenue"
+        [value]="filteredMetrics.revenue"
         [currency]="true"
-        description="Tổng giá trị đơn đã hoàn tất"
-        [trend]="metrics.trend"
+        [description]="
+          hasSelection ? 'Doanh thu của dữ liệu đang lọc' : 'Tổng giá trị đơn đã hoàn tất'
+        "
+        [trend]="hasSelection ? null : metrics.trend"
         [loading]="loading.orders"
         [error]="errors.orders"
       />
     </section>
     <app-dashboard-charts
-      [days]="metrics.days"
-      [slices]="metrics.statuses"
-      [total]="metrics.weekRevenue"
-      [count]="stats.orders"
+      [days]="filteredMetrics.days"
+      [slices]="filteredMetrics.statuses"
+      [total]="hasSelection ? filteredMetrics.revenue : metrics.weekRevenue"
+      [count]="filteredOrders.length"
+      [selectedDate]="selectedDate"
+      [selectedStatus]="selectedStatus"
+      [filterRevision]="filterRevision"
+      [summaryLabel]="hasSelection ? 'Doanh thu theo lựa chọn' : 'Đơn đã hoàn tất'"
+      [subtitle]="
+        hasSelection ? 'Doanh thu và trạng thái được lọc đồng thời' : 'Theo ngày hoàn tất đơn hàng'
+      "
+      (selectionChange)="selectDashboardData($event)"
       [loading]="loading.orders"
       [error]="errors.orders"
     />
+    <app-nationwide-whey-map
+      [orders]="contextOrders"
+      [selectedProvince]="selectedProvince"
+      (provinceSelected)="selectDashboardProvince($event)"
+    />
     <app-recent-orders-table
       [orders]="recentOrders"
+      [description]="
+        hasSelection
+          ? 'Các đơn hàng mới nhất phù hợp với lựa chọn hiện tại'
+          : 'Theo dõi những đơn hàng mới nhất của cửa hàng'
+      "
+      [emptyMessage]="
+        hasSelection
+          ? 'Không có đơn hàng nào khớp với lựa chọn này.'
+          : 'Đơn hàng mới sẽ xuất hiện tại đây khi khách đặt hàng.'
+      "
       [loading]="loading.orders"
       [error]="errors.orders"
     />

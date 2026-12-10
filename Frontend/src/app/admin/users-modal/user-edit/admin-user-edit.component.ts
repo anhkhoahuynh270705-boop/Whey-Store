@@ -74,6 +74,7 @@ export class AdminUserEditComponent implements OnInit {
   }
 
   save(): void {
+    if (this.saving) return;
     if (this.editForm.invalid) {
       this.editForm.markAllAsTouched();
       this.toast.warning('Vui lòng kiểm tra lại các thông tin bắt buộc!');
@@ -97,9 +98,9 @@ export class AdminUserEditComponent implements OnInit {
           this.toast.success('Đã cập nhật thông tin tài khoản thành công!');
           this.router.navigate(['/users', this.user!.id]);
         },
-        error: () => {
+        error: (error) => {
           this.saving = false;
-          this.toast.error('Không thể cập nhật tài khoản!');
+          this.toast.error(typeof error.error?.message === 'string' ? error.error.message : 'Không thể cập nhật tài khoản!');
           this.cdr.markForCheck();
         },
       });

@@ -4,9 +4,11 @@
   <error id="Error_OutOfStock" name="OUT_OF_STOCK" errorCode="OUT_OF_STOCK" />
   <process id="purchase-product-process" name="GymStore Purchase Process" isExecutable="true" camunda:historyTimeToLive="30">
     <startEvent id="StartEvent_Order" name="Khach dat hang">
+      <extensionElements><camunda:executionListener event="start" delegateExpression="${purchaseSagaListener}" /></extensionElements>
       <outgoing>Flow_to_Validate</outgoing>
     </startEvent>
     <serviceTask id="Task_ValidateOrder" name="Validate don hang" camunda:asyncBefore="true" camunda:delegateExpression="${validateOrderDelegate}">
+      <extensionElements><camunda:executionListener event="start" delegateExpression="${purchaseSagaListener}" /><camunda:failedJobRetryTimeCycle>R5/PT30S</camunda:failedJobRetryTimeCycle></extensionElements>
       <incoming>Flow_to_Validate</incoming>
       <outgoing>Flow_Validate_to_Reserve</outgoing>
     </serviceTask>
@@ -15,6 +17,7 @@
       <errorEventDefinition errorRef="Error_ValidationFailed" />
     </boundaryEvent>
     <serviceTask id="Task_ReserveStock" name="Giu hang" camunda:asyncBefore="true" camunda:delegateExpression="${reserveStockDelegate}">
+      <extensionElements><camunda:executionListener event="start" delegateExpression="${purchaseSagaListener}" /><camunda:failedJobRetryTimeCycle>R5/PT30S</camunda:failedJobRetryTimeCycle></extensionElements>
       <incoming>Flow_Validate_to_Reserve</incoming>
       <outgoing>Flow_Reserve_to_GW</outgoing>
     </serviceTask>
@@ -24,10 +27,12 @@
       <outgoing>Flow_StockKO</outgoing>
     </exclusiveGateway>
     <serviceTask id="Task_CreateOrder" name="Tao don hang PENDING" camunda:asyncBefore="true" camunda:delegateExpression="${createOrderDelegate}">
+      <extensionElements><camunda:executionListener event="start" delegateExpression="${purchaseSagaListener}" /><camunda:failedJobRetryTimeCycle>R5/PT30S</camunda:failedJobRetryTimeCycle></extensionElements>
       <incoming>Flow_StockOK</incoming>
       <outgoing>Flow_Create_to_Payment</outgoing>
     </serviceTask>
     <serviceTask id="Task_ProcessPayment" name="Xu ly thanh toan" camunda:asyncBefore="true" camunda:delegateExpression="${processPaymentDelegate}">
+      <extensionElements><camunda:executionListener event="start" delegateExpression="${purchaseSagaListener}" /><camunda:failedJobRetryTimeCycle>R5/PT30S</camunda:failedJobRetryTimeCycle></extensionElements>
       <incoming>Flow_Create_to_Payment</incoming>
       <incoming>Flow_RetryPayment</incoming>
       <outgoing>Flow_Payment_to_GW</outgoing>
@@ -45,15 +50,18 @@
       <outgoing>Flow_PayPending</outgoing>
     </exclusiveGateway>
     <intermediateCatchEvent id="Wait_Payment" name="Cho IPN thanh toan">
+      <extensionElements><camunda:executionListener event="start" delegateExpression="${purchaseSagaListener}" /></extensionElements>
       <incoming>Flow_PayPending</incoming>
       <outgoing>Flow_RetryPayment</outgoing>
       <timerEventDefinition><timeDuration>PT15S</timeDuration></timerEventDefinition>
     </intermediateCatchEvent>
     <serviceTask id="Task_CommitStock" name="Tru kho chinh thuc" camunda:asyncBefore="true" camunda:delegateExpression="${commitStockDelegate}">
+      <extensionElements><camunda:executionListener event="start" delegateExpression="${purchaseSagaListener}" /><camunda:failedJobRetryTimeCycle>R5/PT30S</camunda:failedJobRetryTimeCycle></extensionElements>
       <incoming>Flow_PayOK</incoming>
       <outgoing>Flow_Commit_to_UpdateOrder</outgoing>
     </serviceTask>
     <serviceTask id="Task_UpdateOrderCompleted" name="Cap nhat don COMPLETED" camunda:asyncBefore="true" camunda:delegateExpression="${updateOrderCompletedDelegate}">
+      <extensionElements><camunda:executionListener event="start" delegateExpression="${purchaseSagaListener}" /><camunda:failedJobRetryTimeCycle>R5/PT30S</camunda:failedJobRetryTimeCycle></extensionElements>
       <incoming>Flow_Commit_to_UpdateOrder</incoming>
       <outgoing>Flow_UpdateOrder_to_Kafka</outgoing>
     </serviceTask>
@@ -62,13 +70,16 @@
       <outgoing>Flow_to_EndSuccess</outgoing>
     </intermediateThrowEvent>
     <endEvent id="EndEvent_Success" name="Mua hang thanh cong">
+      <extensionElements><camunda:executionListener event="start" delegateExpression="${purchaseSagaListener}" /></extensionElements>
       <incoming>Flow_to_EndSuccess</incoming>
     </endEvent>
     <serviceTask id="Task_ReleaseStock_PayFail" name="Hoan kho - thanh toan that bai" camunda:asyncBefore="true" camunda:delegateExpression="${releaseStockDelegate}">
+      <extensionElements><camunda:executionListener event="start" delegateExpression="${purchaseSagaListener}" /><camunda:failedJobRetryTimeCycle>R5/PT30S</camunda:failedJobRetryTimeCycle></extensionElements>
       <incoming>Flow_PayKO</incoming>
       <outgoing>Flow_Release_to_CancelOrder_PayFail</outgoing>
     </serviceTask>
     <serviceTask id="Task_CancelOrder_PayFail" name="Huy don - thanh toan that bai" camunda:asyncBefore="true" camunda:delegateExpression="${cancelOrderDelegate}">
+      <extensionElements><camunda:executionListener event="start" delegateExpression="${purchaseSagaListener}" /><camunda:failedJobRetryTimeCycle>R5/PT30S</camunda:failedJobRetryTimeCycle></extensionElements>
       <incoming>Flow_Release_to_CancelOrder_PayFail</incoming>
       <outgoing>Flow_CancelPayFail_to_Kafka</outgoing>
     </serviceTask>
@@ -77,13 +88,16 @@
       <outgoing>Flow_Publish_Cancel_PayFail_to_End</outgoing>
     </intermediateThrowEvent>
     <endEvent id="EndEvent_CancelPayFail" name="Huy - thanh toan that bai">
+      <extensionElements><camunda:executionListener event="start" delegateExpression="${purchaseSagaListener}" /></extensionElements>
       <incoming>Flow_Publish_Cancel_PayFail_to_End</incoming>
     </endEvent>
     <serviceTask id="Task_ReleaseStock_Timer" name="Hoan kho - timeout" camunda:asyncBefore="true" camunda:delegateExpression="${releaseStockDelegate}">
+      <extensionElements><camunda:executionListener event="start" delegateExpression="${purchaseSagaListener}" /><camunda:failedJobRetryTimeCycle>R5/PT30S</camunda:failedJobRetryTimeCycle></extensionElements>
       <incoming>Flow_Timer_to_Compensate</incoming>
       <outgoing>Flow_Timer_Release_to_Cancel</outgoing>
     </serviceTask>
     <serviceTask id="Task_CancelOrder_Timer" name="Huy don - timeout" camunda:asyncBefore="true" camunda:delegateExpression="${cancelOrderDelegate}">
+      <extensionElements><camunda:executionListener event="start" delegateExpression="${purchaseSagaListener}" /><camunda:failedJobRetryTimeCycle>R5/PT30S</camunda:failedJobRetryTimeCycle></extensionElements>
       <incoming>Flow_Timer_Release_to_Cancel</incoming>
       <outgoing>Flow_Timer_Cancel_to_Kafka</outgoing>
     </serviceTask>
@@ -92,20 +106,25 @@
       <outgoing>Flow_Publish_Cancel_Timer_to_End</outgoing>
     </intermediateThrowEvent>
     <endEvent id="EndEvent_CancelTimer" name="Huy - qua thoi han">
+      <extensionElements><camunda:executionListener event="start" delegateExpression="${purchaseSagaListener}" /></extensionElements>
       <incoming>Flow_Publish_Cancel_Timer_to_End</incoming>
     </endEvent>
     <serviceTask id="Task_CancelOrder_NoStock" name="Huy don - het hang" camunda:asyncBefore="true" camunda:delegateExpression="${cancelOrderNoStockDelegate}">
+      <extensionElements><camunda:executionListener event="start" delegateExpression="${purchaseSagaListener}" /><camunda:failedJobRetryTimeCycle>R5/PT30S</camunda:failedJobRetryTimeCycle></extensionElements>
       <incoming>Flow_StockKO</incoming>
       <outgoing>Flow_NoStock_to_End</outgoing>
     </serviceTask>
     <endEvent id="EndEvent_CancelNoStock" name="Huy - het hang">
+      <extensionElements><camunda:executionListener event="start" delegateExpression="${purchaseSagaListener}" /></extensionElements>
       <incoming>Flow_NoStock_to_End</incoming>
     </endEvent>
     <serviceTask id="Task_CancelOrder_Validate" name="Huy don - validate loi" camunda:asyncBefore="true" camunda:delegateExpression="${cancelOrderDelegate}">
+      <extensionElements><camunda:executionListener event="start" delegateExpression="${purchaseSagaListener}" /><camunda:failedJobRetryTimeCycle>R5/PT30S</camunda:failedJobRetryTimeCycle></extensionElements>
       <incoming>Flow_Validate_Error</incoming>
       <outgoing>Flow_Validate_Cancel_to_End</outgoing>
     </serviceTask>
     <endEvent id="EndEvent_CancelValidate" name="Huy - loi du lieu">
+      <extensionElements><camunda:executionListener event="start" delegateExpression="${purchaseSagaListener}" /></extensionElements>
       <incoming>Flow_Validate_Cancel_to_End</incoming>
     </endEvent>
     <sequenceFlow id="Flow_to_Validate" sourceRef="StartEvent_Order" targetRef="Task_ValidateOrder" />

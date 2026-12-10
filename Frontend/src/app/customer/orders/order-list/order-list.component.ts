@@ -1,3 +1,4 @@
+import { statusClass, statusLabel, statusIcon } from '../../../shared/helper/order-list.helper';
 import { Component, ChangeDetectorRef, inject, OnInit } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
@@ -15,9 +16,7 @@ import { formatDate, formatPrice } from '../../../shared/helper/format.helper';
 export class OrderListComponent implements OnInit {
   readonly formatPrice = formatPrice;
   readonly formatDate = formatDate;
-  statusLabel(status: string): string {
-    return status === 'AWAITING_DELIVERY' ? 'Chờ nhận hàng' : status;
-  }
+  readonly statusLabel = statusLabel;
 
   data: PageResponse<Order> | null = null;
   loading = true;
@@ -39,27 +38,7 @@ export class OrderListComponent implements OnInit {
     });
   }
 
-  statusBadge(status: string): string {
-    const map: Record<string, string> = {
-      PENDING: 'badge badge-warning',
-      RESERVED: 'badge badge-warning',
-      PAID: 'badge badge-primary',
-      AWAITING_DELIVERY: 'badge badge-primary',
-      COMPLETED: 'badge badge-success',
-      CANCELLED: 'badge badge-error',
-    };
-    return map[status] ?? 'badge badge-muted';
-  }
+  readonly statusBadge = statusClass;
 
-  statusIcon(status: string): string {
-    const map: Record<string, string> = {
-      PENDING: 'fas fa-clock',
-      RESERVED: 'fas fa-hourglass-half',
-      PAID: 'fas fa-check',
-      AWAITING_DELIVERY: 'fas fa-truck',
-      COMPLETED: 'fas fa-check-double',
-      CANCELLED: 'fas fa-times',
-    };
-    return map[status] ?? 'fas fa-question-circle';
-  }
+  readonly statusIcon = statusIcon;
 }

@@ -76,6 +76,7 @@
   align-items: center;
   border-radius: 6px;
   outline-offset: 4px;
+  cursor: pointer;
 }
 .bar-track {
   height: 180px;
@@ -91,7 +92,10 @@
   border: 1px solid var(--dash-accent-border);
   box-sizing: border-box;
   min-height: 3px;
-  transition: filter 160ms;
+  transition:
+    height 480ms cubic-bezier(0.2, 0.75, 0.25, 1),
+    filter 160ms,
+    opacity 240ms;
 }
 .zero {
   opacity: 0.35;
@@ -99,6 +103,13 @@
 .bar-column:hover .bar,
 .bar-column:focus-visible .bar {
   filter: brightness(1.35);
+}
+.bar-column.selected .bar {
+  filter: brightness(1.35);
+
+}
+.bar-column.dimmed {
+  opacity: 0.35;
 }
 .x-label {
   font-size: 10px;
@@ -150,6 +161,36 @@
   padding: 16px;
   box-sizing: border-box;
   transform: rotate(0deg);
+  transition:
+    transform 420ms cubic-bezier(0.2, 0.75, 0.25, 1),
+    filter 300ms ease;
+  cursor: pointer;
+}
+.donut.filtered {
+  transform: rotate(-8deg) scale(1.04);
+  filter: drop-shadow(0 8px 16px var(--dash-accent-soft));
+}
+.donut.filter-pulse-a {
+  animation: donut-filter-a 420ms cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+.donut.filter-pulse-b {
+  animation: donut-filter-b 420ms cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+@keyframes donut-filter-a {
+  from {
+    transform: rotate(0) scale(0.94);
+  }
+  to {
+    transform: rotate(-8deg) scale(1.04);
+  }
+}
+@keyframes donut-filter-b {
+  from {
+    transform: rotate(-16deg) scale(0.96);
+  }
+  to {
+    transform: rotate(-8deg) scale(1.04);
+  }
 }
 .donut-center {
   height: 100%;
@@ -184,6 +225,23 @@
   border-radius: 5px;
   font-size: 11px;
   color: var(--dash-secondary);
+  cursor: pointer;
+  transition:
+    opacity 220ms,
+    background 180ms,
+    transform 180ms;
+}
+.legend-row:hover,
+.legend-row:focus-visible {
+  background: var(--dash-hover);
+  transform: translateX(2px);
+}
+.legend-row.selected {
+  background: var(--dash-accent-soft);
+  color: var(--dash-text);
+}
+.legend-row.dimmed {
+  opacity: 0.38;
 }
 .legend-name {
   display: flex;

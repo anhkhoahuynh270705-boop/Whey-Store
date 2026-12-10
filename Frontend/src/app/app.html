@@ -1,6 +1,14 @@
-<app-navbar />
-<main class="main-content">
-  <router-outlet />
-</main>
+@if (customerPortalBlocked) {
+  <main class="main-content portal-access-only">
+    <router-outlet pageTransition />
+  </main>
+} @else {
+  <app-navbar />
+  <main class="main-content">
+    <router-outlet pageTransition />
+  </main>
+  <app-footer />
+  <app-ai-chat />
+}
 <app-toast />
 <app-confirm-dialog />

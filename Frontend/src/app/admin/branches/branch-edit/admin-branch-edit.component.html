@@ -1,0 +1,46 @@
+<div class="admin-page">
+  <header class="page-header"><div class="header-left">
+    <a class="back-btn" [routerLink]="branch() ? ['/branches', branch()!.id] : ['/branches']" aria-label="Quay lại chi nhánh"><i class="fas fa-arrow-left" aria-hidden="true"></i></a>
+    <div><h1><i class="fas fa-edit" aria-hidden="true"></i> Chỉnh sửa chi nhánh</h1><nav class="breadcrumb" aria-label="Đường dẫn"><a routerLink="/branches" class="crumb-link">Chi nhánh</a> / {{ branch()?.name ?? '...' }} / Chỉnh sửa</nav></div>
+  </div></header>
+  @if (loading()) {
+    <div class="page-loading" role="status"><i class="fas fa-spinner fa-spin" aria-hidden="true"></i> Đang tải dữ liệu...</div>
+  } @else if (branch(); as b) {
+    <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+      <div class="form-layout">
+        <div class="form-col main-col">
+          <section class="form-card"><h2 class="card-title"><i class="fas fa-info-circle" aria-hidden="true"></i> Thông tin cơ bản</h2>
+            <div class="form-row">
+              <div class="form-group"><label for="branch-code">Mã chi nhánh <span class="req">*</span></label><input id="branch-code" formControlName="code" maxlength="24" />
+                @if (form.controls.code.touched && form.controls.code.invalid) { <span class="field-error">Nhập mã chi nhánh, tối đa 24 ký tự.</span> }
+              </div>
+              <div class="form-group"><label for="branch-name">Tên chi nhánh <span class="req">*</span></label><input id="branch-name" formControlName="name" maxlength="120" />
+                @if (form.controls.name.touched && form.controls.name.invalid) { <span class="field-error">Vui lòng nhập tên chi nhánh.</span> }
+              </div>
+            </div>
+            <div class="form-group"><label for="branch-address">Địa chỉ <span class="req">*</span></label><textarea id="branch-address" formControlName="address" maxlength="500" rows="3"></textarea>
+              @if (form.controls.address.touched && form.controls.address.invalid) { <span class="field-error">Vui lòng nhập địa chỉ chi nhánh.</span> }
+            </div>
+          </section>
+          <section class="form-card"><h2 class="card-title"><i class="fas fa-address-book" aria-hidden="true"></i> Thông tin liên hệ</h2>
+            <div class="form-row">
+              <div class="form-group"><label for="branch-phone">Số điện thoại <span class="req">*</span></label><input id="branch-phone" formControlName="phone" type="tel" maxlength="32" />
+                @if (form.controls.phone.touched && form.controls.phone.invalid) { <span class="field-error">Vui lòng nhập số điện thoại.</span> }
+              </div>
+              <div class="form-group"><label for="branch-email">Email</label><input id="branch-email" formControlName="email" type="email" maxlength="160" />
+                @if (form.controls.email.touched && form.controls.email.invalid) { <span class="field-error">Email chưa đúng định dạng.</span> }
+              </div>
+            </div>
+            <div class="form-group"><label for="branch-manager">Người phụ trách</label><input id="branch-manager" formControlName="managerName" maxlength="120" placeholder="Họ và tên" /></div>
+          </section>
+        </div>
+        <aside class="form-col side-col">
+          <section class="form-card"><h2 class="card-title"><i class="fas fa-toggle-on" aria-hidden="true"></i> Trạng thái</h2><div class="form-group"><label for="branch-active">Hoạt động chi nhánh</label><select id="branch-active" formControlName="active"><option [ngValue]="true">Đang hoạt động</option><option [ngValue]="false">Tạm ngừng</option></select></div></section>
+          <section class="form-card action-card"><h2 class="card-title"><i class="fas fa-save" aria-hidden="true"></i> Lưu thay đổi</h2><button class="btn-submit" type="submit" [disabled]="saving()"><i class="fas" [class.fa-save]="!saving()" [class.fa-spinner]="saving()" [class.fa-spin]="saving()" aria-hidden="true"></i> {{ saving() ? 'Đang lưu...' : 'Lưu thay đổi' }}</button><button class="btn-cancel" type="button" [disabled]="saving()" (click)="cancel()"><i class="fas fa-times" aria-hidden="true"></i> Hủy</button></section>
+        </aside>
+      </div>
+    </form>
+  } @else {
+    <div class="form-card" role="alert"><p>Không thể tải chi nhánh hoặc chi nhánh không còn tồn tại.</p><button class="btn-cancel" (click)="load()">Thử lại</button></div>
+  }
+</div>

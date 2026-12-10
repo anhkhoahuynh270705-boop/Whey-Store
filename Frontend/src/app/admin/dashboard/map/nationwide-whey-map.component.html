@@ -1,0 +1,163 @@
+<section class="whey-map-card" aria-labelledby="whey-map-title">
+  <header class="map-header">
+    <div>
+      <div class="map-eyebrow"><span></span> PHÂN BỐ KHÁCH HÀNG</div>
+      <h2 id="whey-map-title">Whey trên toàn quốc</h2>
+      <p>Khách hàng và dòng whey theo địa chỉ nhận hàng</p>
+    </div>
+    <div class="map-period">
+      <i class="fas fa-location-dot" aria-hidden="true"></i> 34 tỉnh, thành
+    </div>
+  </header>
+
+  <div class="map-layout">
+    <div class="map-visual">
+      <div class="map-topline">
+        <span><i class="fas fa-circle-nodes" aria-hidden="true"></i> Mật độ người mua</span>
+        @if (selectedProvince()) {
+          <button type="button" class="map-clear" (click)="clearProvinceSelection()">
+            Bỏ chọn tỉnh
+          </button>
+        }
+      </div>
+      <div class="three-map" [class.map-loading]="!mapReady() && !mapError()">
+        <canvas
+          #mapCanvas
+          aria-hidden="true"
+          (pointermove)="onPointerMove($event)"
+          (pointerleave)="onPointerLeave()"
+          (click)="onMapClick()"
+        ></canvas>
+        @if (!mapReady() && !mapError()) {
+          <div class="map-status"><span class="map-spinner"></span>Đang tải bản đồ địa giới</div>
+        }
+        @if (mapError()) {
+          <div class="map-status map-error">
+            Không tải được dữ liệu bản đồ. Bạn vẫn có thể chọn tỉnh ở danh sách bên cạnh.
+          </div>
+        }
+        @if (hoveredRegion(); as province) {
+          <div
+            class="map-tooltip"
+            [style.left.px]="tooltipPosition().x"
+            [style.top.px]="tooltipPosition().y"
+          >
+            <strong>{{ province.name }}</strong>
+            <span>{{ number(province.buyers) }} người mua</span>
+            <small>{{ province.favoriteType }}</small>
+          </div>
+        }
+      </div>
+      <div class="map-legend">
+        <span><i class="legend-dot low"></i>Chưa có khách</span
+        ><span><i class="legend-dot high"></i>Nhiều khách hơn</span
+        ><span><i class="legend-dot chosen"></i>Đang lọc</span>
+      </div>
+      <p class="map-hint">Di chuột để xem chỉ số · Nhấn vào tỉnh để lọc toàn dashboard.</p>
+      <div class="province-access-list" aria-label="Chọn tỉnh, thành trên bản đồ">
+        @for (province of analytics().provinces; track province.code) {
+          <button type="button" (click)="chooseProvince(province.code)">
+            {{ province.name }} · {{ number(province.buyers) }} người mua whey
+          </button>
+        }
+      </div>
+    </div>
+
+    <div class="map-insights">
+      <div class="national-total">
+        <span class="insight-label">KHÁCH ĐÃ ĐẶT WHEY</span>
+        <strong>{{ number(analytics().totalBuyers) }}</strong>
+        <span class="insight-foot"
+          ><i class="fas fa-user-check" aria-hidden="true"></i> Khách hàng duy nhất trên toàn
+          quốc</span
+        >
+      </div>
+
+      <div class="favorite-card">
+        <div class="favorite-icon"><i class="fas fa-award" aria-hidden="true"></i></div>
+        <div class="favorite-copy">
+          <span class="insight-label">DÒNG ĐƯỢC ƯA CHUỘNG NHẤT</span>
+          <strong>{{ analytics().favoriteType }}</strong>
+          @if (analytics().favoriteProduct) {
+            <small>{{ analytics().favoriteProduct }}</small>
+          }
+          <span class="favorite-units"
+            >{{ number(analytics().favoriteTypeUnits) }} sản phẩm đã đặt</span
+          >
+        </div>
+      </div>
+
+      @if (analytics().types.length > 0) {
+        <div class="type-share" aria-label="Tỷ trọng các dòng whey">
+          <div class="type-share-head">
+            <span>Cơ cấu dòng whey</span><span>{{ number(analytics().totalUnits) }} sản phẩm</span>
+          </div>
+          <div class="share-track">
+            @for (type of analytics().types; track type.name) {
+              <span
+                [class]="'share-segment tone-' + $index"
+                [style.width.%]="type.share * 100"
+                [title]="type.name + ': ' + percent(type.share) + '%'"
+                [attr.aria-label]="type.name + ' ' + percent(type.share) + '%'"
+              ></span>
+            }
+          </div>
+          <div class="type-list">
+            @for (type of analytics().types; track type.name) {
+              <div class="type-row">
+                <span><i [class]="'type-dot tone-' + $index"></i>{{ type.name }}</span
+                ><strong>{{ percent(type.share) }}%</strong>
+              </div>
+            }
+          </div>
+        </div>
+      } @else {
+        <p class="map-empty">Chưa có đơn hàng whey để tổng hợp.</p>
+      }
+
+      @if (selectedRegion(); as region) {
+        <div class="region-focus">
+          <span class="insight-label">ĐANG LỌC THEO TỈNH, THÀNH</span>
+          <strong>{{ region.name }}</strong>
+          <span>{{ number(region.buyers) }} khách · {{ region.favoriteType }}</span>
+        </div>
+      }
+
+      <div class="province-ranking">
+        <div class="ranking-heading">
+          <span>Tỉnh, thành nổi bật</span><small>theo số khách</small>
+        </div>
+        @for (province of topProvinces(); track province.code; let i = $index) {
+          <button
+            type="button"
+            class="ranking-row"
+            [class.selected]="selectedProvince() === province.code"
+            (click)="chooseProvince(province.code)"
+          >
+            <span class="rank-number">{{ (i + 1).toString().padStart(2, '0') }}</span>
+            <span class="rank-name"
+              >{{ province.name }}<small>{{ province.favoriteType }}</small></span
+            >
+            <strong>{{ number(province.buyers) }}<small>khách</small></strong>
+          </button>
+        } @empty {
+          <div class="ranking-empty">Chưa có địa chỉ whey để phân bổ lên bản đồ.</div>
+        }
+      </div>
+
+      @if (analytics().unlocatedBuyers > 0) {
+        <div class="unlocated-note">
+          <i class="fas fa-circle-info" aria-hidden="true"></i
+          >{{ number(analytics().unlocatedBuyers) }} khách chưa xác định được tỉnh, thành từ địa chỉ
+          đơn hàng.
+        </div>
+      }
+    </div>
+  </div>
+  <footer class="map-footer">
+    <span
+      ><i class="fas fa-database" aria-hidden="true"></i> Phân loại whey theo tên sản phẩm; loại trừ
+      đơn hủy và thanh toán thất bại</span
+    ><span>Ranh giới: OCHA / HDX · 2025</span>
+  </footer>
+</section>

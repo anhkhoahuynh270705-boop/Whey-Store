@@ -1,0 +1,79 @@
+<main class="payment">
+  <a routerLink="/orders">← Đơn hàng của tôi</a>
+  <header>
+    <p class="eyebrow">CHUYỂN KHOẢN NGÂN HÀNG</p>
+    <h1>Thanh toán đơn hàng</h1>
+    <p>Mở ứng dụng ngân hàng và quét mã QR bên dưới.</p>
+    @if (order(); as order) {
+      <p>
+        Đơn hàng <strong>{{ order.orderNumber }}</strong>
+      </p>
+    }
+  </header>
+  @if (loading()) {
+    <p role="status">Đang tải thông tin thanh toán…</p>
+  }
+  @if (error()) {
+    <p role="alert">{{ error() }}</p>
+    <button (click)="reload()">Thử lại</button>
+  }
+  @if (info(); as info) {
+    <section class="card">
+      <div class="qr">
+        @if (!qrError() && qrUrl(info); as url) {
+          <img
+            [src]="url"
+            alt="Mã QR chuyển khoản cho đơn hàng"
+            (error)="qrError.set(true)"
+            referrerpolicy="no-referrer"
+          />
+        } @else {
+          <p role="alert">
+            Không tải được ảnh QR. Bạn có thể chuyển khoản theo thông tin bên cạnh.
+          </p>
+          <button (click)="reload()">Tải lại mã QR</button>
+        }
+        <span class="pending">● Chờ cửa hàng xác nhận thanh toán</span>
+      </div>
+      <div class="details">
+        <h2>Thông tin chuyển khoản</h2>
+        <dl>
+          <dt>Ngân hàng</dt>
+          <dd>{{ info.bankName }}</dd>
+          <dt>Chủ tài khoản</dt>
+          <dd>{{ info.accountHolder }}</dd>
+          <dt>Số tài khoản</dt>
+          <dd>
+            {{ info.accountNumber }}
+            <button (click)="copy(info.accountNumber)" aria-label="Sao chép số tài khoản">
+              Sao chép
+            </button>
+          </dd>
+          <dt>Số tiền</dt>
+          <dd class="amount">{{ info.amount | currency: 'VND' : 'symbol' : '1.0-0' }}</dd>
+          <dt>Nội dung chuyển khoản</dt>
+          <dd>
+            {{ info.transferContent }}
+            <button
+              (click)="copy(info.transferContent)"
+              aria-label="Sao chép nội dung chuyển khoản"
+            >
+              Sao chép
+            </button>
+          </dd>
+        </dl>
+        <p>
+          Vui lòng chuyển đúng số tiền và giữ nguyên nội dung để đối chiếu đơn hàng. Đơn được cập
+          nhật sau khi nhân viên đối soát và xác nhận đã nhận tiền.
+        </p>
+        <p role="status">{{ copied() }}</p>
+        <p class="payment-note">
+          <i class="fas fa-clock"></i> Sau khi tiền vào tài khoản, cửa hàng sẽ đối soát và cập nhật
+          trạng thái đơn hàng.
+        </p>
+        <button (click)="reload()" [disabled]="loading()">Kiểm tra trạng thái</button>
+        <a [routerLink]="['/orders', order()?.id]">Xem chi tiết đơn hàng →</a>
+      </div>
+    </section>
+  }
+</main>

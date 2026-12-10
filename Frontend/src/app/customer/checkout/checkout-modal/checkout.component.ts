@@ -39,12 +39,12 @@ export class CheckoutComponent implements OnInit {
   submitting = false;
 
   form = this.fb.group({
-    fullName: ['', Validators.required],
+    fullName: ['', [Validators.required, Validators.pattern(/\S/)]],
     phone: ['', [Validators.required, Validators.pattern(/^0\d{9}$/)]],
-    addressLine: ['', Validators.required],
+    addressLine: ['', [Validators.required, Validators.pattern(/\S/)]],
     ward: [''],
     district: [''],
-    city: ['', Validators.required],
+    city: ['', [Validators.required, Validators.pattern(/\S/)]],
     note: [''],
     paymentMethod: ['COD', Validators.required],
   });
@@ -136,7 +136,16 @@ export class CheckoutComponent implements OnInit {
   }
 
   async onSubmit(cart: CartDto): Promise<void> {
-    if (this.submitting || this.form.invalid || cart.items.length === 0) return;
+    if (this.submitting) return;
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      this.toast.error('Vui lòng kiểm tra họ tên, số điện thoại và địa chỉ giao hàng.');
+      return;
+    }
+    if (cart.items.length === 0) {
+      this.toast.error('Giỏ hàng đang trống. Vui lòng thêm sản phẩm trước khi đặt hàng.');
+      return;
+    }
     await this.executeCheckout(cart, this.form.value.paymentMethod!);
   }
 
@@ -213,7 +222,10 @@ export class CheckoutComponent implements OnInit {
       this.toast.error(result.message ?? 'Đặt hàng không thành công');
       return;
     }
-    if (firstCompletion) this.cartService.clearCart();
+    if (firstCompletion) {
+      this.cartService.clearCart();
+      this.auth.loadMembership().subscribe();
+    }
 
     if (result.paymentMethod === 'VNPAY' || paymentMethod === 'VNPAY') {
       if (result.orderId && result.status === 'WAITING_PAYMENT') {
@@ -232,6 +244,12 @@ export class CheckoutComponent implements OnInit {
       }
     } else if ((result.paymentMethod ?? paymentMethod) === 'COD') {
       this.toast.success('Đặt hàng thành công! Nhân viên sẽ giao hàng và thu tiền tận nơi (COD).');
+    } else if ((result.paymentMethod ?? paymentMethod) === 'BANK_TRANSFER') {
+      this.toast.success('Đặt hàng thành công. Quét VietQR để thanh toán; cửa hàng sẽ đối soát và cập nhật đơn sau khi nhận được tiền.');
+      if (result.orderId) {
+        await this.router.navigate(['/orders', result.orderId, 'payment']);
+        return;
+      }
     } else {
       this.toast.success('Đặt hàng thành công! Vui lòng chuyển khoản theo thông tin đơn hàng.');
     }

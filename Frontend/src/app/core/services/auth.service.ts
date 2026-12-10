@@ -30,7 +30,7 @@ export class AuthService {
             address: res.address ?? null,
             avatarUrl: res.avatarUrl ?? null,
           });
-          this.loadMembership().subscribe();
+          if (this.isCustomer()) this.loadMembership().subscribe();
         } else {
           this.profile.set(null);
           this.membership.set(null);
@@ -216,5 +216,9 @@ export class AuthService {
 
   hasRole(role: string): boolean {
     return this.roles.includes(role);
+  }
+
+  isCustomer(): boolean {
+    return this.hasRole('CUSTOMER') && !this.hasRole('ADMIN') && !this.hasRole('STAFF');
   }
 }

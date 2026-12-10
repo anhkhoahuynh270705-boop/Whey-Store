@@ -22,6 +22,17 @@
     </div>
   } @else {
     <div class="table-card">
+      <div class="table-toolbar">
+        <span class="toolbar-title">Tìm khách hàng <small>{{ filteredCustomers.length }} / {{ customers.length }} kết quả</small></span>
+        <button class="filter-reset" type="button" (click)="resetFilters()"><i class="fas fa-rotate-left"></i> Xóa bộ lọc</button>
+      </div>
+      <div class="advanced-filters">
+        <label class="filter-search"><span>Từ khóa</span><input type="search" placeholder="Tên, email, số điện thoại, địa chỉ, mã khách..." [formControl]="searchControl" /></label>
+        <label><span>Số đơn tối thiểu</span><input type="number" min="0" placeholder="Bất kỳ" [formControl]="minOrdersControl" /></label>
+        <label><span>Chi tiêu tối thiểu</span><input type="number" min="0" placeholder="Bất kỳ" [formControl]="minSpentControl" /></label>
+        <label><span>Đặt hàng từ ngày</span><input type="date" [formControl]="fromDateControl" /></label>
+        <label><span>Đến ngày</span><input type="date" [formControl]="toDateControl" /></label>
+      </div>
       <div class="table-responsive">
         <table class="data-table">
           <thead>
@@ -35,7 +46,7 @@
             </tr>
           </thead>
           <tbody>
-            @for (c of customers; track c.userId) {
+            @for (c of filteredCustomers; track c.userId) {
               <tr>
                 <td>
                   <div class="customer-col">
@@ -63,6 +74,7 @@
                 <td class="text-muted">{{ formatDate(c.lastOrderAt) }}</td>
               </tr>
             }
+            @empty { <tr><td colspan="6" class="text-center">Không tìm thấy khách hàng phù hợp</td></tr> }
           </tbody>
         </table>
       </div>

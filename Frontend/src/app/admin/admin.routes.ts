@@ -75,6 +75,23 @@ export const adminRoutes: Routes = [
           ),
       },
 
+      {
+        path: 'branches',
+        loadComponent: () =>
+          import('./branches/branch-list/admin-branch-list.component').then(
+            (m) => m.AdminBranchListComponent,
+          ),
+      },
+
+      {
+        path: 'branches/:id/edit',
+        loadComponent: () => import('./branches/branch-edit/admin-branch-edit.component').then(m => m.AdminBranchEditComponent),
+      },
+      {
+        path: 'branches/:id',
+        loadComponent: () => import('./branches/branch-detail/admin-branch-detail.component').then(m => m.AdminBranchDetailComponent),
+      },
+
       // - Reports
       {
         path: 'reports',

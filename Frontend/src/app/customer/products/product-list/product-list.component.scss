@@ -79,6 +79,14 @@
 
   select {
     padding-left: 34px;
+    color: var(--clr-text);
+    -webkit-text-fill-color: var(--clr-text);
+    color-scheme: dark;
+
+    option {
+      color: var(--clr-text);
+      background-color: var(--clr-surface-2);
+    }
   }
 }
 

@@ -7,6 +7,7 @@
 \getenv keycloak_db_password KEYCLOAK_DB_PASSWORD
 \getenv notification_db_password NOTIFICATION_DB_PASSWORD
 \getenv report_db_password REPORT_DB_PASSWORD
+\getenv ai_chat_db_password AI_CHAT_DB_PASSWORD
 
 -- Create application users first
 CREATE USER product_user WITH PASSWORD :'product_db_password';
@@ -17,6 +18,7 @@ CREATE USER workflow_user WITH PASSWORD :'workflow_db_password';
 CREATE USER keycloak_user WITH PASSWORD :'keycloak_db_password';
 CREATE USER notification_user WITH PASSWORD :'notification_db_password';
 CREATE USER report_user WITH PASSWORD :'report_db_password';
+CREATE USER ai_chat_user WITH PASSWORD :'ai_chat_db_password';
 
 -- Create databases owned by their respective users
 CREATE DATABASE product_db   OWNER product_user;
@@ -27,6 +29,7 @@ CREATE DATABASE workflow_db  OWNER workflow_user;
 CREATE DATABASE keycloak_db  OWNER keycloak_user;
 CREATE DATABASE notification_db OWNER notification_user;
 CREATE DATABASE report_db    OWNER report_user;
+CREATE DATABASE ai_chat_db   OWNER ai_chat_user;
 
 -- product_db: grant schema privileges
 
@@ -90,6 +93,20 @@ ALTER SCHEMA public OWNER TO notification_user;
 GRANT ALL ON SCHEMA public TO report_user;
 ALTER SCHEMA public OWNER TO report_user;
 
+-- ai_chat_db
+\c ai_chat_db
+GRANT ALL ON SCHEMA public TO ai_chat_user;
+ALTER SCHEMA public OWNER TO ai_chat_user;
+
 -- Done
 \c postgres
 SELECT 'Database setup completed!' AS status;
+
+-- Branch service owns its database independently of inventory.
+\getenv branch_db_password BRANCH_DB_PASSWORD
+CREATE USER branch_user WITH PASSWORD :'branch_db_password';
+CREATE DATABASE branch_db OWNER branch_user;
+\c branch_db
+GRANT ALL ON SCHEMA public TO branch_user;
+ALTER SCHEMA public OWNER TO branch_user;
+\c postgres

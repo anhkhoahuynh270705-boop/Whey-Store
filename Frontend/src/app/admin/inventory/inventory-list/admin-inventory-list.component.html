@@ -6,7 +6,36 @@
 
   <div class="table-card">
     <div class="table-toolbar">
-      <span class="toolbar-title">Danh sách tồn kho</span>
+      <span class="toolbar-title"
+        >Danh sách tồn kho
+        <small>{{ filteredItems.length }} / {{ items.length }} kết quả</small></span
+      >
+      <button class="filter-reset" type="button" (click)="resetFilters()">
+        <i class="fas fa-rotate-left"></i> Xóa bộ lọc
+      </button>
+    </div>
+    <div class="advanced-filters">
+      <label class="filter-search"
+        ><span>Từ khóa</span
+        ><input type="search" placeholder="SKU hoặc mã sản phẩm..." [formControl]="searchControl"
+      /></label>
+      <label
+        ><span>Tình trạng</span
+        ><select [formControl]="stockStatusControl">
+          <option value="">Tất cả</option>
+          <option value="OUT">Hết hàng</option>
+          <option value="LOW">Sắp hết (dưới 10)</option>
+          <option value="AVAILABLE">Còn hàng</option>
+        </select></label
+      >
+      <label
+        ><span>Tồn kho từ</span
+        ><input type="number" min="0" placeholder="0" [formControl]="minQtyControl"
+      /></label>
+      <label
+        ><span>Đến tồn kho</span
+        ><input type="number" min="0" placeholder="Không giới hạn" [formControl]="maxQtyControl"
+      /></label>
     </div>
     @if (loading) {
       <div class="loading-state">Đang tải...</div>
@@ -15,7 +44,7 @@
         <table class="data-table">
           <thead>
             <tr>
-              <th appTechnicalId>Product ID</th>
+              <th>Product ID</th>
               <th>SKU</th>
               <th class="td-center">Có thể bán</th>
               <th class="td-center">Đang giữ</th>
@@ -23,7 +52,7 @@
             </tr>
           </thead>
           <tbody>
-            @for (item of items; track item.productId; let i = $index) {
+            @for (item of filteredItems; track item.productId) {
               <tr>
                 <td appTechnicalId class="td-mono">{{ item.productId }}</td>
                 <td class="td-primary">{{ item.sku }}</td>
@@ -37,14 +66,20 @@
                       type="number"
                       min="1"
                       style="width: 72px"
-                      [formControl]="deltas.at(i)"
-                      (keydown.enter)="addStock(i)"
+                      [formControl]="deltas.at(stockIndex(item))"
+                      (keydown.enter)="addStock(stockIndex(item))"
                     />
-                    <button class="btn btn-sm" (click)="addStock(i)">Nhập</button>
+                    <button class="btn btn-sm" (click)="addStock(stockIndex(item))">Nhập</button>
                   </div>
-                  @if (deltas.at(i).touched && deltas.at(i).invalid) {
+                  @if (deltas.at(stockIndex(item)).touched && deltas.at(stockIndex(item)).invalid) {
                     <small class="text-danger">Nhập số nguyên từ 1 trở lên</small>
                   }
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="5" class="text-center py-4 text-muted">
+                  Không tìm thấy mặt hàng phù hợp với bộ lọc.
                 </td>
               </tr>
             }

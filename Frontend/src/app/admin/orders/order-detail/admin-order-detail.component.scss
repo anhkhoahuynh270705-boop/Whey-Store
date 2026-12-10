@@ -356,57 +356,59 @@ h1 {
 }
 
 .timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  padding-left: 8px;
-  position: relative;
-  &::before {
-    content: '';
-    position: absolute;
-    left: 14px;
-    top: 8px;
-    bottom: 8px;
-    width: 2px;
-    background: #22263a;
-  }
 }
 
 .timeline-item {
-  display: flex;
-  gap: 14px;
-  align-items: flex-start;
-  position: relative;
+  display: grid;
+  grid-template-columns: 32px 2px 1fr;
+  grid-template-rows: auto 1fr;
+  column-gap: 14px;
+  row-gap: 0;
+  padding-bottom: 20px;
+
+  &:last-child {
+    padding-bottom: 0;
+  }
 }
 
-.timeline-dot {
-  width: 14px;
-  height: 14px;
+.timeline-icon {
+  grid-column: 1;
+  grid-row: 1;
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
-  margin-top: 4px;
-  flex-shrink: 0;
-  z-index: 1;
-  border: 2px solid #13161d;
-  &.badge-warning {
-    background: #f59e0b;
-  }
-  &.badge-primary {
-    background: #6366f1;
-  }
-  &.badge-success {
-    background: #10b981;
-  }
-  &.badge-error {
-    background: #ef4444;
-  }
+  background: color-mix(in srgb, var(--status-color) 15%, #13161d);
+  border: 2px solid var(--status-color);
+  color: var(--status-color);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  align-self: start;
+  margin-top: 2px;
+}
+
+.timeline-line {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  width: 2px;
+  background: #22263a;
+  margin: 36px auto 0;
+  align-self: stretch;
 }
 
 .timeline-content {
-  flex: 1;
-  background: #181c25;
-  border: 1px solid #22263a;
-  border-radius: 8px;
-  padding: 10px 14px;
+  grid-column: 3;
+  grid-row: 1 / 3;
+  padding-top: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 
 .timeline-header {
@@ -420,11 +422,14 @@ h1 {
 
 .timeline-status {
   font-weight: 700;
-  font-size: 12px;
+  font-size: 14px;
 }
 .timeline-time {
   color: #6b7280;
   font-size: 12px;
+  i {
+    margin-right: 3px;
+  }
 }
 .timeline-note {
   color: #9ca3af;

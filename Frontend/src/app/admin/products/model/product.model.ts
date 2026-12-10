@@ -1,4 +1,3 @@
-// Admin — Product models
 export interface ProductImage {
   id: number | null;
   imageUrl: string;

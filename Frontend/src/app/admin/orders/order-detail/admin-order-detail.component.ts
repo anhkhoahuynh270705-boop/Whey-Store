@@ -7,7 +7,12 @@ import { Order } from '../model/order.model';
 import { AdminOrdersService } from '../service/orders.service';
 import { ToastService } from '../../../shared/toast/service/toast.service';
 import { ConfirmDialogService } from '../../../shared/confirm/service/confirm-dialog.service';
-import { statusClass, statusLabel } from '../../../shared/helper/order-list.helper';
+import {
+  statusClass,
+  statusColor,
+  statusIcon,
+  statusLabel,
+} from '../../../shared/helper/order-list.helper';
 import { downloadBlob, formatDate, formatPrice } from '../../../shared/helper/format.helper';
 
 @Component({
@@ -20,6 +25,8 @@ import { downloadBlob, formatDate, formatPrice } from '../../../shared/helper/fo
 export class AdminOrderDetailComponent implements OnInit {
   readonly statusLabel = statusLabel;
   readonly statusClass = statusClass;
+  readonly statusColor = statusColor;
+  readonly statusIcon = statusIcon;
   readonly formatPrice = formatPrice;
   readonly formatDate = formatDate;
 

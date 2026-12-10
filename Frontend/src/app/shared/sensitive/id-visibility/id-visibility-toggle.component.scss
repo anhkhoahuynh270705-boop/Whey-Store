@@ -9,20 +9,22 @@ button {
   gap: 8px;
   min-height: 36px;
   padding: 8px 12px;
-  border: 1px solid var(--clr-border, #34394a);
-  border-radius: 8px;
-  background: transparent;
-  color: var(--clr-text-soft, #c0c5d2);
+  border: 1px solid #34443f;
+  border-radius: 9px;
+  background: rgba(117, 223, 189, .055);
+  color: #b9d6cb;
   font: inherit;
   font-size: 12px;
   cursor: pointer;
   white-space: nowrap;
 }
 button:hover {
-  background: var(--clr-surface-2, #191d27);
+  border-color: #4f8270;
+  background: rgba(117, 223, 189, .11);
+  color: #e4f5ed;
 }
 button:focus-visible {
-  outline: 2px solid var(--clr-primary-lt, #b0b3ff);
+  outline: 2px solid #75dfbd;
   outline-offset: 3px;
 }
 @media (max-width: 480px) {

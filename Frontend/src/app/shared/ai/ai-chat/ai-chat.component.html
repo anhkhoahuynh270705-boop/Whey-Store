@@ -1,0 +1,87 @@
+<section class="ai-chat" aria-label="Trợ lý AI GAINOVA">
+  @if (isOpen) {
+    <div class="chat-panel">
+      <header class="chat-header">
+        <div class="assistant-mark"><i class="fas fa-sparkles"></i></div>
+        <div class="assistant-title">
+          <strong>Trợ lý GAINOVA</strong>
+          <span>Tư vấn sản phẩm & đặt hàng</span>
+        </div>
+        <div class="header-actions">
+          <button class="close-chat" type="button" (click)="toggle()" aria-label="Đóng chat">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+      </header>
+
+      <div #messageList class="message-list" aria-live="polite" aria-relevant="additions text">
+        @for (message of messages; track $index) {
+          <div class="message-row" [class.from-user]="message.role === 'user'">
+            @if (message.role === 'assistant') {
+              <span class="message-avatar"><i class="fas fa-sparkles"></i></span>
+            }
+            @if (message.contactNotice) {
+              <div class="message-bubble contact-notice">
+                <p>Đây là tin nhắn tự động. Bạn vui lòng đợi trong giây lát.</p>
+                <p class="contact-prompt">Cần phản hồi nhanh hơn? Kết nối với chúng tôi:</p>
+                <div class="contact-links">
+                  <a class="contact-link" href="https://zalo.me/0932082976" target="_blank" rel="noopener noreferrer">
+                    <i class="fas fa-comment-dots" aria-hidden="true"></i>
+                    <span class="contact-link-copy"><strong>Zalo</strong><small>0932 082 976</small></span>
+                    <i class="fas fa-external-link-alt contact-link-external" aria-hidden="true"></i>
+                  </a>
+                  <a class="contact-link" href="https://www.facebook.com/profile.php?id=61576002054129&amp;locale=vi_VN" target="_blank" rel="noopener noreferrer">
+                    <i class="fab fa-facebook-f" aria-hidden="true"></i>
+                    <span class="contact-link-copy"><strong>Facebook</strong><small>Nhắn tin cho chúng tôi</small></span>
+                    <i class="fas fa-external-link-alt contact-link-external" aria-hidden="true"></i>
+                  </a>
+                  <a class="contact-link" href="https://www.instagram.com/iamkhoa2k5/" target="_blank" rel="noopener noreferrer">
+                    <i class="fab fa-instagram" aria-hidden="true"></i>
+                    <span class="contact-link-copy"><strong>Instagram</strong><small>Theo dõi chúng tôi</small></span>
+                    <i class="fas fa-external-link-alt contact-link-external" aria-hidden="true"></i>
+                  </a>
+                </div>
+              </div>
+            } @else {
+              <p class="message-bubble">{{ message.content }}</p>
+            }
+          </div>
+        }
+        @if (isSending) {
+          <div class="message-row" aria-label="Trợ lý đang trả lời">
+            <span class="message-avatar"><i class="fas fa-sparkles"></i></span>
+            <div class="typing-indicator"><i></i><i></i><i></i></div>
+          </div>
+        }
+      </div>
+
+      <form class="chat-composer" (ngSubmit)="send()">
+        <textarea
+          name="message"
+          [(ngModel)]="draft"
+          (keydown.enter)="onEnter($event)"
+          placeholder="Nhập câu hỏi của bạn..."
+          rows="1"
+          maxlength="1500"
+          aria-label="Tin nhắn"
+        ></textarea>
+        <button type="submit" [disabled]="!draft.trim() || isSending" aria-label="Gửi tin nhắn">
+          <i class="fas fa-paper-plane"></i>
+        </button>
+      </form>
+    </div>
+  }
+
+  <button
+    class="chat-launcher"
+    type="button"
+    (click)="toggle()"
+    [attr.aria-expanded]="isOpen"
+    aria-label="Mở chat với trợ lý AI"
+  >
+    <i [class]="isOpen ? 'fas fa-times' : 'fas fa-comment-dots'"></i>
+    @if (!isOpen) {
+      <span>Chat hỗ trợ</span>
+    }
+  </button>
+</section>

@@ -1,6 +1,6 @@
 <div class="charts">
   <app-chart-card
-    [title]="title()"
+    [title]="selectedDate() || selectedStatus() ? 'Doanh thu theo dữ liệu đã chọn' : title()"
     [subtitle]="subtitle()"
     period="7 ngày gần nhất"
   >
@@ -23,8 +23,13 @@
             <div
               class="bar-column"
               tabindex="0"
-              role="img"
+              role="button"
+              [class.selected]="selectedDate() === day.date"
+              [class.dimmed]="selectedDate() !== null && selectedDate() !== day.date"
+              [attr.aria-pressed]="selectedDate() === day.date"
               [attr.aria-label]="day.label + ': ' + format(day.value)"
+              (click)="choose('date', day.date)"
+              (keydown)="activate($event, 'date', day.date)"
             >
               <div class="bar-track">
                 <div
@@ -47,7 +52,11 @@
   </app-chart-card>
   <app-chart-card
     title="Đơn hàng theo trạng thái"
-    subtitle="Phân bố trên toàn bộ đơn hàng"
+    [subtitle]="
+      selectedDate() || selectedStatus()
+        ? 'Phân bố trong dữ liệu đã chọn'
+        : 'Phân bố trên toàn bộ đơn hàng'
+    "
     period="Tất cả"
   >
     @if (loading()) {
@@ -60,7 +69,22 @@
       <p class="chart-empty">Chưa tải được trạng thái đơn hàng.</p>
     } @else {
       <div class="donut-wrap">
-        <div class="donut" [style.background]="gradient" role="img" [attr.aria-label]="donutLabel">
+        <div
+          class="donut"
+          [style.background]="gradient"
+          [class.filtered]="selectedDate() !== null || selectedStatus() !== null"
+          [class.filter-pulse-a]="
+            filterRevision() % 2 === 1 && (selectedDate() !== null || selectedStatus() !== null)
+          "
+          [class.filter-pulse-b]="
+            filterRevision() % 2 === 0 &&
+            filterRevision() > 0 &&
+            (selectedDate() !== null || selectedStatus() !== null)
+          "
+          role="img"
+          [attr.aria-label]="donutLabel"
+          (click)="chooseDonutSlice($event)"
+        >
           <div class="donut-center">
             <strong>{{ count().toLocaleString('vi-VN') }}</strong><span>Tổng đơn hàng</span>
           </div>
@@ -74,9 +98,15 @@
           <div
             class="legend-row"
             tabindex="0"
+            role="button"
+            [class.selected]="selectedStatus() === slice.status"
+            [class.dimmed]="selectedStatus() !== null && selectedStatus() !== slice.status"
+            [attr.aria-pressed]="selectedStatus() === slice.status"
             [attr.aria-label]="
               slice.label + ': ' + slice.count + ' đơn, ' + percent(slice.percent) + '%'
             "
+            (click)="choose('status', slice.status)"
+            (keydown)="activate($event, 'status', slice.status)"
           >
             <span class="legend-name"
               ><i [style.background]="'var(--dash-' + slice.tone + ')'" aria-hidden="true"></i

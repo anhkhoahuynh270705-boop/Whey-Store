@@ -1,0 +1,163 @@
+<section class="branch-page">
+  <header class="branch-header">
+    <div>
+      <span class="eyebrow"><i class="fas fa-location-dot"></i> HỆ THỐNG CỬA HÀNG</span>
+      <h1>Quản lý chi nhánh</h1>
+      <p>Theo dõi địa điểm, thông tin liên hệ và trạng thái hoạt động.</p>
+    </div>
+    <button type="button" class="primary-button" (click)="openCreate()">
+      <i class="fas fa-plus"></i> Thêm chi nhánh
+    </button>
+  </header>
+
+  <div class="branch-summary">
+    <article class="summary-card">
+      <span class="summary-icon all"><i class="fas fa-shop"></i></span>
+      <div><small>Tổng chi nhánh</small><strong>{{ branches().length }}</strong></div>
+    </article>
+    <article class="summary-card">
+      <span class="summary-icon active"><i class="fas fa-circle-check"></i></span>
+      <div><small>Đang hoạt động</small><strong>{{ activeCount() }}</strong></div>
+    </article>
+    <article class="summary-card">
+      <span class="summary-icon inactive"><i class="fas fa-circle-pause"></i></span>
+      <div><small>Tạm ngừng</small><strong>{{ inactiveCount() }}</strong></div>
+    </article>
+  </div>
+
+  <section class="branch-card">
+    <div class="list-heading">
+      <div><h2>Danh sách chi nhánh</h2><span>{{ filteredBranches().length }} kết quả</span></div>
+      <button type="button" class="icon-button" aria-label="Tải lại danh sách" (click)="load()" [disabled]="loading()">
+        <i class="fas fa-rotate" [class.spinning]="loading()"></i>
+      </button>
+    </div>
+
+    <div class="branch-filters">
+      <label class="search-field">
+        <i class="fas fa-magnifying-glass"></i>
+        <input type="search" placeholder="Tìm mã, tên, địa chỉ, người phụ trách..." [ngModel]="query()" (ngModelChange)="query.set($event)" />
+      </label>
+      <label class="status-filter">
+        <span>Trạng thái</span>
+        <select [ngModel]="statusFilter()" (ngModelChange)="statusFilter.set($event)">
+          <option value="ALL">Tất cả</option>
+          <option value="ACTIVE">Đang hoạt động</option>
+          <option value="INACTIVE">Tạm ngừng</option>
+        </select>
+      </label>
+    </div>
+
+    @if (loading()) {
+      <div class="state-message"><span class="loading-ring"></span>Đang tải danh sách chi nhánh...</div>
+    } @else if (loadError()) {
+      <div class="state-message error-state">
+        <i class="fas fa-triangle-exclamation"></i>
+        <span>Không tải được dữ liệu chi nhánh. Hãy kiểm tra kết nối rồi thử lại.</span>
+        <button type="button" class="secondary-button" (click)="load()">Thử lại</button>
+      </div>
+    } @else {
+      <div class="table-wrap">
+        <table class="branch-table">
+          <thead>
+            <tr><th>Mã chi nhánh</th><th>Chi nhánh</th><th>Địa chỉ</th><th>Liên hệ</th><th>Trạng thái</th><th></th></tr>
+          </thead>
+          <tbody>
+            @for (branch of filteredBranches(); track branch.id) {
+              <tr>
+                <td><span class="branch-code">{{ branch.code }}</span></td>
+                <td>
+                  <div class="branch-name">{{ branch.name }}</div>
+                  <div class="branch-manager"><i class="fas fa-user-tie"></i>{{ branch.managerName || 'Chưa phân công quản lý' }}</div>
+                </td>
+                <td class="address-cell"><i class="fas fa-location-dot"></i><span>{{ branch.address }}</span></td>
+                <td>
+                  <a class="contact-link" [href]="'tel:' + branch.phone"><i class="fas fa-phone"></i>{{ branch.phone }}</a>
+                  @if (branch.email) { <a class="contact-link" [href]="'mailto:' + branch.email"><i class="fas fa-envelope"></i>{{ branch.email }}</a> }
+                </td>
+                <td><span class="status-pill" [class.is-active]="branch.active" [class.is-inactive]="!branch.active">
+                  <i class="fas" [class.fa-circle-check]="branch.active" [class.fa-circle-pause]="!branch.active"></i>
+                  {{ branch.active ? 'Hoạt động' : 'Tạm ngừng' }}
+                </span></td>
+                <td>
+                  <div class="row-actions">
+                    <button type="button" class="action-button view-action" (click)="openView(branch)" [attr.aria-label]="'Xem chi tiết ' + branch.name" title="Xem chi tiết">
+                      <i class="fas fa-eye" aria-hidden="true"></i>
+                    </button>
+                    <button type="button" class="action-button edit-action" (click)="openEdit(branch)" [attr.aria-label]="'Sửa ' + branch.name" title="Chỉnh sửa">
+                      <i class="fas fa-edit" aria-hidden="true"></i>
+                    </button>
+                    <button type="button" class="action-button delete-action" (click)="openDelete(branch)" [attr.aria-label]="'Xóa ' + branch.name" title="Xóa">
+                      <i class="fas fa-trash-alt" aria-hidden="true"></i>
+                    </button>
+                    <button type="button" class="action-button" [class.resume-action]="!branch.active" [class.pause-action]="branch.active" (click)="toggleActive(branch)" [attr.aria-label]="(branch.active ? 'Tạm ngừng ' : 'Mở hoạt động ') + branch.name" [title]="branch.active ? 'Tạm ngừng' : 'Mở hoạt động'">
+                      <i class="fas" [class.fa-pause]="branch.active" [class.fa-play]="!branch.active"></i>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            } @empty {
+              <tr><td colspan="6" class="empty-row">
+                <span class="empty-icon"><i class="fas fa-shop"></i></span>
+                <strong>{{ branches().length ? 'Không tìm thấy chi nhánh phù hợp' : 'Chưa có chi nhánh nào' }}</strong>
+                <small>{{ branches().length ? 'Thử đổi từ khóa hoặc trạng thái lọc.' : 'Tạo chi nhánh đầu tiên để bắt đầu quản lý.' }}</small>
+                @if (!branches().length) { <button type="button" class="secondary-button" (click)="openCreate()">Thêm chi nhánh</button> }
+              </td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+</section>
+
+<dialog #actionDialog class="branch-modal action-dialog" aria-labelledby="branch-action-title" (cancel)="cancelAction($event)">
+  <header class="modal-header">
+    <h2 id="branch-action-title">Xóa chi nhánh</h2>
+    <button type="button" class="icon-button" aria-label="Đóng" [disabled]="deleting()" (click)="closeAction()">✕</button>
+  </header>
+  @if (selectedBranch(); as branch) {
+    <div class="dialog-body">
+      <p>Bạn có chắc muốn xóa chi nhánh <strong>{{ branch.name }}</strong> ({{ branch.code }})?</p>
+      <p>Chi nhánh sẽ bị xóa vĩnh viễn. Thao tác này không thể hoàn tác.</p>
+    </div>
+  }
+  <footer class="modal-actions">
+    <button type="button" class="secondary-button" autofocus [disabled]="deleting()" (click)="closeAction()">Hủy</button>
+    <button type="button" class="primary-button danger-button" [disabled]="deleting()" (click)="deleteBranch()">{{ deleting() ? 'Đang xóa...' : 'Xóa chi nhánh' }}</button>
+  </footer>
+</dialog>
+
+@if (editorOpen()) {
+  <div class="modal-backdrop" role="presentation" (click)="closeEditor()">
+    <section class="branch-modal" role="dialog" aria-modal="true" aria-labelledby="branch-modal-title" (click)="$event.stopPropagation()">
+      <header class="modal-header">
+        <div><span class="modal-icon"><i class="fas fa-shop"></i></span><div><h2 id="branch-modal-title">Thêm chi nhánh</h2><p>Nhập thông tin nhận diện và liên hệ của địa điểm.</p></div></div>
+        <button type="button" class="icon-button" aria-label="Đóng" (click)="closeEditor()">✕</button>
+      </header>
+      <form [formGroup]="form" (ngSubmit)="save()">
+        <div class="form-grid">
+          <label class="form-field"><span>Mã chi nhánh <b>*</b></span><input formControlName="code" maxlength="24" placeholder="VD: HCM-01" autocomplete="off" /><small>Mã duy nhất, tối đa 24 ký tự.</small></label>
+          <label class="form-field"><span>Tên chi nhánh <b>*</b></span><input formControlName="name" maxlength="120" placeholder="Tên địa điểm" />
+            @if (form.controls.name.touched && form.controls.name.invalid) { <small class="field-error">Vui lòng nhập tên chi nhánh.</small> }
+          </label>
+          <label class="form-field full-field"><span>Địa chỉ <b>*</b></span><input formControlName="address" maxlength="500" placeholder="Số nhà, đường, phường/xã, tỉnh/thành" />
+            @if (form.controls.address.touched && form.controls.address.invalid) { <small class="field-error">Vui lòng nhập địa chỉ.</small> }
+          </label>
+          <label class="form-field"><span>Số điện thoại <b>*</b></span><input formControlName="phone" maxlength="32" type="tel" placeholder="0900 000 000" />
+            @if (form.controls.phone.touched && form.controls.phone.invalid) { <small class="field-error">Vui lòng nhập số điện thoại.</small> }
+          </label>
+          <label class="form-field"><span>Email</span><input formControlName="email" maxlength="160" type="email" placeholder="chinhanh@example.com" />
+            @if (form.controls.email.touched && form.controls.email.invalid) { <small class="field-error">Email chưa đúng định dạng.</small> }
+          </label>
+          <label class="form-field"><span>Người phụ trách</span><input formControlName="managerName" maxlength="120" placeholder="Họ và tên" /></label>
+          <label class="active-toggle"><input type="checkbox" formControlName="active" /><span><strong>Đang hoạt động</strong><small>Cho phép chi nhánh tiếp tục vận hành.</small></span></label>
+        </div>
+        <footer class="modal-actions">
+          <button type="button" class="secondary-button" (click)="closeEditor()" [disabled]="saving()">Hủy</button>
+          <button type="submit" class="primary-button" [disabled]="saving()"><i class="fas" [class.fa-spinner]="saving()" [class.fa-spin]="saving()" [class.fa-check]="!saving()"></i>{{ saving() ? 'Đang lưu...' : 'Tạo chi nhánh' }}</button>
+        </footer>
+      </form>
+    </section>
+  </div>
+}

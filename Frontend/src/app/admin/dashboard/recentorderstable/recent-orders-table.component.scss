@@ -53,6 +53,8 @@ p {
   border-color: var(--dash-accent);
 }
 .scroll {
+  position: relative;
+  max-width: 100%;
   overflow-x: auto;
 }
 table {
@@ -89,6 +91,31 @@ td.amount {
 }
 tr {
   transition: background 160ms;
+}
+tbody tr {
+  animation: cross-filter-row 280ms ease both;
+}
+tbody tr:nth-child(2) {
+  animation-delay: 25ms;
+}
+tbody tr:nth-child(3) {
+  animation-delay: 50ms;
+}
+tbody tr:nth-child(4) {
+  animation-delay: 75ms;
+}
+tbody tr:nth-child(5) {
+  animation-delay: 100ms;
+}
+@keyframes cross-filter-row {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 tbody tr:hover,
 tbody tr:focus-within {

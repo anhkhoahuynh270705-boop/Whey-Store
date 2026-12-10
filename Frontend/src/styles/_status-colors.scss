@@ -1,0 +1,32 @@
+:root {
+  --status-warning: #fbbf24;
+  --status-info: #93c5fd;
+  --status-purple: #c4b5fd;
+  --status-orange: #fdba74;
+  --status-success: #6ee7b7;
+  --status-error: #fca5a5;
+  --status-muted: #a8b3c5;
+  --dash-purple: var(--status-purple);
+  --dash-orange: var(--status-orange);
+  --dash-error: var(--status-error);
+}
+
+// Semantic status colours stay independent of each portal's brand accent.
+$statuses: (
+  warning: '.badge.badge-warning, .status-badge.pending',
+  info: '.badge.badge-info',
+  purple: '.badge.badge-purple',
+  orange: '.badge.badge-orange',
+  success: '.badge.badge-success, .status-badge.active, .status-badge.in-stock, .status-pill.status-active, .status-pill.is-active, .email-status-badge.verified',
+  error: '.badge.badge-error, .badge.badge-danger, .status-badge.cancelled, .status-badge.out, .status-pill.status-disabled',
+  muted: '.badge.badge-muted, .status-badge.inactive, .status-pill.is-inactive'
+);
+@each $tone, $selectors in $statuses {
+  :root body :is(app-root, app-admin-layout, app-staff-layout) :is(#{$selectors}) {
+    color: var(--status-#{$tone});
+    background: color-mix(in srgb, var(--status-#{$tone}) 12%, transparent);
+    border: 1px solid color-mix(in srgb, var(--status-#{$tone}) 30%, transparent);
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+}

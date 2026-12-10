@@ -56,7 +56,10 @@
         </div>
         <div class="info-row">
           <span class="label">Trạng thái:</span>
-          <span [class]="statusClass(order.status)">{{ statusLabel(order.status) }}</span>
+          <span [class]="statusClass(order.status)">
+            <i [class]="statusIcon(order.status)"></i>
+            {{ statusLabel(order.status) }}
+          </span>
         </div>
         <div class="info-row">
           <span class="label">Phương thức thanh toán:</span>
@@ -66,9 +69,9 @@
           <span class="label">Ngày đặt:</span>
           <span class="value">{{ formatDate(order.createdAt) }}</span>
         </div>
-        <div appTechnicalId class="info-row">
+        <div class="info-row">
           <span class="label">User ID:</span>
-          <span class="value td-mono">{{ order.userId }}</span>
+          <span appTechnicalId class="value td-mono">{{ order.userId }}</span>
         </div>
         <div class="info-row">
           <span class="label">Địa chỉ giao:</span>
@@ -92,56 +95,66 @@
         <div class="card-title">
           <i class="fas fa-boxes"></i> Sản phẩm ({{ order.items.length }})
         </div>
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>Sản phẩm</th>
-              <th class="td-center">Số lượng</th>
-              <th class="td-price">Đơn giá</th>
-              <th class="td-price">Thành tiền</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (item of order.items; track item.productId) {
+        <div
+          class="table-scroll"
+          tabindex="0"
+          role="region"
+          aria-label="Sản phẩm trong đơn hàng, cuộn ngang để xem thêm"
+        >
+          <table class="data-table">
+            <thead>
               <tr>
-                <td>{{ item.productName }}</td>
-                <td class="td-center">{{ item.quantity }}</td>
-                <td class="td-price">{{ formatPrice(item.unitPrice) }}</td>
-                <td class="td-price">{{ formatPrice(item.subtotal) }}</td>
+                <th>Sản phẩm</th>
+                <th class="td-center">Số lượng</th>
+                <th class="td-price">Đơn giá</th>
+                <th class="td-price">Thành tiền</th>
               </tr>
-            }
-          </tbody>
-          <tfoot>
-            <tr>
-              <td colspan="3" style="text-align: right; font-weight: 700">Tổng cộng:</td>
-              <td class="td-price grand-total">{{ formatPrice(order.totalAmount) }}</td>
-            </tr>
-          </tfoot>
-        </table>
+            </thead>
+            <tbody>
+              @for (item of order.items; track item.productId) {
+                <tr>
+                  <td>{{ item.productName }}</td>
+                  <td class="td-center">{{ item.quantity }}</td>
+                  <td class="td-price">{{ formatPrice(item.unitPrice) }}</td>
+                  <td class="td-price">{{ formatPrice(item.subtotal) }}</td>
+                </tr>
+              }
+            </tbody>
+            <tfoot>
+              <tr>
+                <td colspan="3" style="text-align: right; font-weight: 700">Tổng cộng:</td>
+                <td class="td-price grand-total">{{ formatPrice(order.totalAmount) }}</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
       </div>
     </div>
 
     @if (order.statusHistory && order.statusHistory.length > 0) {
       <div class="history-card">
-        <div class="card-title"><i class="fas fa-history"></i> Lịch sử xử lý đơn hàng</div>
-        <div class="timeline">
+        <div class="card-title"><i class="fas fa-history"></i> Lịch sử trạng thái</div>
+        <ul class="timeline">
           @for (h of order.statusHistory; track $index) {
-            <div class="timeline-item">
-              <div class="timeline-dot" [class]="statusClass(h.status)"></div>
+            <li class="timeline-item" [style.--status-color]="statusColor(h.status)">
+              <div class="timeline-icon"><i [class]="statusIcon(h.status)"></i></div>
+              @if (!$last) {
+                <div class="timeline-line"></div>
+              }
               <div class="timeline-content">
                 <div class="timeline-header">
-                  <span class="timeline-status" [class]="statusClass(h.status)">{{
-                    h.status
-                  }}</span>
-                  <span class="timeline-time">{{ formatDate(h.createdAt) }}</span>
+                  <span class="timeline-status">{{ statusLabel(h.status) }}</span>
+                  <span class="timeline-time">
+                    <i class="far fa-clock"></i> {{ formatDate(h.createdAt) }}
+                  </span>
                 </div>
                 @if (h.note) {
                   <div class="timeline-note">{{ h.note }}</div>
                 }
               </div>
-            </div>
+            </li>
           }
-        </div>
+        </ul>
       </div>
     }
   }

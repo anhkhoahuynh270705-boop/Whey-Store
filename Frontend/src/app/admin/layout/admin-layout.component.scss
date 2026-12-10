@@ -6,6 +6,23 @@
   font-family: 'Inter', system-ui, sans-serif;
 }
 
+.admin-shell .sidebar {
+  background: linear-gradient(180deg, #151c25, #111720 76%);
+  border-right-color: #273340;
+}
+.admin-shell .sidebar-header,
+.admin-shell .sidebar-footer { border-color: #273340; }
+.admin-shell .logo-icon { color: #75dfbd; }
+.admin-shell .nav-item { color: #9aa8b6; }
+.admin-shell .nav-item:hover { color: #edf3f7; background: rgba(255, 255, 255, .045); }
+.admin-shell .nav-item.active {
+  color: #87e3c4;
+  background: linear-gradient(90deg, rgba(63, 190, 148, .16), rgba(63, 190, 148, .055));
+}
+.admin-shell .nav-item.active .nav-icon { color: #75dfbd; }
+.admin-shell .topbar { background: rgba(20, 27, 36, .96); border-bottom-color: #273340; }
+.admin-shell .admin-content { background-color: #10161e; }
+
 .sidebar {
   width: 240px;
   flex-shrink: 0;
@@ -291,28 +308,6 @@
   align-items: center;
   gap: 8px;
   flex-shrink: 0;
-}
-
-.topbar-link {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 12px;
-  border-radius: 7px;
-  border: 1px solid #22263a;
-  background: transparent;
-  color: #6b7280;
-  font-size: 12.5px;
-  font-weight: 500;
-  text-decoration: none;
-  transition:
-    color 150ms,
-    transform 150ms;
-
-  &:hover {
-    color: #e2e6f3;
-    transform: translateY(-1px);
-  }
 }
 
 .admin-content {

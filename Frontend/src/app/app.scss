@@ -1,8 +1,13 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
 router-outlet + * {
   display: block;
-  min-height: calc(100vh - var(--navbar-h));
-  animation: pageEnter 420ms cubic-bezier(.25,.46,.45,.94) both;
-  will-change: transform, opacity;
+  min-height: 0;
 }
 .main-content {
+  flex: 1;
 }

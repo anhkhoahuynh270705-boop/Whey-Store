@@ -1,0 +1,8 @@
+:root {
+  --page-transition-duration: 220ms;
+  --page-transition-easing: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+router-outlet + * {
+  display: block;
+}

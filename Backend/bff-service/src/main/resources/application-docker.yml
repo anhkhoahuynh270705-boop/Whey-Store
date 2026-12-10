@@ -1,0 +1,49 @@
+keycloak:
+  server-url: http://keycloak:8080
+app:
+  internal-api-key: ${INTERNAL_API_KEY:gymstore-email-internal-dev-key}
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://${DB_HOST:postgres}:${DB_PORT:5432}/keycloak_db}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:Khoa123}
+services:
+  notification: ${NOTIFICATION_SERVICE_URL:http://notification-service:8087}
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://${DB_HOST:postgres}:${DB_PORT:5432}/keycloak_db}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:Khoa123}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      pool-name: BffHikariCP
+      maximum-pool-size: 10
+      minimum-idle: 2
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          jwk-set-uri: http://keycloak:8080/realms/gymstore/protocol/openid-connect/certs
+      client:
+        provider:
+          keycloak:
+            authorization-uri: ${KEYCLOAK_PUBLIC_URL:http://localhost:8090}/realms/gymstore/protocol/openid-connect/auth
+            token-uri: http://keycloak:8080/realms/gymstore/protocol/openid-connect/token
+            user-info-uri: http://keycloak:8080/realms/gymstore/protocol/openid-connect/userinfo
+            jwk-set-uri: http://keycloak:8080/realms/gymstore/protocol/openid-connect/certs
+  data:
+    redis:
+      host: redis
+      port: 6379
+  cloud:
+    gateway:
+      routes:
+      - id: api-gateway
+        uri: ${API_GATEWAY_URL:http://api-gateway:8091}
+        predicates:
+        - Path=/api/**
+      - id: api-gateway-ws
+        uri: ${API_GATEWAY_WS_URL:ws://api-gateway:8091}
+        predicates:
+        - Path=/ws/**
+server:
+  port: 8080

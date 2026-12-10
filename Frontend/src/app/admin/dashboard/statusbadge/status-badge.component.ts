@@ -1,3 +1,4 @@
+import { orderStatusColor } from '../../../shared/helper/status-presentation';
 import { Component, input, ChangeDetectionStrategy } from '@angular/core';
 import { STATUS_META } from '../helper/dashboard-metrics';
 
@@ -10,6 +11,7 @@ import { STATUS_META } from '../helper/dashboard-metrics';
 })
 export class StatusBadgeComponent {
   status = input.required<string>();
+  readonly statusColor = orderStatusColor;
   get meta() {
     return STATUS_META[this.status()] ?? { label: this.status(), tone: 'muted' };
   }

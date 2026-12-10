@@ -1,0 +1,182 @@
+<section class="staff-page payment-review-page">
+  <header class="page-header">
+    <div>
+      <span class="eyebrow"><i class="fas fa-building-columns"></i> ĐỐI SOÁT GIAO DỊCH</span>
+      <h1><i class="fas fa-qrcode"></i> Duyệt thanh toán</h1>
+      <p class="page-description">
+        Kiểm tra giao dịch trên tài khoản ngân hàng trước khi xác nhận đơn hàng.
+      </p>
+    </div>
+    <button class="refresh-button" type="button" (click)="load()" [disabled]="loading()">
+      <i class="fas fa-rotate" [class.spinning]="loading()"></i> Làm mới
+    </button>
+  </header>
+
+  <div class="review-notice">
+    <span class="notice-icon"><i class="fas fa-shield-halved"></i></span>
+    <p>
+      Chỉ bấm <strong>“Đã nhận tiền” sau khi đã thấy khoản tiền vào tài khoản và đối chiếu đúng đơn hàng.</strong>
+      Khi xác nhận, đơn sẽ chuyển sang trạng thái chờ giao hàng.
+    </p>
+  </div>
+
+  <section class="review-card">
+    <header class="review-card-header">
+      <div>
+        <h2>Giao dịch chờ xác nhận</h2>
+        <span>{{ transfers().length }} giao dịch đang chờ đối soát</span>
+      </div>
+      <span class="pending-indicator"><i></i> Chờ xác nhận</span>
+    </header>
+
+    @if (loading()) {
+      <div class="review-state"><span class="loading-ring"></span>Đang tải giao dịch...</div>
+    } @else if (loadError()) {
+      <div class="review-state error-state">
+        <i class="fas fa-triangle-exclamation"></i>
+        <span>Không tải được danh sách giao dịch.</span>
+        <button type="button" class="retry-button" (click)="load()">Thử lại</button>
+      </div>
+    } @else if (!transfers().length) {
+      <div class="review-state empty-state">
+        <span class="empty-icon"><i class="fas fa-circle-check"></i></span>
+        <strong>Không có giao dịch cần duyệt</strong>
+        <span>Các khoản VietQR đang chờ xác nhận sẽ hiển thị tại đây.</span>
+      </div>
+    } @else {
+      <div class="table-scroll">
+        <table class="data-table review-table">
+          <thead>
+            <tr>
+              <th>Đơn hàng / Khách hàng</th>
+              <th>Số tiền</th>
+              <th>Trạng thái</th>
+              <th>Thời gian đặt</th>
+              <th>Địa chỉ giao hàng</th>
+              <th class="action-column">Thao tác</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (transfer of transfers(); track transfer.orderId) {
+              <tr>
+                <td>
+                  <strong class="order-number">{{ transfer.orderNumber }}</strong>
+                  <span class="customer-name">{{ transfer.customerName || 'Khách hàng' }}</span>
+                  @if (transfer.customerEmail) {
+                    <span class="customer-email">{{ transfer.customerEmail }}</span>
+                  }
+                </td>
+                <td>
+                  <strong class="transfer-amount">{{ formatPrice(transfer.amount) }}</strong
+                  ><span class="method-label"><i class="fas fa-qrcode"></i> VietQR</span>
+                </td>
+                <td>
+                  <span class="waiting-status"
+                    ><i class="fas fa-hourglass-half"></i> Chờ xác nhận nhận tiền</span
+                  >
+                </td>
+                <td class="date-cell">{{ formatDate(transfer.orderedAt) }}</td>
+                <td class="address-cell">{{ transfer.shippingAddress }}</td>
+                <td class="action-column">
+                  <div class="row-actions">
+                    <button type="button" class="view-button" (click)="viewingTransfer.set(transfer)">
+                      <i class="fas fa-eye"></i> Xem
+                    </button>
+                    <button
+                      type="button"
+                      class="reject-button"
+                      (click)="rejectTransfer(transfer)"
+                      [disabled]="confirmingOrderId() !== null || rejectingOrderId() !== null"
+                    >
+                      @if (rejectingOrderId() === transfer.orderId) {
+                        <i class="fas fa-spinner fa-spin"></i> Đang từ chối
+                      } @else {
+                        <i class="fas fa-xmark"></i> Từ chối
+                      }
+                    </button>
+                    <button
+                      type="button"
+                      class="confirm-button"
+                      (click)="confirmTransfer(transfer)"
+                      [disabled]="confirmingOrderId() !== null || rejectingOrderId() !== null"
+                      title="Chỉ xác nhận sau khi đã thấy tiền vào tài khoản và đối chiếu đơn hàng"
+                    >
+                      @if (confirmingOrderId() === transfer.orderId) {
+                        <i class="fas fa-spinner fa-spin"></i> Đang xác nhận
+                      } @else {
+                        <i class="fas fa-check"></i> Đã nhận tiền
+                      }
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+</section>
+
+@if (viewingTransfer(); as transfer) {
+  <div class="details-backdrop" (click)="viewingTransfer.set(null)">
+    <section
+      class="details-modal"
+      role="dialog"
+      aria-modal="true"
+      [attr.aria-label]="'Chi tiết thanh toán ' + transfer.orderNumber"
+      (click)="$event.stopPropagation()"
+    >
+      <header class="details-modal-header">
+        <div>
+          <span class="eyebrow">CHI TIẾT THANH TOÁN</span>
+          <h2>{{ transfer.orderNumber }}</h2>
+        </div>
+        <button type="button" class="close-button" aria-label="Đóng" (click)="viewingTransfer.set(null)">
+          <i class="fas fa-xmark"></i>
+        </button>
+      </header>
+
+      <div class="details-grid">
+        <div><span>Khách hàng</span><strong>{{ transfer.customerName || 'Khách hàng' }}</strong></div>
+        <div><span>Email</span><strong>{{ transfer.customerEmail || 'Chưa cập nhật' }}</strong></div>
+        <div><span>Tổng thanh toán</span><strong>{{ formatPrice(transfer.amount) }}</strong></div>
+        <div><span>Ngày đặt</span><strong>{{ formatDate(transfer.orderedAt) }}</strong></div>
+        <div><span>Tạo thanh toán</span><strong>{{ formatDate(transfer.paymentCreatedAt) }}</strong></div>
+        <div class="address-detail"><span>Địa chỉ giao hàng</span><strong>{{ transfer.shippingAddress }}</strong></div>
+      </div>
+
+      <div class="details-items">
+        <h3>Sản phẩm trong đơn</h3>
+        @if (transfer.items?.length) {
+          @for (item of transfer.items ?? []; track $index) {
+            <div class="details-item">
+              <span>{{ item.productName }} <small>× {{ item.quantity }} · {{ formatPrice(item.unitPrice) }}/sp</small></span>
+              <strong>{{ formatPrice(item.subtotal) }}</strong>
+            </div>
+          }
+        } @else {
+          <p>Không có thông tin sản phẩm trong đơn hàng.</p>
+        }
+      </div>
+
+      <footer class="details-modal-actions">
+        <button type="button" class="view-button" (click)="viewingTransfer.set(null)">Đóng</button>
+        <button
+          type="button"
+          class="reject-button"
+          (click)="viewingTransfer.set(null); rejectTransfer(transfer)"
+        >
+          <i class="fas fa-xmark"></i> Từ chối
+        </button>
+        <button
+          type="button"
+          class="confirm-button"
+          (click)="viewingTransfer.set(null); confirmTransfer(transfer)"
+        >
+          <i class="fas fa-check"></i> Đã nhận tiền
+        </button>
+      </footer>
+    </section>
+  </div>
+}

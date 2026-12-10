@@ -1,0 +1,328 @@
+:root {
+  --portal-accent: #75dfbd;
+  --portal-accent-strong: #32bd94;
+  --portal-panel: #151b24;
+  --portal-panel-raised: #1a222d;
+  --portal-border: #293441;
+  --portal-muted: #97a6b8;
+  --portal-text: #edf3f7;
+  --portal-shadow: 0 18px 48px rgba(0, 0, 0, 0.18);
+}
+
+:is(.admin-content, .staff-content) {
+  color: var(--portal-text);
+  background-image: radial-gradient(ellipse at 12% 0%, rgba(77, 160, 139, 0.055), transparent 38%);
+}
+
+:is(.admin-content, .staff-content) :is(.admin-page, .staff-page) {
+  gap: 22px;
+  padding: 26px 28px;
+}
+
+.staff-content {
+  padding: 0 !important;
+}
+
+:is(.admin-content, .staff-content) .page-header {
+  min-height: 64px;
+  padding: 2px 0 4px;
+  align-items: center;
+  border-bottom: 1px solid rgba(151, 166, 184, 0.13);
+}
+
+:is(.admin-content, .staff-content) .page-header h1 {
+  color: var(--portal-text);
+  font-size: clamp(1.35rem, 2vw, 1.8rem);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.25;
+}
+
+:is(.admin-content, .staff-content) .page-header h1 > i {
+  margin-right: 9px;
+  color: var(--portal-accent);
+  font-size: 0.82em;
+}
+
+:is(.admin-content, .staff-content) :is(.breadcrumb, .subtext, .text-muted) {
+  color: var(--portal-muted);
+  font-size: 0.86rem;
+}
+
+:is(.admin-content, .staff-content)
+  :is(
+    .table-card,
+    .form-card,
+    .detail-panel,
+    .info-card,
+    .profile-card,
+    .action-card,
+    .filters-card,
+    .branch-card,
+    .report-item
+  ) {
+  background: linear-gradient(145deg, rgba(25, 33, 44, 0.98), rgba(19, 25, 34, 0.98));
+  border: 1px solid var(--portal-border);
+  border-radius: 15px;
+}
+
+:is(.admin-content, .staff-content) :is(.table-card, .filters-card, .branch-card) {
+  overflow: hidden;
+}
+
+:is(.admin-content, .staff-content) .table-toolbar {
+  min-height: 58px;
+  padding: 13px 18px;
+  background: rgba(255, 255, 255, 0.018);
+  border-bottom-color: var(--portal-border);
+}
+
+:is(.admin-content, .staff-content) .toolbar-title {
+  color: var(--portal-text);
+  font-size: 0.96rem;
+  font-weight: 650;
+}
+
+:is(.admin-content, .staff-content) .toolbar-title small {
+  margin-left: 7px;
+  color: var(--portal-muted);
+  font-size: 0.78rem;
+  font-weight: 500;
+}
+
+:is(.admin-content, .staff-content) .advanced-filters {
+  padding: 16px 18px;
+  gap: 13px;
+  background: rgba(11, 16, 23, 0.24);
+  border-bottom: 1px solid var(--portal-border);
+}
+
+:is(.admin-content, .staff-content) .advanced-filters > label,
+:is(.admin-content, .staff-content) .form-group {
+  color: #bdc8d4;
+  font-size: 0.82rem;
+  font-weight: 550;
+}
+
+:is(.admin-content, .staff-content)
+  :is(input:not([type='checkbox']):not([type='radio']), select, textarea, .form-control) {
+  min-height: 42px;
+  padding: 10px 12px;
+  color: var(--portal-text);
+  background-color: #10161e;
+  border: 1px solid #344150;
+  border-radius: 9px;
+  outline: none;
+  transition:
+    border-color 0.16s ease,
+    background 0.16s ease;
+}
+
+:is(.admin-content, .staff-content) :is(input, select, textarea, .form-control)::placeholder {
+  color: #718094;
+}
+
+:is(.admin-content, .staff-content) :is(input, select, textarea, .form-control):focus {
+  border-color: rgba(117, 223, 189, 0.78);
+  background-color: #121a23;
+}
+
+:is(.admin-content, .staff-content) textarea {
+  min-height: 108px;
+  resize: vertical;
+}
+
+:is(.admin-content, .staff-content) .data-table {
+  --table-cell-padding-inline: 15px;
+  min-width: 680px;
+  font-size: 0.9rem;
+}
+
+:is(.admin-content, .staff-content) .data-table thead tr {
+  background: #19222d;
+}
+
+:is(.admin-content, .staff-content) .data-table th {
+  padding: 13px var(--table-cell-padding-inline);
+  color: #9eacbb;
+  font-size: 0.7rem;
+  letter-spacing: 0.075em;
+  border-bottom-color: #303d4b;
+}
+
+:is(.admin-content, .staff-content) .data-table td {
+  padding: 13px var(--table-cell-padding-inline);
+  color: #cbd5df;
+  border-bottom-color: rgba(151, 166, 184, 0.12);
+}
+
+:is(.admin-content, .staff-content) .data-table tbody tr:hover {
+  background: rgba(117, 223, 189, 0.045);
+}
+
+// Keep the heading and the values on the same alignment axis.
+:is(.admin-content, .staff-content) .data-table :is(thead, tbody) :is(th, td).td-center {
+  text-align: center;
+}
+:is(.admin-content, .staff-content) .data-table :is(thead, tbody) :is(th, td).td-right {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+:is(.admin-content, .staff-content) .data-table tbody td {
+  vertical-align: middle;
+  font-variant-numeric: tabular-nums;
+}
+:is(.admin-content, .staff-content) .data-table .td-primary {
+  color: #f1f5f8;
+}
+:is(.admin-content, .staff-content) .data-table .td-muted {
+  color: #9ba9b8;
+}
+
+:is(.admin-content, .staff-content)
+  :is(
+    button.btn,
+    .btn-create,
+    .btn-primary,
+    .btn-submit,
+    .primary-button,
+    .btn-edit,
+    .btn-outline,
+    .btn-secondary,
+    .btn-warning,
+    .btn-danger
+  ) {
+  min-height: 40px;
+  padding: 9px 14px;
+  border-radius: 9px;
+  font-weight: 650;
+  letter-spacing: 0.005em;
+  transition:
+    transform 0.16s ease,
+    filter 0.16s ease;
+}
+
+:is(.admin-content, .staff-content)
+  :is(
+    button.btn,
+    .btn-create,
+    .btn-primary,
+    .btn-submit,
+    .primary-button,
+    .btn-edit,
+    .btn-outline,
+    .btn-secondary,
+    .btn-warning,
+    .btn-danger
+  ):hover:not(:disabled) {
+  transform: translateY(-1px);
+  filter: brightness(1.08);
+}
+
+:is(.admin-content, .staff-content)
+  :is(.form-card, .detail-panel, .info-card, .profile-card, .action-card) {
+  padding: 20px;
+}
+
+:is(.admin-content, .staff-content) :is(.card-title, .panel-title, .form-title) {
+  color: var(--portal-text);
+  font-size: 0.98rem;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+:is(.admin-content, .staff-content) :is(.card-title, .panel-title, .form-title) > i {
+  color: var(--portal-accent);
+}
+
+:is(.admin-content, .staff-content) .form-layout {
+  gap: 18px;
+  align-items: start;
+}
+
+:is(.admin-content, .staff-content) .form-col {
+  gap: 16px;
+}
+:is(.admin-content, .staff-content) .form-group {
+  gap: 7px;
+}
+:is(.admin-content, .staff-content) .form-group label {
+  color: #c8d1da;
+}
+:is(.admin-content, .staff-content) .detail-grid {
+  gap: 18px;
+}
+:is(.admin-content, .staff-content) .info-row {
+  border-bottom-color: rgba(151, 166, 184, 0.14);
+}
+:is(.admin-content, .staff-content) .info-label,
+:is(.admin-content, .staff-content) .ir-label {
+  color: #98a8b8;
+}
+:is(.admin-content, .staff-content) .info-value,
+:is(.admin-content, .staff-content) .ir-value {
+  color: #e0e7ed;
+}
+
+:is(.admin-content, .staff-content) :is(.back-btn, .filter-reset, .action-btn) {
+  transition:
+    transform 0.15s ease,
+    background 0.15s ease,
+    border-color 0.15s ease;
+}
+
+:is(.admin-content, .staff-content) :is(.back-btn, .filter-reset):hover {
+  transform: translateY(-1px);
+}
+
+:is(.admin-content, .staff-content) .technical-id-masked {
+  position: relative !important;
+  color: transparent !important;
+  text-shadow: none !important;
+  white-space: pre;
+}
+
+:is(.admin-content, .staff-content) .technical-id-masked::after {
+  content: attr(data-id-mask);
+  position: absolute;
+  top: 50%;
+  left: 0;
+  transform: translateY(-50%);
+  color: #d6e2e8;
+  font: inherit;
+  letter-spacing: inherit;
+  white-space: pre;
+  pointer-events: none;
+}
+
+// A mask attached to a table cell must respect the cell's horizontal padding.
+:is(.admin-content, .staff-content) .data-table :is(td, th).technical-id-masked::after {
+  left: var(--table-cell-padding-inline);
+  right: var(--table-cell-padding-inline);
+  text-align: inherit;
+  overflow: hidden;
+}
+
+@media (max-width: 720px) {
+  :is(.admin-content, .staff-content) :is(.admin-page, .staff-page) {
+    gap: 16px;
+  }
+  :is(.admin-content, .staff-content) .page-header {
+    align-items: flex-start;
+  }
+  :is(.admin-content, .staff-content)
+    :is(.form-card, .detail-panel, .info-card, .profile-card, .action-card) {
+    padding: 16px;
+  }
+  :is(.admin-content, .staff-content) .advanced-filters {
+    padding: 13px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.admin-content, .staff-content) *,
+  :is(.admin-content, .staff-content) *::before,
+  :is(.admin-content, .staff-content) *::after {
+    transition-duration: 0.01ms !important;
+  }
+}

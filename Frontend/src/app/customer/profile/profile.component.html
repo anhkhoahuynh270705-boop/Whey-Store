@@ -1,0 +1,369 @@
+<main class="account-page">
+  <header class="page-heading">
+    <div>
+      <span class="eyebrow">GAINOVA / TÀI KHOẢN</span>
+      <h1>Profile</h1>
+      <p>Quản lý hồ sơ, theo dõi mua sắm và quyền lợi thành viên.</p>
+    </div>
+    <a routerLink="/products" class="secondary"
+      >Tiếp tục mua sắm <i class="fas fa-arrow-right" aria-hidden="true"></i
+    ></a>
+  </header>
+  @if (loading) {
+    <div class="loading-panel" role="status">
+      <i class="fas fa-spinner fa-spin" aria-hidden="true"></i> Đang tải tài khoản…
+    </div>
+  } @else if (loadError) {
+    <div class="panel empty" role="alert">
+      <h2>Chưa tải được thông tin tài khoản</h2>
+      <p>Vui lòng thử lại để xem và cập nhật hồ sơ.</p>
+      <button class="primary" (click)="load()">Thử lại</button>
+    </div>
+  } @else {
+    <div class="account-grid">
+      <aside class="account-sidebar">
+        <section class="panel identity">
+          <div class="avatar">
+            @if (auth.avatarUrl) {
+              <img [src]="auth.avatarUrl" [alt]="displayName" />
+            } @else {
+              <span>{{ avatarInitial }}</span>
+            }
+          </div>
+          <h2>{{ displayName }}</h2>
+          <p>{{ auth.email }}</p>
+          <span class="pill" [class.verified]="auth.emailVerified"
+            ><i
+              class="fas"
+              [class.fa-circle-check]="auth.emailVerified"
+              [class.fa-clock]="!auth.emailVerified"
+              aria-hidden="true"
+            ></i>
+            {{ auth.emailVerified ? 'Email đã xác thực' : 'Email chưa xác thực' }}</span
+          >
+          <button
+            class="secondary avatar-button"
+            (click)="avatarInput.click()"
+            [disabled]="savingAvatar || savingProfile || editingProfile"
+          >
+            <i class="fas fa-camera" aria-hidden="true"></i>
+            {{ savingAvatar ? 'Đang tải ảnh…' : 'Đổi ảnh đại diện' }}
+          </button>
+          <input
+            #avatarInput
+            type="file"
+            accept="image/png,image/jpeg,image/webp"
+            hidden
+            (change)="onAvatarFileSelected($event)"
+          />
+          <div class="completion">
+            <div>
+              <span>Hoàn thiện hồ sơ</span><strong>{{ completion }}%</strong>
+            </div>
+            <progress [value]="completion" max="100" aria-label="Mức độ hoàn thiện hồ sơ"></progress
+            ><small>Thêm số điện thoại và địa chỉ để đặt hàng thuận tiện hơn.</small>
+          </div>
+        </section>
+        <nav class="panel account-links" aria-label="Lối tắt tài khoản">
+          <a href="#personal"><i class="fas fa-user" aria-hidden="true"></i> Thông tin cá nhân</a
+          ><a href="#security"
+            ><i class="fas fa-shield-halved" aria-hidden="true"></i> Xác thực tài khoản</a
+          ><a routerLink="/orders"><i class="fas fa-box" aria-hidden="true"></i> Đơn hàng của tôi</a
+          ><a routerLink="/cart"><i class="fas fa-cart-shopping" aria-hidden="true"></i> Giỏ hàng</a
+          ><button class="logout" (click)="logout()" [disabled]="savingProfile || savingAvatar">
+            <i class="fas fa-right-from-bracket" aria-hidden="true"></i> Đăng xuất
+          </button>
+        </nav>
+      </aside>
+      <div class="account-content">
+        <section class="panel membership" aria-labelledby="membership-heading">
+          <div class="section-heading">
+            <div>
+              <span class="eyebrow">GAINOVA MEMBERSHIP</span>
+              <h2 id="membership-heading">
+                <i class="fas fa-crown" aria-hidden="true"></i>
+                {{ auth.membership()?.tierLabel || 'Thành viên GAINOVA' }}
+              </h2>
+            </div>
+            <span class="member-mark"><i class="fas fa-gem" aria-hidden="true"></i></span>
+          </div>
+          @if (auth.membership(); as member) {
+            <div class="member-stats">
+              <div>
+                <strong>{{ member.points | number }}</strong
+                ><span>Điểm hiện có</span>
+              </div>
+              <div>
+                <strong>{{ member.discountPercent }}%</strong><span>Ưu đãi thành viên</span>
+              </div>
+              <div>
+                <strong>{{ member.lifetimePoints | number }}</strong
+                ><span>Điểm tích lũy trọn đời</span>
+              </div>
+            </div>
+            <div class="tier-progress" [class.is-max-tier]="!member.nextTier">
+              <div class="tier-progress-heading">
+                <span><i class="fas fa-chart-line" aria-hidden="true"></i> Hành trình thăng hạng</span>
+                <strong>{{ membershipProgress | number:'1.0-0' }}%</strong>
+              </div>
+              <div class="tier-progress-track" role="progressbar" aria-label="Điểm tích lũy đạt mốc hạng tiếp theo"
+                aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="membershipProgress"
+                [attr.aria-valuetext]="member.nextTier ? (member.lifetimePoints + ' / ' + membershipTarget + ' điểm') : 'Đã đạt hạng cao nhất'">
+                <div class="tier-progress-fill" [style.width.%]="membershipProgress"></div>
+              </div>
+              <div class="tier-progress-labels">
+                <span>{{ member.lifetimePoints | number }} điểm tích lũy</span>
+                @if (member.nextTierLabel) {
+                  <span>{{ member.nextTierLabel }} · {{ membershipTarget | number }} điểm</span>
+                } @else { <span><i class="fas fa-crown" aria-hidden="true"></i> Hạng cao nhất</span> }
+              </div>
+              @if (member.nextTierLabel && member.pointsToNextTier !== null) {
+                <p class="tier-progress-hint">Chỉ còn <strong>{{ member.pointsToNextTier | number }} điểm</strong> để mở khóa hạng {{ member.nextTierLabel }}.</p>
+              } @else {
+                <p class="tier-progress-hint">Bạn đã đạt hạng thành viên cao nhất. Cảm ơn bạn đã đồng hành cùng GAINOVA!</p>
+              }
+            </div>
+          } @else {
+            <p>Chưa tải được quyền lợi thành viên.</p>
+            <button class="secondary" (click)="load()">Tải lại</button>
+          }
+        </section>
+        <section class="panel" id="personal" aria-labelledby="personal-heading">
+          <div class="section-heading">
+            <div>
+              <h2 id="personal-heading">Thông tin cá nhân</h2>
+              <p>Thông tin liên hệ và địa chỉ giao hàng mặc định.</p>
+            </div>
+            @if (!editingProfile) {
+              <button class="secondary" (click)="startEditProfile()" [disabled]="savingAvatar">
+                <i class="fas fa-pen" aria-hidden="true"></i> Chỉnh sửa
+              </button>
+            }
+          </div>
+          @if (editingProfile) {
+            <form [formGroup]="profileForm" (ngSubmit)="saveProfile()" novalidate>
+              <fieldset [disabled]="savingProfile">
+                <div class="form-grid">
+                  <div class="field">
+                    <label for="profile-name">Họ và tên *</label
+                    ><input
+                      id="profile-name"
+                      formControlName="fullName"
+                      autocomplete="name"
+                      maxlength="100"
+                      [attr.aria-invalid]="
+                        profileForm.controls.fullName.touched &&
+                        profileForm.controls.fullName.invalid
+                      "
+                      aria-describedby="name-error"
+                    />
+                    @if (
+                      profileForm.controls.fullName.touched && profileForm.controls.fullName.invalid
+                    ) {
+                      <small id="name-error" class="error"
+                        >Nhập họ tên từ 2 đến 100 ký tự, không chỉ gồm khoảng trắng.</small
+                      >
+                    }
+                  </div>
+                  <div class="field">
+                    <label for="profile-phone">Số điện thoại</label
+                    ><input
+                      id="profile-phone"
+                      type="tel"
+                      formControlName="phone"
+                      autocomplete="tel"
+                      aria-describedby="phone-error"
+                      [attr.aria-invalid]="
+                        profileForm.controls.phone.touched && profileForm.controls.phone.invalid
+                      "
+                    />
+                    @if (profileForm.controls.phone.touched && profileForm.controls.phone.invalid) {
+                      <small id="phone-error" class="error"
+                        >Nhập số điện thoại hợp lệ (9–20 ký tự).</small
+                      >
+                    }
+                  </div>
+                  <div class="field full">
+                    <label for="profile-email">Email *</label
+                    ><input
+                      id="profile-email"
+                      type="email"
+                      formControlName="email"
+                      autocomplete="email"
+                      maxlength="254"
+                      aria-describedby="email-hint"
+                      [attr.aria-invalid]="
+                        profileForm.controls.email.touched && profileForm.controls.email.invalid
+                      "
+                    /><small id="email-hint"
+                      >Khi đổi email, bạn cần xác thực lại địa chỉ mới.</small
+                    >
+                    @if (profileForm.controls.email.touched && profileForm.controls.email.invalid) {
+                      <small class="error">Địa chỉ email không hợp lệ.</small>
+                    }
+                  </div>
+                  <div class="field full">
+                    <label for="profile-address">Địa chỉ giao hàng mặc định</label
+                    ><textarea
+                      id="profile-address"
+                      formControlName="address"
+                      autocomplete="street-address"
+                      rows="3"
+                      maxlength="500"
+                      placeholder="Số nhà, đường, phường/xã, quận/huyện, tỉnh/thành phố"
+                    ></textarea
+                    ><small>{{ profileForm.controls.address.value.length }}/500 ký tự</small>
+                  </div>
+                </div>
+              </fieldset>
+              <div class="form-actions">
+                <button
+                  type="button"
+                  class="secondary"
+                  (click)="cancelEditProfile()"
+                  [disabled]="savingProfile"
+                >
+                  Hủy thay đổi</button
+                ><button
+                  type="submit"
+                  class="primary"
+                  [disabled]="savingProfile || savingAvatar || !profileForm.dirty"
+                >
+                  {{ savingProfile ? 'Đang lưu…' : 'Lưu thay đổi' }}
+                </button>
+              </div>
+            </form>
+          } @else {
+            <dl class="details-grid">
+              <div>
+                <dt>Họ và tên</dt>
+                <dd>{{ auth.fullName || 'Chưa cập nhật' }}</dd>
+              </div>
+              <div>
+                <dt>Tên đăng nhập</dt>
+                <dd>{{ auth.username }}</dd>
+              </div>
+              <div>
+                <dt>Email</dt>
+                <dd>{{ auth.email }}</dd>
+              </div>
+              <div>
+                <dt>Số điện thoại</dt>
+                <dd>{{ auth.phone || 'Chưa cập nhật' }}</dd>
+              </div>
+              <div class="full">
+                <dt>
+                  <i class="fas fa-location-dot" aria-hidden="true"></i> Địa chỉ giao hàng mặc định
+                </dt>
+                <dd>
+                  {{
+                    auth.address ||
+                      'Chưa có địa chỉ. Chọn Chỉnh sửa để bổ sung thông tin giao hàng.'
+                  }}
+                </dd>
+              </div>
+            </dl>
+          }
+        </section>
+        <section class="panel" id="security" aria-labelledby="security-heading">
+          <div class="section-heading">
+            <div>
+              <h2 id="security-heading">Xác thực tài khoản</h2>
+              <p>Xác thực email để bảo vệ thông tin tài khoản của bạn.</p>
+            </div>
+            <i class="fas fa-shield-halved section-icon" aria-hidden="true"></i>
+          </div>
+          @if (auth.emailVerified) {
+            <div class="verified-message">
+              <i class="fas fa-circle-check" aria-hidden="true"></i> {{ auth.email }} đã được xác
+              thực.
+            </div>
+          } @else {
+            <p>
+              Mã xác thực sẽ được gửi đến <strong>{{ auth.email }}</strong>.
+            </p>
+            <button
+              class="secondary"
+              (click)="sendEmailVerificationCode()"
+              [disabled]="sendingEmailCode || verifyingEmailCode || editingProfile || !auth.email"
+            >
+              {{
+                sendingEmailCode
+                  ? 'Đang gửi mã…'
+                  : showEmailCodeForm
+                    ? 'Gửi lại mã xác thực'
+                    : 'Gửi mã xác thực'
+              }}
+            </button>
+            @if (showEmailCodeForm) {
+              <div class="verification">
+                <label for="profile-code">Mã xác thực gồm 6 chữ số</label>
+                <div>
+                  <input
+                    id="profile-code"
+                    inputmode="numeric"
+                    autocomplete="one-time-code"
+                    maxlength="6"
+                    [value]="emailVerificationCode"
+                    (input)="onVerificationCodeInput($event)"
+                    placeholder="000000"
+                  /><button
+                    class="primary"
+                    (click)="verifyEmailCode()"
+                    [disabled]="verifyingEmailCode || emailVerificationCode.length !== 6"
+                  >
+                    {{ verifyingEmailCode ? 'Đang xác thực…' : 'Xác thực' }}
+                  </button>
+                </div>
+              </div>
+            }
+          }
+        </section>
+        <section class="panel" aria-labelledby="orders-heading">
+          <div class="section-heading">
+            <div>
+              <h2 id="orders-heading">Đơn hàng gần đây</h2>
+              <p>
+                @if (!ordersLoading && !ordersError) {
+                  {{ totalOrders | number }} đơn hàng trong tài khoản của bạn.
+                }
+              </p>
+            </div>
+            <a class="secondary" routerLink="/orders"
+              >Xem tất cả <i class="fas fa-arrow-right" aria-hidden="true"></i
+            ></a>
+          </div>
+          @if (ordersLoading) {
+            <p role="status">Đang tải đơn hàng…</p>
+          } @else if (ordersError) {
+            <div role="alert">
+              <p>Không tải được đơn hàng.</p>
+              <button class="secondary" (click)="loadOrders()">Thử lại</button>
+            </div>
+          } @else {
+            @for (order of orders; track order.id) {
+              <a class="order-row" [routerLink]="['/orders', order.id]"
+                ><span class="order-symbol"><i class="fas fa-box-open" aria-hidden="true"></i></span
+                ><span class="order-info"
+                  ><strong>{{ order.orderNumber }}</strong
+                  ><small>{{ order.createdAt | date: 'dd/MM/yyyy · HH:mm' }}</small></span
+                ><span [class]="statusClass(order.status)">{{ statusLabel(order.status) }}</span
+                ><strong class="order-amount">{{
+                  order.totalAmount | currency: 'VND' : 'symbol' : '1.0-0'
+                }}</strong
+                ><i class="fas fa-chevron-right" aria-hidden="true"></i
+              ></a>
+            } @empty {
+              <div class="empty">
+                <i class="fas fa-bag-shopping" aria-hidden="true"></i>
+                <h3>Bắt đầu hành trình mua sắm</h3>
+                <p>Các đơn hàng của bạn sẽ xuất hiện tại đây.</p>
+                <a routerLink="/products" class="secondary">Khám phá sản phẩm</a>
+              </div>
+            }
+          }
+        </section>
+      </div>
+    </div>
+  }
+</main>

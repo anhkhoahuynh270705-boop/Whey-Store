@@ -1,5 +1,6 @@
 import { Component, ChangeDetectorRef, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { forkJoin } from 'rxjs';
 import { ShippingAddress, CustomerSummary } from '../model/customer.model';
 import { StaffCustomersService } from '../service/customers.service';
@@ -8,7 +9,7 @@ import { formatDate, formatPrice } from '../../../shared/helper/format.helper';
 @Component({
   selector: 'app-staff-customer-list',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, ReactiveFormsModule],
   templateUrl: './staff-customer-list.component.html',
   styleUrl: './staff-customer-list.component.scss',
 })
@@ -17,6 +18,11 @@ export class StaffCustomerListComponent implements OnInit {
   readonly formatDate = formatDate;
   customers: CustomerSummary[] = [];
   loading = true;
+  searchControl = new FormControl('', { nonNullable: true });
+  minOrdersControl = new FormControl<number | null>(null);
+  minSpentControl = new FormControl<number | null>(null);
+  fromDateControl = new FormControl('', { nonNullable: true });
+  toDateControl = new FormControl('', { nonNullable: true });
 
   private customersService = inject(StaffCustomersService);
   protected cdr = inject(ChangeDetectorRef);
@@ -79,5 +85,31 @@ export class StaffCustomerListComponent implements OnInit {
         this.cdr.markForCheck();
       },
     });
+  }
+
+  get filteredCustomers(): CustomerSummary[] {
+    const q = this.searchControl.value.trim().toLocaleLowerCase('vi');
+    const minOrders = this.minOrdersControl.value;
+    const minSpent = this.minSpentControl.value;
+    const from = this.fromDateControl.value ? new Date(`${this.fromDateControl.value}T00:00:00`).getTime() : null;
+    const to = this.toDateControl.value ? new Date(`${this.toDateControl.value}T23:59:59.999`).getTime() : null;
+    return this.customers.filter((customer) => {
+      const searchable = [customer.fullName, customer.email, customer.phone, customer.address, customer.userId]
+        .join(' ')
+        .toLocaleLowerCase('vi');
+      const lastOrder = new Date(customer.lastOrderAt).getTime();
+      return (!q || searchable.includes(q)) &&
+        (minOrders == null || customer.orderCount >= minOrders) &&
+        (minSpent == null || customer.totalSpent >= minSpent) &&
+        (from == null || lastOrder >= from) && (to == null || lastOrder <= to);
+    });
+  }
+
+  resetFilters(): void {
+    this.searchControl.setValue('');
+    this.minOrdersControl.setValue(null);
+    this.minSpentControl.setValue(null);
+    this.fromDateControl.setValue('');
+    this.toDateControl.setValue('');
   }
 }

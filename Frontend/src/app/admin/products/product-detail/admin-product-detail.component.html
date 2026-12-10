@@ -61,7 +61,7 @@
             >
               {{ product.status === 'ACTIVE' ? 'Hoạt động' : 'Ẩn' }}
             </span>
-            <span appTechnicalId class="product-id">ID: #{{ product.id }}</span>
+            <span class="product-id">ID: #<span appTechnicalId>{{ product.id }}</span></span>
           </div>
           <h2 class="product-name">{{ product.name }}</h2>
           <div class="meta-row">

@@ -29,6 +29,7 @@ export class AdminUsersComponent implements OnInit {
   filterForm = this.fb.nonNullable.group({
     search: [''],
     roleFilter: [''],
+    statusFilter: [''],
   });
 
   createForm = this.fb.nonNullable.group({
@@ -50,18 +51,26 @@ export class AdminUsersComponent implements OnInit {
   }
 
   get filteredUsers(): UserAccount[] {
-    const { search, roleFilter } = this.filterForm.getRawValue();
+    const { search, roleFilter, statusFilter } = this.filterForm.getRawValue();
     const keyword = search.trim().toLowerCase();
     return this.users.filter((u) => {
       const matchSearch =
         !keyword ||
         u.username.toLowerCase().includes(keyword) ||
         u.fullName.toLowerCase().includes(keyword) ||
-        u.email.toLowerCase().includes(keyword);
+        u.email.toLowerCase().includes(keyword) ||
+        u.id.toLowerCase().includes(keyword) ||
+        (u.phone ?? u.phoneNumber ?? '').toLowerCase().includes(keyword) ||
+        (u.address ?? '').toLowerCase().includes(keyword);
 
       const matchRole = !roleFilter || u.role === roleFilter;
-      return matchSearch && matchRole;
+      const matchStatus = !statusFilter || u.status === statusFilter;
+      return matchSearch && matchRole && matchStatus;
     });
+  }
+
+  resetFilters(): void {
+    this.filterForm.reset({ search: '', roleFilter: '', statusFilter: '' });
   }
 
   toggleStatus(u: UserAccount): void {

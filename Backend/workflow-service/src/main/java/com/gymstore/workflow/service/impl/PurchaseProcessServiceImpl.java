@@ -79,6 +79,9 @@ public class PurchaseProcessServiceImpl implements IPurchaseProcessService {
         boolean completed = Boolean.TRUE.equals(variables.get("checkoutCompleted"));
         Map<String, Object> result = new HashMap<>();
         result.put("processInstanceId", processInstanceId);
+        result.put("sagaStatus", incident ? "NEEDS_ATTENTION" : variables.get("sagaStatus"));
+        result.put("sagaStep", variables.get("sagaStep"));
+        result.put("sagaId", variables.get("sagaId"));
         boolean waitingPayment = active && Boolean.TRUE.equals(variables.get("paymentPending"));
         result.put("status", incident ? "NEEDS_ATTENTION" : waitingPayment ? "WAITING_PAYMENT"
                 : active ? "ACTIVE" : completed ? "COMPLETED" : "FAILED");

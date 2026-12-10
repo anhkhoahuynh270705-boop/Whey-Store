@@ -1,0 +1,9 @@
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://postgres:5432/ai_chat_db}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

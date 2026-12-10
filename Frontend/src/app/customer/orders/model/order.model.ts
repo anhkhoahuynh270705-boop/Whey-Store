@@ -4,7 +4,7 @@ export interface ShippingAddress {
   addressLine: string;
   ward?: string;
   district?: string;
-  city: string;
+  city?: string;
   note?: string;
 }
 

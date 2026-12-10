@@ -12,8 +12,11 @@ COPY gymstore-common/src ./gymstore-common/src
 
 # Copy all service pom.xml files (Maven needs to know about all modules)
 COPY api-gateway/pom.xml ./api-gateway/
+COPY bff-service/pom.xml ./bff-service/
+COPY ai-chat-service/pom.xml ./ai-chat-service/
 COPY product-service/pom.xml ./product-service/
 COPY inventory-service/pom.xml ./inventory-service/
+COPY branch-service/pom.xml ./branch-service/
 COPY cart-service/pom.xml ./cart-service/
 COPY order-service/pom.xml ./order-service/
 COPY payment-service/pom.xml ./payment-service/
@@ -41,11 +44,11 @@ COPY --from=build /build/api-gateway/target/*.jar app.jar
 
 USER spring:spring
 
-EXPOSE 8080
+EXPOSE 8091
 
 ENV SPRING_PROFILES_ACTIVE=docker
 
 HEALTHCHECK --interval=30s --timeout=3s --start-period=60s --retries=3 \
-  CMD curl -f http://localhost:8080/actuator/health || exit 1
+  CMD curl -f http://localhost:8091/actuator/health || exit 1
 
 ENTRYPOINT ["java", "-jar", "app.jar"]

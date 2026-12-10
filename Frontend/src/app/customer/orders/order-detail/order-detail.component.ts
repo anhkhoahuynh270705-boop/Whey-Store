@@ -5,6 +5,7 @@ import { VnpayService } from '../service/vnpay.service';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { BankInfo, Order } from '../model/order.model';
+import { bankQrUrl } from '../../bank_payment/helper/bank-qr';
 import { OrdersService } from '../service/orders.service';
 import { ToastService } from '../../../shared/toast/service/toast.service';
 import { ConfirmDialogService } from '../../../shared/confirm/service/confirm-dialog.service';
@@ -35,6 +36,7 @@ export class OrderDetailComponent implements OnInit {
   error = false;
   cancelling = false;
   redirectingPayment = false;
+  retryingBankTransfer = false;
   paymentStatus = 'PENDING';
   paymentError = '';
   remainingSeconds = 0;
@@ -100,7 +102,8 @@ export class OrderDetailComponent implements OnInit {
         this.loading = false;
         this.cdr.markForCheck();
         if (o.paymentMethod === 'BANK_TRANSFER' && o.status === 'PENDING') {
-          this.loadBankInfo(o.orderNumber, o.totalAmount);
+          this.loadBankInfo(o.id);
+          this.watchBankTransfer(o.id);
         }
       },
       error: () => {
@@ -111,19 +114,37 @@ export class OrderDetailComponent implements OnInit {
     });
   }
 
-  private loadBankInfo(orderNumber: string, amount: number): void {
+  private loadBankInfo(orderId: number): void {
+    this.bankInfo = null;
     this.bankInfoError = false;
     this.qrError = false;
-    this.ordersService.getBankInfo(orderNumber, amount).subscribe({
-      next: (info) => {
-        this.bankInfo = info;
+    this.ordersService
+      .getBankInfo(orderId)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (info) => {
+          this.bankInfo = info;
+          this.cdr.markForCheck();
+        },
+        error: () => {
+          this.bankInfoError = true;
+          this.cdr.markForCheck();
+        },
+      });
+  }
+
+  private watchBankTransfer(orderId: number): void {
+    timer(10000, 10000)
+      .pipe(
+        exhaustMap(() => this.ordersService.getOrder(orderId).pipe(catchError(() => EMPTY))),
+        takeWhile((updated) => updated.status === 'PENDING', true),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe((updated) => {
+        this.order = updated;
+        if (updated.status !== 'PENDING') this.bankInfo = null;
         this.cdr.markForCheck();
-      },
-      error: () => {
-        this.bankInfoError = true;
-        this.cdr.markForCheck();
-      },
-    });
+      });
   }
 
   payWithVnpay(bankCode: '' | 'VNPAYQR' | 'VNBANK' = ''): void {
@@ -200,11 +221,37 @@ export class OrderDetailComponent implements OnInit {
 
   get canRetryPayment(): boolean {
     return (
-      (this.isPaymentFailed || (this.isPending && this.isVnPay)) &&
+      this.isVnPay &&
+      (this.isPaymentFailed || this.isPending) &&
       !this.isPaid &&
       !this.isCancelled &&
       !this.isExpired
     );
+  }
+
+  get canRetryBankTransfer(): boolean {
+    return this.isPaymentFailed && this.order?.paymentMethod === 'BANK_TRANSFER' && !this.retryingBankTransfer;
+  }
+
+  get paymentFailureReason(): string | null {
+    const history = this.order?.statusHistory ?? [];
+    return [...history].reverse().find((item) => item.status === 'PAYMENT_FAILED')?.note || null;
+  }
+
+  retryBankTransfer(): void {
+    if (!this.order || !this.canRetryBankTransfer) return;
+    const orderId = this.order.id;
+    this.retryingBankTransfer = true;
+    this.ordersService.retryBankTransfer(orderId).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: () => {
+        this.router.navigate(['/orders', orderId, 'payment']);
+      },
+      error: (err) => {
+        this.retryingBankTransfer = false;
+        this.toast.error(err.error?.message || 'Không thể mở lại thanh toán. Vui lòng tải lại đơn hàng.');
+        this.cdr.markForCheck();
+      },
+    });
   }
 
   private watchPayment(orderId: number): void {
@@ -253,21 +300,11 @@ export class OrderDetailComponent implements OnInit {
   }
 
   retryBankInfo(): void {
-    if (this.order) this.loadBankInfo(this.order.orderNumber, this.order.totalAmount);
+    if (this.order) this.loadBankInfo(this.order.id);
   }
 
   get qrUrl(): string | null {
-    const info = this.bankInfo;
-    if (!info?.bankName || !info.accountNumber || info.amount <= 0) return null;
-    // VietQR Quick Link accepts a bank short name (e.g. Techcombank).
-    const bank = encodeURIComponent(info.bankName.trim().toLowerCase());
-    const account = encodeURIComponent(info.accountNumber.trim());
-    const params = new URLSearchParams({
-      amount: String(info.amount),
-      addInfo: info.transferContent,
-      accountName: info.accountHolder,
-    });
-    return `https://img.vietqr.io/image/${bank}-${account}-compact2.png?${params}`;
+    return this.bankInfo ? bankQrUrl(this.bankInfo) : null;
   }
 
   // Status helpers
@@ -280,11 +317,11 @@ export class OrderDetailComponent implements OnInit {
     return STATUS_LABEL[s] ?? s;
   }
   statusColor(s: string): string {
-    if (this.isVnPay && !this.isPaid && s !== 'CANCELLED') return STATUS_COLOR['PENDING'];
+    if (this.isVnPay && !this.isPaid && !['CANCELLED', 'PAYMENT_FAILED'].includes(s)) return STATUS_COLOR['PENDING'];
     return STATUS_COLOR[s] ?? '#7F8FA6';
   }
   statusIcon(s: string): string {
-    if (this.isVnPay && !this.isPaid && s !== 'CANCELLED') return STATUS_ICON['PENDING'];
+    if (this.isVnPay && !this.isPaid && !['CANCELLED', 'PAYMENT_FAILED'].includes(s)) return STATUS_ICON['PENDING'];
     return STATUS_ICON[s] ?? 'fas fa-circle';
   }
   paymentLabel(p: string): string {
