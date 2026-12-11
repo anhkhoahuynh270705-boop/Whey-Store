@@ -6,6 +6,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { from, mergeMap, map, catchError, of } from 'rxjs';
 import { ProductsService } from '../../products/service/products.service';
 import { WheyIntroComponent } from '../../../shared/whey-intro/whey-intro.component';
+import { WheyProcessComponent } from '../../../shared/whey-process/whey-process.component';
 import { ProductListItem } from '../../products/model/product.model';
 import { CartService } from '../../cart/service/cart.service';
 import { ToastService } from '../../../shared/toast/service/toast.service';
@@ -14,7 +15,7 @@ import { formatPrice } from '../../../shared/helper/format.helper';
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [RouterLink, CommonModule, WheyIntroComponent],
+  imports: [RouterLink, CommonModule, WheyIntroComponent, WheyProcessComponent],
   templateUrl: './home.component.html',
   styleUrl: './home.component.scss',
 })

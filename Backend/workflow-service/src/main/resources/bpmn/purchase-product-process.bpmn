@@ -2,6 +2,7 @@
 <definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" id="Definitions_Purchase" targetNamespace="http://gymstore.com/bpmn" exporter="Camunda Modeler" exporterVersion="5.32.0">
   <error id="Error_ValidationFailed" name="VALIDATION_FAILED" errorCode="VALIDATION_FAILED" />
   <error id="Error_OutOfStock" name="OUT_OF_STOCK" errorCode="OUT_OF_STOCK" />
+  <error id="Error_OrderRejected" errorCode="ORDER_REJECTED" />
   <process id="purchase-product-process" name="GymStore Purchase Process" isExecutable="true" camunda:historyTimeToLive="30">
     <startEvent id="StartEvent_Order" name="Khach dat hang">
       <extensionElements><camunda:executionListener event="start" delegateExpression="${purchaseSagaListener}" /></extensionElements>
@@ -31,19 +32,17 @@
       <incoming>Flow_StockOK</incoming>
       <outgoing>Flow_Create_to_Payment</outgoing>
     </serviceTask>
+    <boundaryEvent id="Boundary_OrderRejected" attachedToRef="Task_CreateOrder">
+      <errorEventDefinition errorRef="Error_OrderRejected" />
+    </boundaryEvent>
+    <sequenceFlow id="Flow_OrderRejected_Release" sourceRef="Boundary_OrderRejected" targetRef="Task_ReleaseStock_PayFail" />
     <serviceTask id="Task_ProcessPayment" name="Xu ly thanh toan" camunda:asyncBefore="true" camunda:delegateExpression="${processPaymentDelegate}">
       <extensionElements><camunda:executionListener event="start" delegateExpression="${purchaseSagaListener}" /><camunda:failedJobRetryTimeCycle>R5/PT30S</camunda:failedJobRetryTimeCycle></extensionElements>
       <incoming>Flow_Create_to_Payment</incoming>
       <incoming>Flow_RetryPayment</incoming>
       <outgoing>Flow_Payment_to_GW</outgoing>
     </serviceTask>
-    <boundaryEvent id="BoundaryTimer_Payment" attachedToRef="Task_ProcessPayment">
-      <outgoing>Flow_Timer_to_Compensate</outgoing>
-      <timerEventDefinition>
-        <timeDuration>PT10M</timeDuration>
-      </timerEventDefinition>
-    </boundaryEvent>
-    <exclusiveGateway id="GW_PaymentOK" name="Thanh toan thanh cong?">
+<exclusiveGateway id="GW_PaymentOK" name="Thanh toan thanh cong?">
       <incoming>Flow_Payment_to_GW</incoming>
       <outgoing>Flow_PayOK</outgoing>
       <outgoing>Flow_PayKO</outgoing>
@@ -91,24 +90,10 @@
       <extensionElements><camunda:executionListener event="start" delegateExpression="${purchaseSagaListener}" /></extensionElements>
       <incoming>Flow_Publish_Cancel_PayFail_to_End</incoming>
     </endEvent>
-    <serviceTask id="Task_ReleaseStock_Timer" name="Hoan kho - timeout" camunda:asyncBefore="true" camunda:delegateExpression="${releaseStockDelegate}">
-      <extensionElements><camunda:executionListener event="start" delegateExpression="${purchaseSagaListener}" /><camunda:failedJobRetryTimeCycle>R5/PT30S</camunda:failedJobRetryTimeCycle></extensionElements>
-      <incoming>Flow_Timer_to_Compensate</incoming>
-      <outgoing>Flow_Timer_Release_to_Cancel</outgoing>
-    </serviceTask>
-    <serviceTask id="Task_CancelOrder_Timer" name="Huy don - timeout" camunda:asyncBefore="true" camunda:delegateExpression="${cancelOrderDelegate}">
-      <extensionElements><camunda:executionListener event="start" delegateExpression="${purchaseSagaListener}" /><camunda:failedJobRetryTimeCycle>R5/PT30S</camunda:failedJobRetryTimeCycle></extensionElements>
-      <incoming>Flow_Timer_Release_to_Cancel</incoming>
-      <outgoing>Flow_Timer_Cancel_to_Kafka</outgoing>
-    </serviceTask>
-    <intermediateThrowEvent id="Task_PublishCancelled_Timer" name="Su kien da xep hang">
-      <incoming>Flow_Timer_Cancel_to_Kafka</incoming>
-      <outgoing>Flow_Publish_Cancel_Timer_to_End</outgoing>
-    </intermediateThrowEvent>
-    <endEvent id="EndEvent_CancelTimer" name="Huy - qua thoi han">
-      <extensionElements><camunda:executionListener event="start" delegateExpression="${purchaseSagaListener}" /></extensionElements>
-      <incoming>Flow_Publish_Cancel_Timer_to_End</incoming>
-    </endEvent>
+    
+    
+    
+    
     <serviceTask id="Task_CancelOrder_NoStock" name="Huy don - het hang" camunda:asyncBefore="true" camunda:delegateExpression="${cancelOrderNoStockDelegate}">
       <extensionElements><camunda:executionListener event="start" delegateExpression="${purchaseSagaListener}" /><camunda:failedJobRetryTimeCycle>R5/PT30S</camunda:failedJobRetryTimeCycle></extensionElements>
       <incoming>Flow_StockKO</incoming>
@@ -151,10 +136,9 @@
       <conditionExpression xsi:type="tFormalExpression">${paymentPending == true}</conditionExpression>
     </sequenceFlow>
     <sequenceFlow id="Flow_RetryPayment" sourceRef="Wait_Payment" targetRef="Task_ProcessPayment" />
-    <sequenceFlow id="Flow_Timer_to_Compensate" sourceRef="BoundaryTimer_Payment" targetRef="Task_ReleaseStock_Timer" />
-    <sequenceFlow id="Flow_Timer_Release_to_Cancel" sourceRef="Task_ReleaseStock_Timer" targetRef="Task_CancelOrder_Timer" />
-    <sequenceFlow id="Flow_Timer_Cancel_to_Kafka" sourceRef="Task_CancelOrder_Timer" targetRef="Task_PublishCancelled_Timer" />
-    <sequenceFlow id="Flow_Publish_Cancel_Timer_to_End" sourceRef="Task_PublishCancelled_Timer" targetRef="EndEvent_CancelTimer" />
+
+    
+    
     <sequenceFlow id="Flow_Commit_to_UpdateOrder" sourceRef="Task_CommitStock" targetRef="Task_UpdateOrderCompleted" />
     <sequenceFlow id="Flow_UpdateOrder_to_Kafka" sourceRef="Task_UpdateOrderCompleted" targetRef="Task_PublishCompleted" />
     <sequenceFlow id="Flow_to_EndSuccess" sourceRef="Task_PublishCompleted" targetRef="EndEvent_Success" />
@@ -224,24 +208,10 @@
           <dc:Bounds x="1346" y="365" width="74" height="27" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Task_ReleaseStock_Timer_di" bpmnElement="Task_ReleaseStock_Timer">
-        <dc:Bounds x="790" y="480" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Task_CancelOrder_Timer_di" bpmnElement="Task_CancelOrder_Timer">
-        <dc:Bounds x="940" y="480" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Task_PublishCancelled_Timer_di" bpmnElement="Task_PublishCancelled_Timer">
-        <dc:Bounds x="1090" y="480" width="100" height="80" />
-        <bpmndi:BPMNLabel>
-          <dc:Bounds x="1103" y="568" width="74" height="27" />
-        </bpmndi:BPMNLabel>
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="EndEvent_CancelTimer_di" bpmnElement="EndEvent_CancelTimer">
-        <dc:Bounds x="1240" y="502" width="36" height="36" />
-        <bpmndi:BPMNLabel>
-          <dc:Bounds x="1221" y="545" width="74" height="27" />
-        </bpmndi:BPMNLabel>
-      </bpmndi:BPMNShape>
+      
+      
+      
+      
       <bpmndi:BPMNShape id="Task_CancelOrder_NoStock_di" bpmnElement="Task_CancelOrder_NoStock">
         <dc:Bounds x="515" y="300" width="100" height="80" />
       </bpmndi:BPMNShape>
@@ -260,9 +230,7 @@
           <dc:Bounds x="376" y="365" width="68" height="27" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="BoundaryTimer_Payment_di" bpmnElement="BoundaryTimer_Payment">
-        <dc:Bounds x="822" y="222" width="36" height="36" />
-      </bpmndi:BPMNShape>
+      
       <bpmndi:BPMNShape id="BoundaryError_Validate_di" bpmnElement="BoundaryError_Validate">
         <dc:Bounds x="272" y="222" width="36" height="36" />
       </bpmndi:BPMNShape>
@@ -326,22 +294,10 @@
           <dc:Bounds x="973" y="255" width="46" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Timer_to_Compensate_di" bpmnElement="Flow_Timer_to_Compensate">
-        <di:waypoint x="840" y="258" />
-        <di:waypoint x="840" y="480" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Timer_Release_to_Cancel_di" bpmnElement="Flow_Timer_Release_to_Cancel">
-        <di:waypoint x="890" y="520" />
-        <di:waypoint x="940" y="520" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Timer_Cancel_to_Kafka_di" bpmnElement="Flow_Timer_Cancel_to_Kafka">
-        <di:waypoint x="1040" y="520" />
-        <di:waypoint x="1090" y="520" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Publish_Cancel_Timer_to_End_di" bpmnElement="Flow_Publish_Cancel_Timer_to_End">
-        <di:waypoint x="1190" y="520" />
-        <di:waypoint x="1240" y="520" />
-      </bpmndi:BPMNEdge>
+      
+      
+      
+      
       <bpmndi:BPMNEdge id="Flow_Commit_to_UpdateOrder_di" bpmnElement="Flow_Commit_to_UpdateOrder">
         <di:waypoint x="1160" y="200" />
         <di:waypoint x="1190" y="200" />

@@ -1,10 +1,21 @@
 @if (auth.isLoggedIn && (auth.hasRole('STAFF') || auth.hasRole('ADMIN'))) {
   <div class="staff-shell" [class.sidebar-collapsed]="!sidebarOpen()">
     @if (navigation.compact() && sidebarOpen()) {
-      <button class="sidebar-backdrop" tabindex="-1" aria-label="Đóng menu" (click)="navigation.close()"></button>
+      <button
+        class="sidebar-backdrop"
+        tabindex="-1"
+        aria-label="Đóng menu"
+        (click)="navigation.close()"
+      ></button>
     }
-    <aside class="sidebar" id="portal-navigation" [inert]="navigation.compact() && !sidebarOpen()"
-      [attr.role]="navigation.compact() ? 'dialog' : null" [attr.aria-modal]="navigation.compact() && sidebarOpen() ? 'true' : null" aria-label="Menu nhân viên">
+    <aside
+      class="sidebar"
+      id="portal-navigation"
+      [inert]="navigation.compact() && !sidebarOpen()"
+      [attr.role]="navigation.compact() ? 'dialog' : null"
+      [attr.aria-modal]="navigation.compact() && sidebarOpen() ? 'true' : null"
+      aria-label="Menu nhân viên"
+    >
       <div class="sidebar-header">
         <span class="logo-icon"><i class="fas fa-shield-alt"></i></span>
         <span class="logo-text">STAFF</span>
@@ -47,7 +58,14 @@
 
     <div class="staff-main" [inert]="navigation.compact() && sidebarOpen()">
       <header class="topbar">
-        <button class="toggle-btn" data-sidebar-toggle (click)="navigation.toggle()" aria-label="Mở hoặc thu gọn menu" aria-controls="portal-navigation" [attr.aria-expanded]="sidebarOpen()">
+        <button
+          class="toggle-btn"
+          data-sidebar-toggle
+          (click)="navigation.toggle()"
+          aria-label="Mở hoặc thu gọn menu"
+          aria-controls="portal-navigation"
+          [attr.aria-expanded]="sidebarOpen()"
+        >
           <span></span><span></span><span></span>
         </button>
         <div class="topbar-title">

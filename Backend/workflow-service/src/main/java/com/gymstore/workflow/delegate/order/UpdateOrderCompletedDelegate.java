@@ -25,6 +25,11 @@ public class UpdateOrderCompletedDelegate implements JavaDelegate {
         Long orderId = (Long) execution.getVariable("orderId");
         String paymentMethod = (String) execution.getVariable("paymentMethod");
         log.info("[UpdateOrderCompleted] orderId={}, paymentMethod={}", orderId, paymentMethod);
+        var current = orderClient.get(orderId);
+        if ("COMPLETED".equals(current.status()) || "AWAITING_DELIVERY".equals(current.status())) {
+            execution.setVariable("checkoutCompleted", true);
+            return;
+        }
 
         if ("COD".equalsIgnoreCase(paymentMethod)) {
             orderClient.updateStatus(orderId, "AWAITING_DELIVERY", "Chờ nhận hàng - Thanh toán tiền mặt khi nhận hàng (COD)");

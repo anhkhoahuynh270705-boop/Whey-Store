@@ -22,6 +22,9 @@ public class CommitStockDelegate implements JavaDelegate {
     public void execute(DelegateExecution execution) {
         String processId = execution.getProcessInstanceId();
         log.info("[CommitStock] processId={}", processId);
-        inventoryClient.commit(processId);
+        var result = inventoryClient.commit(processId);
+        if (result == null || !result.success()) {
+            throw new IllegalStateException("Inventory commit did not acknowledge success");
+        }
     }
 }

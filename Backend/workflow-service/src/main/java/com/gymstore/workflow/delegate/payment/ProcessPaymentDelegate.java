@@ -16,9 +16,11 @@ public class ProcessPaymentDelegate implements JavaDelegate {
     private static final Logger log = LoggerFactory.getLogger(ProcessPaymentDelegate.class);
 
     private final PaymentClient paymentClient;
+    private final com.gymstore.workflow.client.OrderClient orderClient;
 
-    public ProcessPaymentDelegate(PaymentClient paymentClient) {
+    public ProcessPaymentDelegate(PaymentClient paymentClient, com.gymstore.workflow.client.OrderClient orderClient) {
         this.paymentClient = paymentClient;
+        this.orderClient = orderClient;
     }
 
     @Override
@@ -33,6 +35,21 @@ public class ProcessPaymentDelegate implements JavaDelegate {
         PaymentResult result = paymentClient.process(
                 String.valueOf(orderId), totalAmount, paymentMethod,
                 Boolean.TRUE.equals(forceFailure));
+
+        var order = orderClient.get(orderId);
+        if ("CANCELLED".equals(order.status())) {
+            if (result.success() && !"COD".equals(paymentMethod)) {
+                throw new IllegalStateException("RECONCILIATION_REQUIRED: cancelled order has received payment " + orderId);
+            }
+            execution.setVariable("paymentSuccess", false);
+            execution.setVariable("paymentPending", false);
+            execution.setVariable("cancelReason", "Order cancelled; release reserved stock");
+            return;
+        }
+
+        if (result.success() && ("PENDING".equals(order.status()) || "PAYMENT_FAILED".equals(order.status()))) {
+            orderClient.updateStatus(orderId, "AWAITING_DELIVERY", "Saga accepted payment/delivery");
+        }
 
         execution.setVariable("paymentSuccess", result.success());
         execution.setVariable("paymentPending", !result.success());

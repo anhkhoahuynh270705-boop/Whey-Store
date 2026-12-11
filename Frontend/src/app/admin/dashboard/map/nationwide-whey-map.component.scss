@@ -150,7 +150,6 @@
   border: 1px solid rgba(166, 180, 255, 0.28);
   border-radius: 8px;
   background: rgba(10, 18, 33, 0.94);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
   color: var(--dash-secondary);
   font-size: 10px;
   pointer-events: none;
@@ -192,11 +191,9 @@
   width: 10px;
   height: 10px;
   background: #a5b4fc;
-  box-shadow: 0 0 9px rgba(129, 140, 248, 0.6);
 }
 .legend-dot.chosen {
   background: #b9c5ff;
-  box-shadow: 0 0 0 2px rgba(129, 140, 248, 0.45);
 }
 .map-hint {
   margin: 12px 0 0;

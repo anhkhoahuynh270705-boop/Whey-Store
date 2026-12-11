@@ -81,7 +81,7 @@ spring:
       - id: workflow-service
         uri: ${WORKFLOW_SERVICE_URL:http://localhost:8086}
         predicates:
-        - Path=/api/workflow/**
+        - Path=/api/workflow/**,/api/sagas/**
         filters:
         - name: RequestRateLimiter
           args:

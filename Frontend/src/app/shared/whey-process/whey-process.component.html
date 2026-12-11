@@ -1,0 +1,20 @@
+<section
+  #processSection
+  class="whey-process-section"
+  aria-label="Quy trình sản xuất Whey Protein GAINOVA"
+>
+  <div class="whey-process-sticky">
+    <div class="process-bg-glow" aria-hidden="true"></div>
+
+    <canvas #canvas class="process-canvas" aria-hidden="true"></canvas>
+
+    @if (webglUnavailable()) {
+      <div class="webgl-fallback" aria-hidden="true">
+        <div class="fallback-icon">
+          <i class="fas fa-prescription-bottle"></i>
+        </div>
+        <span class="fallback-stage">Bước 0{{ activeStageIndex() + 1 }}</span>
+      </div>
+    }
+  </div>
+</section>

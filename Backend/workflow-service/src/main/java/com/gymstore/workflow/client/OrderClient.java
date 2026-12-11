@@ -23,6 +23,11 @@ public class OrderClient {
         return restClient.post().uri("/internal/orders").body(req).retrieve().body(OrderDto.class);
     }
 
+    public OrderDto get(Long id) {
+        return java.util.Objects.requireNonNull(restClient.get().uri("/internal/orders/{id}", id)
+                .retrieve().body(OrderDto.class), "Empty order response");
+    }
+
     public OrderDto updateStatus(Long orderId, String status, String note) {
         return restClient.post().uri("/internal/orders/{id}/status", orderId)
                 .body(new UpdateStatusRequest(status, note)).retrieve().body(OrderDto.class);

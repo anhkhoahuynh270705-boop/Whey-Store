@@ -162,6 +162,12 @@ public class OrderServiceImpl implements IOrderService {
         if (order.getStatus() == OrderStatus.COMPLETED || order.getStatus() == OrderStatus.CANCELLED) {
             throw new ConflictException("Không thể thay đổi trạng thái của đơn đã kết thúc");
         }
+        if (newStatus == OrderStatus.CANCELLED
+                && order.getStatus() != OrderStatus.PENDING
+                && order.getStatus() != OrderStatus.RESERVED
+                && order.getStatus() != OrderStatus.PAYMENT_FAILED) {
+            throw new ConflictException("Đơn đã được chấp nhận giao hàng; cần quy trình trả hàng/hoàn tiền riêng");
+        }
         if ((newStatus == OrderStatus.PENDING && order.getStatus() != OrderStatus.PAYMENT_FAILED)
                 || (newStatus == OrderStatus.RESERVED && order.getStatus() != OrderStatus.PENDING)) {
             throw new ConflictException("Không thể đưa đơn hàng về trạng thái trước đó");

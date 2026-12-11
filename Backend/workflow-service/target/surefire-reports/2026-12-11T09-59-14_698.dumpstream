@@ -1,0 +1,5 @@
+# Created at 2026-12-11T09:59:14.847
+Boot Manifest-JAR contains absolute paths in classpath 'D:\Project\Whey-store\Backend\workflow-service\target\test-classes'
+Hint: <argLine>-Djdk.net.URLClassPath.disableClassPathURLCheck=true</argLine>
+'other' has different root
+

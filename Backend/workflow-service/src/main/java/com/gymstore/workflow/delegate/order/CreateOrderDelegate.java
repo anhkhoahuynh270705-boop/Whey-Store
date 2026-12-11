@@ -34,7 +34,14 @@ public class CreateOrderDelegate implements JavaDelegate {
 
         log.info("[CreateOrder] userId={} paymentMethod={}", req.userId(), req.paymentMethod());
 
-        OrderDto order = orderClient.create(req);
+        OrderDto order;
+        try {
+            order = orderClient.create(req);
+        } catch (org.springframework.web.client.HttpClientErrorException.BadRequest
+                | org.springframework.web.client.HttpClientErrorException.UnprocessableEntity rejected) {
+            execution.setVariable("cancelReason", "Order creation rejected; compensate reservation");
+            throw new org.camunda.bpm.engine.delegate.BpmnError("ORDER_REJECTED");
+        }
 
         execution.setVariable("orderId", order.id());
         execution.setVariable("orderNumber", order.orderNumber());

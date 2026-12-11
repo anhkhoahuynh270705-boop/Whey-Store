@@ -21,6 +21,9 @@ public class ReleaseStockDelegate implements JavaDelegate {
     public void execute(DelegateExecution execution) {
         String processId = execution.getProcessInstanceId();
         log.info("[ReleaseStock] processId={}", processId);
-        inventoryClient.release(processId);
+        var result = inventoryClient.release(processId);
+        if (result == null || !result.success()) {
+            throw new IllegalStateException("Inventory release did not acknowledge success");
+        }
     }
 }

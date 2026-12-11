@@ -17,27 +17,44 @@
     </div>
   } @else if (order) {
     <div class="action-card">
-      <div class="card-title">
-        <i class="fas fa-tasks"></i> Thao tác xử lý đơn hàng
-      </div>
+      <div class="card-title"><i class="fas fa-tasks"></i> Thao tác xử lý đơn hàng</div>
 
       <div class="action-content">
         @if (order.status === 'AWAITING_DELIVERY') {
-          <button class="btn btn-complete" [disabled]="processing"
-            (click)="updateStatus('COMPLETED', 'Giao hàng thành công')">Hoàn tất giao hàng</button>
+          <button
+            class="btn btn-complete"
+            [disabled]="processing"
+            (click)="updateStatus('COMPLETED', 'Giao hàng thành công')"
+          >
+            Hoàn tất giao hàng
+          </button>
         } @else if (order.status === 'PAID' && order.paymentMethod !== 'VNPAY') {
-          <button class="btn btn-complete" [disabled]="processing" (click)="updateStatus('COMPLETED', 'Giao hàng thành công')">Hoàn tất giao hàng</button>
-        } @else if (order.status === 'PENDING' || order.status === 'RESERVED' || order.status === 'PAID') {
-          <p>Đơn đang chờ hệ thống xác nhận. Chỉ xử lý giao hàng sau khi thanh toán đã được ghi nhận (hoặc đơn COD đã sẵn sàng).</p>
+          <button
+            class="btn btn-complete"
+            [disabled]="processing"
+            (click)="updateStatus('COMPLETED', 'Giao hàng thành công')"
+          >
+            Hoàn tất giao hàng
+          </button>
+        } @else if (
+          order.status === 'PENDING' || order.status === 'RESERVED' || order.status === 'PAID'
+        ) {
+          <p>
+            Đơn đang chờ hệ thống xác nhận. Chỉ xử lý giao hàng sau khi thanh toán đã được ghi nhận
+            (hoặc đơn COD đã sẵn sàng).
+          </p>
         } @else if (order.status === 'COMPLETED') {
           <div class="status-banner success">
             <i class="fas fa-check-double"></i>
-            <span>Đơn hàng đã hoàn tất thành công. Không cần xử lý thêm.</span>
+            <span>Đơn hàng đã hoàn tất thành công.</span>
           </div>
         } @else if (order.status === 'CANCELLED') {
           <div class="status-banner danger">
             <i class="fas fa-ban"></i>
-            <span>Đơn hàng đã bị hủy. {{ order.cancelReason ? 'Lý do: ' + order.cancelReason : '' }}</span>
+            <span
+              >Đơn hàng đã bị hủy.
+              {{ order.cancelReason ? 'Lý do: ' + order.cancelReason : '' }}</span
+            >
           </div>
         }
       </div>
@@ -89,33 +106,38 @@
         <div class="card-title">
           <i class="fas fa-boxes"></i> Sản phẩm trong đơn ({{ order.items.length }})
         </div>
-        <div class="table-scroll" tabindex="0" role="region" aria-label="Sản phẩm trong đơn hàng, cuộn ngang để xem thêm">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>Tên sản phẩm</th>
-              <th class="td-center">SL</th>
-              <th class="td-price">Đơn giá</th>
-              <th class="td-price">Thành tiền</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (item of order.items; track item.productId) {
+        <div
+          class="table-scroll"
+          tabindex="0"
+          role="region"
+          aria-label="Sản phẩm trong đơn hàng, cuộn ngang để xem thêm"
+        >
+          <table class="data-table">
+            <thead>
               <tr>
-                <td>{{ item.productName }}</td>
-                <td class="td-center">{{ item.quantity }}</td>
-                <td class="td-price">{{ formatPrice(item.unitPrice) }}</td>
-                <td class="td-price">{{ formatPrice(item.subtotal) }}</td>
+                <th>Tên sản phẩm</th>
+                <th class="td-center">SL</th>
+                <th class="td-price">Đơn giá</th>
+                <th class="td-price">Thành tiền</th>
               </tr>
-            }
-          </tbody>
-          <tfoot>
-            <tr>
-              <td colspan="3" style="text-align: right; font-weight: 700">Tổng thu:</td>
-              <td class="td-price grand-total">{{ formatPrice(order.totalAmount) }}</td>
-            </tr>
-          </tfoot>
-        </table>
+            </thead>
+            <tbody>
+              @for (item of order.items; track item.productId) {
+                <tr>
+                  <td>{{ item.productName }}</td>
+                  <td class="td-center">{{ item.quantity }}</td>
+                  <td class="td-price">{{ formatPrice(item.unitPrice) }}</td>
+                  <td class="td-price">{{ formatPrice(item.subtotal) }}</td>
+                </tr>
+              }
+            </tbody>
+            <tfoot>
+              <tr>
+                <td colspan="3" style="text-align: right; font-weight: 700">Tổng thu:</td>
+                <td class="td-price grand-total">{{ formatPrice(order.totalAmount) }}</td>
+              </tr>
+            </tfoot>
+          </table>
         </div>
       </div>
     </div>
