@@ -16,8 +16,6 @@ import org.springframework.stereotype.Component;
 
 import java.util.List;
 
-import com.gymstore.bff.dto.response.SampleAccount;
-
 import lombok.AccessLevel;
 
 @Slf4j
@@ -29,10 +27,10 @@ public class SampleAccountDbInitializer implements ApplicationRunner {
     UserService userService;
     KeycloakUserService keycloakService;
 
-    private static final List<SampleAccount> SAMPLES = List.of(
-            new SampleAccount("admin", "admin@gymstore.vn", "Admin GymStore", "admin", UserRole.ADMIN),
-            new SampleAccount("staff", "staff@gymstore.vn", "Staff GymStore", "staff", UserRole.STAFF),
-            new SampleAccount("customer", "customer@gymstore.vn", "Nguyen Van A", "customer", UserRole.CUSTOMER));
+    private static final List<String[]> ACCOUNTS = List.of(
+            new String[] { "admin", "admin@gymstore.vn", "Admin GymStore", "admin", "ADMIN" },
+            new String[] { "staff", "staff@gymstore.vn", "Staff GymStore", "staff", "STAFF" },
+            new String[] { "customer", "customer@gymstore.vn", "Nguyen Van A", "customer", "CUSTOMER" });
 
     @Override
     public void run(ApplicationArguments args) {
@@ -50,8 +48,8 @@ public class SampleAccountDbInitializer implements ApplicationRunner {
                     throw new RuntimeException("Keycloak chưa sẵn sàng");
                 }
 
-                for (SampleAccount acc : SAMPLES) {
-                    seedOne(acc);
+                for (String[] acc : ACCOUNTS) {
+                    seedOne(acc[0], acc[1], acc[2], acc[3], UserRole.valueOf(acc[4]));
                 }
                 log.info("[Seeder] Đã đồng bộ tài khoản mẫu: admin, staff, customer");
                 return;
@@ -64,31 +62,19 @@ public class SampleAccountDbInitializer implements ApplicationRunner {
         log.warn("[Seeder] Không thể seed sau {} lần thử", maxRetries);
     }
 
-    private void seedOne(SampleAccount acc) {
+    private void seedOne(String username, String email, String fullName, String password, UserRole role) {
         try {
-            if (acc.role() == UserRole.CUSTOMER) {
-                RegisterRequest req = new RegisterRequest(
-                        acc.username(),
-                        acc.email(),
-                        acc.password(),
-                        acc.fullName(),
-                        null);
-                userService.register(req);
+            if (role == UserRole.CUSTOMER) {
+                userService.register(new RegisterRequest(username, email, password, fullName, null));
             } else {
-                AdminCreateUserRequest req = new AdminCreateUserRequest(
-                        acc.username(),
-                        acc.email(),
-                        acc.password(),
-                        acc.fullName(),
-                        acc.role());
-                userService.adminCreate(req);
+                userService.adminCreate(new AdminCreateUserRequest(username, email, password, fullName, role));
             }
-            log.info("[Seeder] Tạo tài khoản '{}' ({})", acc.username(), acc.role());
+            log.info("[Seeder] Tạo tài khoản '{}' ({})", username, role);
         } catch (IllegalStateException e) {
             // Tài khoản đã tồn tại — bỏ qua
-            log.debug("[Seeder] '{}' đã tồn tại, bỏ qua", acc.username());
+            log.debug("[Seeder] '{}' đã tồn tại, bỏ qua", username);
         } catch (Exception e) {
-            log.error("[Seeder] Lỗi seed '{}': {}", acc.username(), e.getMessage());
+            log.error("[Seeder] Lỗi seed '{}': {}", username, e.getMessage());
         }
     }
 
